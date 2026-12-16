@@ -3,15 +3,17 @@
 from dataclasses import asdict, replace
 
 from arch_sim.core.codec import digest
+from arch_sim.core.errors import Unsupported
 from arch_sim.core.plan import TaskProviderSpec
 from arch_sim.core.validate import validate
 from arch_sim.engine.reference import Engine
 from arch_sim.hardware import load_device
-from arch_sim.hardware.native import inspect
+from arch_sim.hardware.profile import inspect
+from arch_sim.hardware.registry import resource_model
 from arch_sim.memory.cache import RegionCache
-from arch_sim.operators.common import Unsupported
-from arch_sim.operators.common.program import program
 from arch_sim.resources.service import MissingEvidence
+
+from .operators.recipes import recipes
 
 
 def bind(plan, p, hw, profile):
@@ -20,13 +22,13 @@ def bind(plan, p, hw, profile):
         raise MissingEvidence("native execution requires a fixed BF16 profile")
     if hw != load_device() or digest(hw) != digest(doc["device"]):
         raise Unsupported("unverified device")
-    from .hardware.native import PRODUCTION
+    from .hardware.profile import PRODUCTION
 
     partial = plan.provider.policy.startswith("production.")
     if not partial and doc["schema"] == PRODUCTION:
         raise Unsupported("production services require a production recipe")
     if partial:
-        from .operators.workers import verify
+        catalog = recipes(hw)
 
         if doc["schema"] != PRODUCTION:
             raise MissingEvidence("requires production services")
@@ -44,17 +46,18 @@ def bind(plan, p, hw, profile):
         elif p.workload.get("cache_state") is not None:
             raise Unsupported("cache control requires physical sparse model")
         elif p.kind == "gemm" and "ring" in doc.get("protocols", ()):
-            from .operators.gemm.dispatch import select
-
             plan = replace(
                 plan,
                 provider=replace(
                     plan.provider,
-                    parameters={**plan.provider.parameters, "selection": select(p.workload, doc, profile)},
+                    parameters={
+                        **plan.provider.parameters,
+                        "selection": catalog.select(p.workload, doc, profile),
+                    },
                 ),
             )
         else:
-            verify(p, doc)
+            catalog.workers.verify(p, doc)
     return validate(
         replace(
             plan,
@@ -120,7 +123,7 @@ def run(
             p, provider=replace(p.provider, parameters=dict(p.provider.parameters, problem=expanded))
         )
         full_call = replace(x, plan=p)
-    providers = {x.id: program(p, device.sm_count, physical_rows)}
+    providers = {x.id: recipes(device).program(p, device.sm_count, physical_rows)}
 
     partial = p.provider.policy.startswith("native.production.")
 
@@ -131,7 +134,7 @@ def run(
             deps,
             (),
             "summary" if speed else trace,
-            RegionCache(device.l2_bytes, 32),
+            RegionCache(device.l2_bytes, resource_model(device).sector_bytes),
             native=(doc, providers),
             speed=speed,
         )
@@ -170,7 +173,5 @@ def run(
         ],
     )
     if partial:
-        from .operators.workers import describe
-
-        describe(r, calls[0].plan)
+        recipes(device).workers.describe(r, calls[0].plan)
     return r

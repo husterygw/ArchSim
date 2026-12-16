@@ -3,21 +3,21 @@
 from dataclasses import asdict, replace
 from math import log, log1p
 
+from arch_sim.hardware.registry import DEFAULT_DEVICE, hardware, resource_model, source_spec
+from arch_sim.memory.cache import RegionCache
+
 from ..core.codec import digest
-from ..core.errors import MissingEvidence
+from ..core.errors import MissingEvidence, Unsupported
 from ..core.validate import validate
 from ..engine.binding import Invocation
 from ..engine.reference import Engine
 from ..fast import solve
 from ..hardware import load_device as source_device
-from ..hardware.native import PRODUCTION
-from ..memory.cache import RegionCache
-from ..operators.common import Unsupported
-from ..operators.common.program import program
-from ..operators.production import matches
-from ..registry import RECIPES, lower, problem
+from ..hardware.profile import PRODUCTION
+from ..operators.recipes import recipes
+from ..registry import lower, problem
 from . import production
-from .mapping import REQUIRED, check_footprint, inventory, map_profile, resolve
+from .mapping import check_footprint, map_profile, resolve
 from .mapping import source_profile as read_source
 
 
@@ -28,12 +28,12 @@ def templates(inputs, path):
         raise Unsupported("expected one problem")
     for item in inputs:
         p = problem(item)
-        if matches(p):
+        if recipes().production.matches(p):
             result.append((p, production.seed(p, path)))
             continue
         seed = p
         workers = p.workload.get("workers")
-        if p.kind == "moe" and type(workers) is int and workers > inventory()["b200"]["num_sms"]:
+        if p.kind == "moe" and type(workers) is int and workers > source_spec()["num_sms"]:
             # Target-only schedules can be legal on a larger SKU. Check the actual worker
             # count in each target's geometry; no source latency is reported in that case.
             seed = replace(p, workload={k: v for k, v in p.workload.items() if k != "workers"})
@@ -43,7 +43,7 @@ def templates(inputs, path):
 
 def storage(p, tensors, geometry):
     size = sum(t.storage_bytes for t in tensors)
-    if matches(p):
+    if recipes().production.matches(p):
         return size + production.extra_bytes(p, geometry)
     if p.kind == "moe":
         cfg = geometry["execution"]
@@ -63,12 +63,14 @@ def bind(inputs, hw, profile, spec):
         worker_count = p.workload.get("workers")
         if type(worker_count) is int and worker_count > hw.sm_count:
             raise Unsupported("explicit worker count exceeds target SM count")
-        partial = matches(p)
+        partial = recipes().production.matches(p)
         if partial:
             work, geometry = production.geometry(p, seed, hw, hw == source_device())
             tensors, precision = seed.tensors, seed.precision
         else:
-            work, task, tensors, precision = RECIPES[p.kind][2](p.workload, p.boundary, hw.sm_count)
+            work, task, tensors, precision = (
+                recipes(hw).FIXED[p.kind][1].geometry(p.workload, p.boundary, hw.sm_count)
+            )
             geometry = task.parameters
         total += storage(p, tensors, geometry)
         if total > spec["memory_capacity_bytes"]:
@@ -90,7 +92,6 @@ def bind(inputs, hw, profile, spec):
                 tensors=tensors,
                 workload_hash=seed.workload_hash if partial else digest(asdict(p)),
                 evidence=(profile["profile_id"], *hw.evidence),
-                required_capabilities=seed.required_capabilities if hw == source_device() else REQUIRED,
             )
         )
         name = "call" if len(inputs) == 1 else f"call{i}"
@@ -99,12 +100,12 @@ def bind(inputs, hw, profile, spec):
             executable = replace(
                 plan, provider=replace(plan.provider, parameters=dict(args, problem=vars(p)))
             )
-        graph = program(executable, hw.sm_count)
+        graph = recipes(hw).program(executable, hw.sm_count)
         stages = {}
         for kernel in graph.kernels:
             footprint = profile["footprints"][kernel.template]
-            registers = check_footprint(kernel.template, footprint, spec["resources"])
-            limit = hw.sm_count // kernel.width
+            registers = check_footprint(kernel.template, footprint, spec["resources"], hw)
+            limit = resource_model(hw).slots(hw.sm_count, kernel.width)
             slots = min(limit, kernel.workers or limit)
             stages[kernel.label] = {
                 "template": kernel.template,
@@ -128,7 +129,14 @@ def bind(inputs, hw, profile, spec):
 def simulate(calls, programs, hw, profile, speed=None, solver="reference"):
     # Every intervention gets a fresh graph clock, placement, FIFO and cache.
     engine = Engine(
-        calls, hw, (), (), "summary", RegionCache(hw.l2_bytes, 32), native=(profile, programs), speed=speed
+        calls,
+        hw,
+        (),
+        (),
+        "summary",
+        RegionCache(hw.l2_bytes, resource_model(hw).sector_bytes),
+        native=(profile, programs),
+        speed=speed,
     )
     return solve(engine, solver)
 
@@ -138,7 +146,7 @@ def duration(r):
 
 
 def compute(inputs, source, spec, factor=1.0, sensitivity=False, solver="reference"):
-    hw, doc, rules = map_profile(source, spec, factor)
+    hw, doc, rules = map_profile(source, spec, factor, required=inputs[0][1].required_capabilities)
     calls, programs, plans, allocated = bind(inputs, hw, doc, spec)
     r = simulate(calls, programs, hw, doc, solver=solver)
     r.update(
@@ -153,7 +161,7 @@ def compute(inputs, source, spec, factor=1.0, sensitivity=False, solver="referen
         r.update(
             plan_hash=calls[0].plan.plan_hash, work=plans["call"]["work"], boundary=calls[0].plan.boundary
         )
-    if matches(inputs[0][0]):
+    if recipes().production.matches(inputs[0][0]):
         production.annotate(r, *inputs[0], hw, hw == source_device())
     if sensitivity:
         base = duration(r)
@@ -173,7 +181,8 @@ def compute(inputs, source, spec, factor=1.0, sensitivity=False, solver="referen
                 # Add SMs of the same design. Hold per-SM peaks and global bandwidth fixed.
                 d = {k: spec[k] * (change / n) for k in ("bf16_tensor_flops_s", "scalar_flops_s")}
             else:
-                change = 32 * round(n * 1.2 / 32)
+                sector = resource_model(hw).sector_bytes
+                change = sector * round(n * 1.2 / sector)
                 d = {}
             other = compute(inputs, source, dict(spec, **d, **{field: change}), solver=solver)
             altered[field] = {
@@ -198,30 +207,22 @@ def predict_target(spec, *, source_profile, target, scenario=False, sensitivity=
         if type(scenario) is not bool or type(sensitivity) is not bool:
             raise ValueError("scenario and sensitivity must be booleans")
         device, notes = resolve(target, scenario)
-        from ..operators.gemm import runtime as linear
-
         if isinstance(spec, list):
             raise Unsupported("expected a single problem")
-        from ..operators.moe import runtime as native_moe
-
         q = problem(spec)
-        from ..operators.attention import family_runtime as native_families
-        from ..operators.attention import runtime as native_attention
-
-        if native_families.matches(q):
-            return native_families.transfer(q, source_profile, device, notes, solver, sensitivity)
-        if native_attention.matches(q):
-            return native_attention.transfer(q, source_profile, device, notes, solver, sensitivity)
-        if q.kind == "moe" and q.precision in native_moe.DTYPES:
-            return native_moe.transfer(q, source_profile, device, notes, solver, sensitivity)
-        if q.kind == "gemm" and q.precision in linear.KINDS:
-            return linear.transfer(q, source_profile, device, notes, solver, sensitivity)
+        stage = recipes().stage_recipe(q)
+        if stage is not None:
+            hardware(device, stage.REQUIRES)
+            return stage.transfer(q, source_profile, device, notes, solver, sensitivity)
         source = read_source(source_profile)
         items = [spec]
-        if any(matches(problem(item)) != (source["schema"] == PRODUCTION) for item in items):
+        if any(
+            recipes().production.matches(problem(item)) != (source["schema"] == PRODUCTION)
+            for item in items
+        ):
             raise Unsupported("workload and source profile belong to different kernel families")
         inputs = templates(items, source_profile)
-        if matches(inputs[0][0]) and target != "b200":
+        if recipes().production.matches(inputs[0][0]) and target != DEFAULT_DEVICE:
             notes.append(
                 "two-SM cluster support assumed"
                 if inputs[0][0].kind != "moe"
@@ -229,30 +230,33 @@ def predict_target(spec, *, source_profile, target, scenario=False, sensitivity=
             )
         r = compute(inputs, source, device, sensitivity=sensitivity, solver=solver)
         time = duration(r)
-        if target == "b200":
+        if target == DEFAULT_DEVICE:
             baseline = time
         else:
             try:
-                baseline = duration(compute(inputs, source, inventory()["b200"], solver=solver))
+                baseline = duration(compute(inputs, source, source_spec(), solver=solver))
             except Unsupported as e:
                 baseline = None
                 notes.append("B200 comparison unavailable: " + str(e))
         scenarios = {"center": time}
-        if target != "b200":
+        if target != DEFAULT_DEVICE:
             for label, factor in (("low", 0.8), ("high", 1.2)):
                 scenarios[label] = duration(compute(inputs, source, device, factor, solver=solver))
         r.update(
             model_kind="transfer",
-            transfer_kind="scenario_only" if target != "b200" else "source_replay",
+            transfer_kind="scenario_only" if target != DEFAULT_DEVICE else "source_replay",
             assumptions=notes + r.get("assumptions", []),
             device=device,
             source_profile_id=source["profile_id"],
             evidence={
                 "source": source["sources"],
-                "source_spec": inventory()["b200"]["sha256"],
+                "source_spec": source_spec()["sha256"],
                 "target_spec": device["sha256"],
             },
-            scenario_factors={"center": 1.0, **({"low": 0.8, "high": 1.2} if target != "b200" else {})},
+            scenario_factors={
+                "center": 1.0,
+                **({"low": 0.8, "high": 1.2} if target != DEFAULT_DEVICE else {}),
+            },
             scenario_us=scenarios,
             source_us=baseline,
             speedup_vs_b200=baseline / time if baseline is not None and time else None,

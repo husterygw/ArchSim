@@ -4,17 +4,15 @@ from copy import deepcopy
 from dataclasses import asdict
 
 from .core.codec import digest
+from .core.errors import Unsupported
 from .core.plan import ExecutionPlan, ProblemSpec
 from .core.validate import validate
 from .hardware import load_device
-from .operators import attention, gemm, moe
-from .operators.common import Unsupported
+from .hardware.registry import DEFAULT_DEVICE, verify_source
+from .operators import moe
+from .operators.recipes import recipes
 
-RECIPES = {
-    "gemm": ("gemm.sm100.fixed_bf16", "fixed", gemm.geometry),
-    "attention": ("attention.sm100.dense_fixed_bf16", "core", attention.geometry),
-    "moe": ("moe.sm100.grouped_fixed_bf16", moe.LOCAL, moe.geometry),
-}
+BOUNDARIES = {"gemm": "fixed", "attention": "core", "moe": moe.LOCAL}
 
 
 def problem(spec):
@@ -22,64 +20,47 @@ def problem(spec):
         p = spec
     else:
         data = dict(spec)
-        if data["kind"] in RECIPES:
-            data.setdefault("boundary", RECIPES[data["kind"]][1])
+        if data["kind"] in BOUNDARIES:
+            data.setdefault("boundary", BOUNDARIES[data["kind"]])
         p = ProblemSpec(**data)
     if not isinstance(p.workload, dict):
         raise TypeError("workload must be an object")
     return p
 
 
-def lower(spec, *, device="b200", recipe=None, mode="native", profile=None):
+def lower(spec, *, device=DEFAULT_DEVICE, recipe=None, mode="native", profile=None):
     hw = load_device(device)
     p = problem(spec)
     if mode not in ("native", "native_partial"):
         raise Unsupported("unsupported execution mode")
-    if p.kind not in RECIPES:
+    if p.kind not in BOUNDARIES:
         raise Unsupported("unregistered operator")
-    from .operators import production
-    from .operators.gemm import runtime as linear
-    from .operators.moe import runtime as native_moe
-
-    if p.kind == "gemm" and p.precision in linear.KINDS:
-        from .hardware.native import inspect
-
-        return linear.lower(p, hw, inspect(profile) if profile else None, recipe, mode)
-    if p.kind == "moe" and p.precision in native_moe.DTYPES:
-        from .hardware.native import inspect
-
-        return native_moe.build(p, hw, profile, inspect(profile) if profile else None, recipe, mode)[0]
-    from .operators.attention import family_runtime as native_families
-    from .operators.attention import runtime as native_attention
-
-    if native_families.matches(p):
-        from .hardware.native import inspect
-
-        return native_families.build(p, hw, inspect(profile) if profile else None, recipe, mode)[0]
-    if native_attention.matches(p):
-        from .hardware.native import inspect
+    catalog = recipes(hw)
+    stage = catalog.stage_recipe(p)
+    if stage is not None:
+        from .hardware.profile import inspect
 
         config = inspect(profile) if profile else None
-        return native_attention.build(p, hw, config, recipe, mode)[0]
+        if p.kind == "gemm":
+            return stage.lower(p, hw, config, recipe, mode)
+        if p.kind == "moe":
+            return stage.build(p, hw, profile, config, recipe, mode)[0]
+        return stage.build(p, hw, config, recipe, mode)[0]
+    production = catalog.production
     partial = production.matches(p)
-    rid, _, builder = RECIPES[p.kind]
+    rid, builder = catalog.FIXED[p.kind]
     if partial:
         rid = production.RECIPES[p.kind]
+        builder = production
     if mode == "native_partial" and not partial:
         raise Unsupported("requires production recipe")
-    if (
-        mode not in ("native", "native_partial")
-        or recipe not in (rid, None)
-        or p.precision != "bf16"
-        or p.device_scope != "device0"
-    ):
+    if recipe not in (rid, None) or p.precision != "bf16" or p.device_scope != "device0":
         raise Unsupported("unsupported recipe or scope")
-    if hw.device_id != "b200" or hw.architecture_id != "sm100" or "sm100.fixed" not in hw.capabilities:
-        raise Unsupported("unverified placement")
+    verify_source(hw, builder.REQUIRES)
     work, program, tensors, precision = (
         production.geometry(p, hw.sm_count)
         if partial
-        else builder(deepcopy(p.workload), p.boundary, hw.sm_count)
+        else builder.geometry(deepcopy(p.workload), p.boundary, hw.sm_count)
     )
     plan = ExecutionPlan(
         rid,
@@ -89,13 +70,11 @@ def lower(spec, *, device="b200", recipe=None, mode="native", profile=None):
         tensors=tensors,
         workload_hash=digest(asdict(p)),
         precision=precision,
-        required_capabilities=("sm100.fixed",),
+        required_capabilities=builder.REQUIRES,
         primitive_requirements=(rid + ".physical_events",),
         evidence=("geometry_only", *hw.evidence),
     )
     if profile is not None:
-        if mode not in ("native", "native_partial"):
-            raise Unsupported("only native accepts a profile")
         from .native import bind
 
         return bind(plan, p, hw, profile)

@@ -1,0 +1,18 @@
+{
+  "architecture": "dv100p",
+  "assumed_architecture": "sm100",
+  "assumed_resources_from": "b200",
+  "bf16_tensor_flops_s": 600000000000000.0,
+  "device_id": "dv100p",
+  "file": "dv100p.json",
+  "hbm_bandwidth_Bps": 1826000000000.0,
+  "l2_capacity_bytes": 67108864,
+  "memory_capacity_bytes": 128000000000,
+  "num_sms": 80,
+  "resource_arch": "sm100",
+  "scalar_flops_s": 33000000000000.0,
+  "sha256": "ed5eff289133c8a105cc96e952a9060c7f162cd4348492a79193b7dbcaeae4cc",
+  "unverified_protocols": [
+    "v41_mxfp8_nvfp4"
+  ]
+}

@@ -9,8 +9,9 @@ from heapq import heappop, heappush
 from itertools import count
 from statistics import mean
 
-from arch_sim.core.plan import CapacityDemand, ResourceRef
-from arch_sim.hardware.native import Services
+from arch_sim.hardware.allocation import claims
+from arch_sim.hardware.profile import Services
+from arch_sim.hardware.registry import resource_model
 from arch_sim.resources.service import MissingEvidence
 
 
@@ -120,7 +121,7 @@ class Port:
         log["read_bytes"] += amount
         log["dram_fill_bytes"] += miss
         # Miss-induced L2 transactions are extra sectors, never extra HBM fills.
-        extra = 32 * round(miss * fill_ratio / 32)
+        extra = rt.sector * round(miss * fill_ratio / rt.sector)
         if extra:
             log["fill_sector_bytes"] += extra
         if tail_bytes:
@@ -177,18 +178,6 @@ class Call:
         self.index = 0
 
 
-def claims(row):
-    threads, regs, smem, tmem = row
-    for label, quantity, unit in (
-        ("cta", 1, "slot"),
-        ("threads", threads, "thread"),
-        ("rf", regs * threads, "register"),
-        ("smem", smem, "byte"),
-        ("tmem", tmem, "column"),
-    ):
-        yield CapacityDemand(label, ResourceRef(label, "sm"), quantity, unit)
-
-
 class Windows:
     port_type = Port
     audit = False
@@ -201,7 +190,14 @@ class Windows:
         self.engine = engine
         self.services = Services(profile, speed)
         self.local_rates = profile.get("local_rates", {})
-        self.claims = {k: tuple(claims(v)) for k, v in profile["footprints"].items()}
+        self.sector = engine.memory.cache.granule
+        self.claims = {}
+        arch = resource_model(engine.hw)
+        for sequence in programs.values():
+            for kernel in sequence.kernels:
+                arch.slots(engine.hw.sm_count, kernel.width)
+                label = kernel.template
+                self.claims[label] = claims(engine.hw, label, profile["footprints"][label])
         self.calls = {key: Call(inv, programs[key]) for key, inv in engine.inv.items()}
         self.store = engine.memory.aligned_panels()
         self.trace = engine.trace == "full"
@@ -501,16 +497,16 @@ class Windows:
                 "capacity": self.engine.placement.report(),
                 "bytes": dict(self.volume),
                 "queue_ns": dict(self.queue_ns),
-                "sectors_32b": {
-                    "requested_reads": traffic["read_bytes"] // 32,
+                f"sectors_{self.sector}b": {
+                    "requested_reads": traffic["read_bytes"] // self.sector,
                     **(
-                        {"tail_reads": traffic["tail_sector_bytes"] // 32}
+                        {"tail_reads": traffic["tail_sector_bytes"] // self.sector}
                         if traffic["tail_sector_bytes"]
                         else {}
                     ),
-                    "issued_writes": traffic["store_sector_bytes"] // 32,
-                    "dram_fills": traffic["dram_fill_bytes"] // 32,
-                    "dirty_evictions": traffic["dram_writeback_bytes"] // 32,
+                    "issued_writes": traffic["store_sector_bytes"] // self.sector,
+                    "dram_fills": traffic["dram_fill_bytes"] // self.sector,
+                    "dirty_evictions": traffic["dram_writeback_bytes"] // self.sector,
                 },
             },
             "timeline": self.timeline if self.trace else None,

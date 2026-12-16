@@ -7,7 +7,7 @@ from arch_sim import Invocation, Session, lower, predict, predict_target
 from arch_sim.cli import parse
 from arch_sim.core.codec import load, save
 from arch_sim.hardware.calibration import expand
-from arch_sim.hardware.native import inspect
+from arch_sim.hardware.profile import inspect
 from harness.calibrate.__main__ import verify
 from harness.validate.__main__ import SUITE, check
 from harness.validate.accuracy import read

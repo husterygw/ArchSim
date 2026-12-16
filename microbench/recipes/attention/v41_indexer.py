@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import median
 
 from arch_sim.core.codec import digest
-from arch_sim.operators.attention.families.v41 import indexer as model
+from arch_sim.operators.attention.recipes.sm100.families.v41 import indexer as model
 
 from .common import persist
 from .fixture_dsa_indexer import environment

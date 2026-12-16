@@ -4,10 +4,10 @@ import json
 from dataclasses import fields
 from hashlib import sha256
 
+from ..core.errors import Unsupported
 from ..engine.binding import Invocation
 from ..hardware import load_device
-from ..hardware.native import inspect
-from ..operators.common import Unsupported
+from ..hardware.profile import inspect
 from ..registry import lower
 
 
@@ -30,7 +30,7 @@ def content_id(data):
 
 def predict_one(p, device, profile, recipe, mode, sensitivity):
     from ..native import run
-    from ..operators.production import matches
+    from ..operators.recipes import recipes
     from ..transfer.production import seed
 
     hw = load_device(device)
@@ -39,7 +39,12 @@ def predict_one(p, device, profile, recipe, mode, sensitivity):
         raise Unsupported("requires a native profile")
     expanded = None
     rows = []
-    if hw == load_device() and matches(p) and p.kind == "attention" and recipe is None:
+    if (
+        hw == load_device()
+        and recipes(hw).production.matches(p)
+        and p.kind == "attention"
+        and recipe is None
+    ):
         # seed validates the original list before compact lowering. Restore
         # the problem for the native plan hash and actual physical accesses.
         plan = seed(p, profile, rows)

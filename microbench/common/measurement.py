@@ -39,9 +39,9 @@ def kernel_events(replay, folder):
 def output_path(explicit, state, filename=None):
     if explicit is not None:
         return explicit
-    if state["name"] != "NVIDIA B200":
-        raise ValueError(f"no measurement protocol for {state['name']}")
-    sku = "b200"
+    from arch_sim.hardware.registry import measured_device
+
+    sku = measured_device(state["name"])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     folder = Path("outputs/probes") / sku / state["uuid"] / f"{stamp}-{uuid4().hex[:12]}"
     path = folder / filename if filename else folder

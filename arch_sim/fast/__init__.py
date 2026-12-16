@@ -4,9 +4,10 @@ import os
 import sysconfig
 from dataclasses import dataclass
 
+from ..core.errors import Unsupported
 from ..engine.windows import Windows
-from ..hardware.native import PIPELINE, PRODUCTION
-from ..operators.common import Unsupported
+from ..hardware.profile import PIPELINE, PRODUCTION
+from ..hardware.registry import resource_model
 from .python import ExactWindows
 
 
@@ -30,6 +31,8 @@ class FastEligibility:
             from .compiled import Compiled, _native
         except (ImportError, OSError):
             return cls(ExactWindows, "C++ extension unavailable")
+        if getattr(_native, "architecture", None) != resource_model(engine.hw).name:
+            return cls(ExactWindows, "C++ architecture mismatch")
         if _native.contract != 1:
             return cls(ExactWindows, "C++ contract mismatch")
         return cls(Compiled)

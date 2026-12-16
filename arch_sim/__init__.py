@@ -5,8 +5,8 @@ from .core.plan import ExecutionPlan, ProblemSpec
 from .core.result import PredictionResult
 from .engine.binding import Invocation
 from .hardware import load_device
-from .hardware.bundle import inspect_profile, lookup_primitive
-from .operators.attention.families.delta.speculative import commit_speculative
+from .hardware.profile import inspect_profile, lookup_primitive
+from .operators.attention.speculative import commit_speculative
 from .registry import lower
 from .transfer import predict_target
 

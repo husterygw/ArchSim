@@ -6,9 +6,8 @@ from math import ceil
 from ..core.codec import digest
 from ..core.errors import MissingEvidence
 from ..core.scaling import DeviceScaling
-from ..operators import production
-from ..operators.common import Unsupported
-from ..operators.workers import describe
+from ..hardware.registry import resource_model
+from ..operators.recipes import recipes
 from ..registry import lower
 
 RATES = {"packet_bytes_ns", "store_bytes_ns", "gather_bytes_ns", "scores_ns", "l2_bytes_ns"}
@@ -60,7 +59,7 @@ def seed(p, path, physical_rows=None):
     # Keep explicit index arrays out of repeated plan serialization. Validate them
     # once and bind their full content hash. The visitor still sees every index.
     if p.kind == "attention" and any("selected_ids" in r for r in p.workload["requests"]):
-        production.geometry(p, 2, physical_rows)
+        recipes().production.geometry(p, 2, physical_rows)
         req = [
             {k: v for k, v in r.items() if k not in ("selected_ids", "page_table")}
             for r in p.workload["requests"]
@@ -77,9 +76,7 @@ def geometry(p, plan, hw, source):
     a = plan.provider.parameters["geometry"].copy()
     work = plan.accounting
     if p.kind != "moe":
-        slots = hw.sm_count // 2
-        if slots == 0:
-            raise Unsupported("two-SM cluster required")
+        slots = resource_model(hw).slots(hw.sm_count, 2)
         work = replace(work, counts=dict(work.counts, waves=ceil(work.counts["clusters"] / slots)))
     if not source and p.kind == "gemm":
         if a["selection"] == "inferred":
@@ -103,7 +100,7 @@ def extra_bytes(p, geometry):
 
 def annotate(r, p, plan, hw, source):
     r["assumptions"] = []
-    describe(r, plan)
+    recipes().workers.describe(r, plan)
     g = plan.provider.parameters["geometry"]
     r["source_signature"] = g.get("leaf") or g.get("signature") or "flashmla.sparse_mqa.bf16.head128"
     r["source_selection"] = g.get("selection", "observed_signature")
@@ -112,7 +109,7 @@ def annotate(r, p, plan, hw, source):
         r["selection"] = "assumed_same_template"
         r["assumptions"].append("target dispatch and graph protocol unverified")
     if p.kind != "moe":
-        r["cluster_slots"] = hw.sm_count // 2
+        r["cluster_slots"] = resource_model(hw).slots(hw.sm_count, 2)
         r["peak_clusters"] = r["invocations"]["call"]["peak_ctas"] // 2
     if p.kind == "attention":
         r["assumptions"].append("hot-cache traffic and locality interventions not validated")

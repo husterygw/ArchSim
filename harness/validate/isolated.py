@@ -3,10 +3,10 @@
 from copy import deepcopy
 
 from arch_sim.hardware import load_device
-from arch_sim.operators.attention import worker
-from arch_sim.operators.attention.critical import compile_work
-from arch_sim.operators.gemm import low
-from arch_sim.operators.moe import runtime as native_moe
+from arch_sim.operators.attention.recipes.sm100 import worker
+from arch_sim.operators.attention.recipes.sm100.critical import compile_work
+from arch_sim.operators.gemm.recipes.sm100 import low
+from arch_sim.operators.moe.recipes.sm100 import runtime as native_moe
 from arch_sim.registry import problem
 from arch_sim.transfer.mapping import inventory
 

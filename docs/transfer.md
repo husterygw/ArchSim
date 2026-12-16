@@ -1,10 +1,14 @@
 # 同架构迁移
 
-B200 在本地完成校准。切换目标时读取 [目标规格](../arch_sim/transfer/targets.json)，保留源配置和可验证的执行配方，重新计算目标设备能提供的服务。需要显式设置 `scenario=True` 或命令行的 `--scenario`。
+B200 在本地完成校准。切换目标时读取 [目标规格](../configs/devices)，保留源配置和可验证的执行配方，重新计算目标设备能提供的服务。需要显式设置 `scenario=True` 或命令行的 `--scenario`。
 
 - SM 数改变任务分波、末波利用率、每 SM 的平均工作量和驻留上限。全卡 Tensor 吞吐除以 SM 数得到单 SM 吞吐，计算时间按其倒数缩放。
 - HBM 吞吐按带宽比缩放，假设软件可达到相似利用率。缓存工作集按目标容量重算。L2 带宽、就绪延迟和辅助操作缺乏目标实测时采用各配方的条件假设或单 SM 标量吞吐代理。
 - 启动开销、编译融合和同一 kernel 的实测服务可能依赖软件栈。检查 [字段规则](../reports/parameters.csv) 中的来源、单位和缩放方式。情景中的 low 和 high 表示服务速率假设，无法当作时延置信区间。
+
+B300 的 [148 SM](../configs/devices/b300/148.json) 和 [160 SM](../configs/devices/b300/device.json) 情景分别保留各自的 SM 数、带宽、L2 容量与规格来源。`b300` 和 `b300_160` 指向同一配置。[DV100P](../configs/devices/dv100p/device.json) 和 [DV105](../configs/devices/dv105/device.json) 借用 B200 片上资源约束。`resource_arch` 表示仿真采用的资源模型，`architecture` 记录设备规格原文中的架构标识。两种 B300 情景和两款 DV 的 SM100 能力均为显式假设。
+
+求解器执行前会检查所选配方的能力、片上资源限制和显存需求。已知不支持的组合返回 `unsupported`，缺少必要规格或证据时返回 `missing_evidence`，两种情况均不给出时延。
 
 | 目标 | 有时延 | 缺证据 | 不支持 |
 |---|---:|---:|---:|

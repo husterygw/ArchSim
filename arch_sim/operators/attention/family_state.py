@@ -4,11 +4,7 @@ from dataclasses import replace
 from math import ceil
 
 from ...core.plan import TensorDesc, TensorRef
-from .families.delta.projection import WEIGHTS
-from .families.v4.compressor import ROUTES
-from .families.v4.worker_module import LINEAR
-from .families.v41.compressor import STATE_ROW_BYTES, STATE_ROWS
-from .families.v41.resources import MX
+from .layouts import LINEAR, MX, ROUTES, STATE_ROW_BYTES, STATE_ROWS, WEIGHTS
 
 
 def weights(w):

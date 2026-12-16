@@ -7,4 +7,4 @@
 3. 根据实际 kernel 边界加入排序、量化、激活与合并等辅助工作。相邻阶段允许重叠的部分按较短阶段耗时乘以对应系数估算。路由工作区等特例单独处理。
 4. 返回本地延迟与阶段信息。EP 会通过本地专家数、token 分布和 kernel 改变计算时间。跨 rank 的 dispatch、combine 通信和最慢 rank 等待需要在分布式框架中单独处理。
 
-[PDL 对照](../reports/parameters.md)验证了单次调用内确有重叠。该证据不覆盖 MX。MXFP4 × MXFP8 自动路由在本地分支验证集的 P90 为 32.87%，仍超过目标。见 [waves.py](../arch_sim/operators/moe/waves.py)和[辅助阶段](../arch_sim/operators/moe/auxiliary.py)。
+[PDL 对照](../reports/parameters.md)验证了单次调用内确有重叠。该证据不覆盖 MX。MXFP4 × MXFP8 自动路由在本地分支验证集的 P90 为 32.87%，仍超过目标。见 [waves.py](../arch_sim/operators/moe/recipes/sm100/waves.py)和[辅助阶段](../arch_sim/operators/moe/auxiliary.py)。

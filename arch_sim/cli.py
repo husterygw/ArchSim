@@ -7,9 +7,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .api import execute, predict
+from .calibration import SUPPORTED
 from .core.codec import load, save
 from .core.plan import ExecutionPlan
-from .hardware.bundle import inspect_profile
+from .hardware.profile import inspect_profile
+from .hardware.registry import DEFAULT_DEVICE
 from .registry import lower
 
 
@@ -31,8 +33,8 @@ def parse(argv):
     target.add_argument("--sensitivity", action="store_true")
     profiles = commands.add_parser("profile").add_subparsers(dest="action", required=True)
     build = profiles.add_parser("build")
-    build.add_argument("--device", choices=["b200"], default="b200")
-    build.add_argument("--raw", type=Path, default=Path("data/raw/b200/primitives"))
+    build.add_argument("--device", choices=SUPPORTED, default=DEFAULT_DEVICE)
+    build.add_argument("--raw", type=Path, default=None)
     build.add_argument("--imports", type=Path, default=Path("data/sources/imports"))
     build.add_argument("--out", type=Path, required=True)
     build.add_argument("--report", type=Path)
@@ -47,10 +49,10 @@ def parse(argv):
         cmd = new(commands, k)
         cmd.add_argument("--" + source, type=Path, required=True)
         if k != "inspect-plan":
-            cmd.add_argument("--device", default="b200")
+            cmd.add_argument("--device", default=DEFAULT_DEVICE)
         if k == "run":
             cmd.add_argument("--profile", type=Path)
-            cmd.add_argument("--granule-bytes", type=int, default=32)
+            cmd.add_argument("--granule-bytes", type=int)
         if source == "problem":
             cmd.add_argument("--profile", type=Path)
             cmd.add_argument("--recipe")
@@ -79,13 +81,13 @@ def dispatch(a):
             sensitivity=a.sensitivity,
         )
     if a.command == "inspect-profile":
-        from .hardware.native import inspect
+        from .hardware.profile import inspect
 
         return inspect(a.profile) or inspect_profile(a.profile)
     if a.command == "profile":
-        from .calibration.build import build
+        from .calibration import build
 
-        r = build(a.raw, a.imports, a.out)
+        r = build(a.raw or Path("data/raw") / a.device / "primitives", a.imports, a.out, a.device)
         if a.report:
             save(a.report, r)
         return {
@@ -102,6 +104,7 @@ def dispatch(a):
             "work": asdict(plan.accounting),
             "task_provider": asdict(plan.provider),
             "requirements": plan.primitive_requirements,
+            "capabilities": plan.required_capabilities,
             "groups": len(plan.workgroups),
             "evidence": plan.evidence,
         }

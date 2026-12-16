@@ -3,6 +3,9 @@
 import os
 from dataclasses import replace
 
+from arch_sim.hardware.registry import resource_model
+from arch_sim.memory.cache import RegionCache
+
 from .core.plan import (
     EventRef,
     EventSpec,
@@ -15,7 +18,6 @@ from .core.plan import (
 from .engine.binding import Invocation
 from .engine.reference import Engine
 from .hardware import Domain
-from .memory.cache import RegionCache
 
 
 def reference(nodes, hw, plan, trace, call, group_id="moe", state_ops=None):
@@ -35,7 +37,14 @@ def reference(nodes, hw, plan, trace, call, group_id="moe", state_ops=None):
     group = WorkgroupSpec(group_id, TileProgram(tuple(ops)), kind="measured_cohort")
     static = replace(plan, provider=TaskProviderSpec(), workgroups=(group,), primitive_requirements=())
     device = replace(hw, domains=domains)
-    return Engine([Invocation(call, static)], device, (), (), trace, RegionCache(hw.l2_bytes, 32)).run()
+    return Engine(
+        [Invocation(call, static)],
+        device,
+        (),
+        (),
+        trace,
+        RegionCache(hw.l2_bytes, resource_model(hw).sector_bytes),
+    ).run()
 
 
 def fast(nodes):

@@ -296,6 +296,8 @@ def catalog():
     registry_count = sum(1 for x in load(SERVICES)["services"].values() for _ in leaves(x["values"]))
     aliases = defaultdict(list)
     for file in sorted(BASE.rglob("*.json")):
+        if file == BASE / "services.json":
+            continue
         key = str(file.relative_to(BASE).with_suffix(""))
         doc = load(file)
         if key in LIVE:

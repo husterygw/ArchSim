@@ -13,7 +13,13 @@ from vllm.v1.attention.backends.mla.indexer import (
     DeepseekV32IndexerMetadata,
 )
 
-from arch_sim.operators.attention.families.v41.indexer import BLOCK, CAPACITY, HEADS, KEEP, TOPK
+from arch_sim.operators.attention.recipes.sm100.families.v41.indexer import (
+    BLOCK,
+    CAPACITY,
+    HEADS,
+    KEEP,
+    TOPK,
+)
 
 
 class Case:

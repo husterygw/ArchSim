@@ -2,6 +2,7 @@
 
 from math import prod
 
+from arch_sim.core.errors import Unsupported as Unsupported
 from arch_sim.core.plan import TensorDesc, TensorRef, WorkAmount
 
 
@@ -22,16 +23,7 @@ def amount(logical, issued, **counters):
     )
 
 
-def matmul(tiles, k):
-    steps = divup(k, 64)
-    return steps, 2 * tiles * steps * 128 * 64 * 64, tiles * steps * 4
-
-
 def check_fields(data, fields):
     extra = set(data) - set(fields.split())
     if extra:
         raise ValueError("unknown fields: " + str(sorted(extra)))
-
-
-class Unsupported(ValueError):
-    pass

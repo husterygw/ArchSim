@@ -7,8 +7,8 @@ from conftest import compare
 from arch_sim import Session, execute, lower, predict, predict_target
 from arch_sim.cli import main
 from arch_sim.core.codec import load, save
-from arch_sim.operators.moe.precision import DTYPES
-from arch_sim.operators.moe.precision import MXFP4 as MX
+from arch_sim.operators.moe.recipes.sm100.precision import DTYPES
+from arch_sim.operators.moe.recipes.sm100.precision import MXFP4 as MX
 from harness.validate.routes import TARGETS
 
 DEST = Path("profiles/sm100/b200/moe")

@@ -3,14 +3,16 @@
 from dataclasses import asdict
 
 from .core.codec import digest
+from .core.errors import Unsupported
 from .core.plan import ExecutionPlan, TensorRef
 from .core.result import PredictionResult
 from .engine.binding import Invocation
 from .engine.reference import Engine
 from .hardware import load_device
-from .hardware.bundle import bind_profile
+from .hardware.profile import bind_profile
+from .hardware.registry import DEFAULT_DEVICE, resource_model
 from .memory.cache import RegionCache
-from .operators.common import Unsupported
+from .operators.recipes import recipes
 from .registry import lower, problem
 from .resources.service import MissingEvidence
 
@@ -31,14 +33,16 @@ def _failure(status, reason, kind="diagnostic"):
 class Session:
     """Each run starts a new timeline. Retain committed versions and physical residency on success."""
 
-    def __init__(self, device="b200", state=(), *, granule_bytes=32, profile=None):
-        from .hardware.native import inspect
+    def __init__(self, device=DEFAULT_DEVICE, state=(), *, granule_bytes=None, profile=None):
+        from .hardware.profile import inspect
 
         self.profile = profile
         self.native = inspect(profile) if profile else None
         self.device = (
             load_device(device) if profile is None or self.native else bind_profile(device, profile)
         )
+        if granule_bytes is None:
+            granule_bytes = resource_model(self.device).sector_bytes if self.native else 32
         self.cache = RegionCache(self.device.l2_bytes, granule_bytes)
         self.state = tuple(x if isinstance(x, TensorRef) else TensorRef(**x) for x in state or ())
 
@@ -82,26 +86,17 @@ class Session:
             if any(not isinstance(c.plan.provider.policy, str) for c in calls):
                 raise ValueError("invalid policy")
             if self.native is not None:
-                from .operators.attention import family_runtime as native_families
-                from .operators.attention import runtime as native_attention
-                from .operators.gemm import runtime as linear
-                from .operators.moe import runtime as native_moe
+                from .native import run as native_run
 
-                if self.native["schema"] == native_families.SCHEMA:
-                    run = native_families.run
-                elif self.native["schema"] == native_attention.SCHEMA:
-                    run = native_attention.run
-                elif self.native["schema"] == native_moe.MOE_LOW:
-                    run = native_moe.run
-                elif self.native["schema"] == linear.SCHEMA:
-                    run = linear.run
-                else:
-                    from .native import run
-
-                if not calls or self.state or self.cache.granule != 32:
+                run = recipes(self.device).RUNNERS.get(self.native["schema"], native_run)
+                if (
+                    not calls
+                    or self.state
+                    or self.cache.granule != resource_model(self.device).sector_bytes
+                ):
                     return _failure(
                         "unsupported",
-                        "native plans require graph-local state and 32-byte sectors",
+                        "native plans require graph-local state and the registered sector size",
                         "native",
                     )
                 try:
@@ -160,18 +155,20 @@ class Session:
 def execute(
     plan,
     *,
-    device="b200",
+    device=DEFAULT_DEVICE,
     state=(),
     solver="reference",
     trace="summary",
     profile=None,
-    granule_bytes=32,
+    granule_bytes=None,
     sensitivity=False,
 ):
     try:
         return Session(device, state, profile=profile, granule_bytes=granule_bytes).run(
             [{"id": "call", "plan": plan}], solver=solver, trace=trace, sensitivity=sensitivity
         )
+    except Unsupported as e:
+        return _failure("unsupported", e)
     except (MissingEvidence, FileNotFoundError) as e:
         return _failure("missing_evidence", e)
     except (ValueError, TypeError, KeyError) as e:
@@ -181,7 +178,7 @@ def execute(
 def predict(
     spec,
     *,
-    device="b200",
+    device=DEFAULT_DEVICE,
     recipe=None,
     mode="native",
     solver="reference",
@@ -192,14 +189,13 @@ def predict(
 ):
     try:
         p = problem(spec)
-        from .operators.attention import family_runtime as native_families
 
         if mode not in ("native", "native_partial"):
             raise Unsupported("unsupported execution mode")
         if (
             solver == "exact_fast"
             and p.precision == "bf16"
-            and not native_families.matches(p)
+            and recipes().stage_recipe(p) is None
             and not (p.kind == "attention" and p.workload.get("execution") == "vllm_worker")
             and mode in ("native", "native_partial")
             and trace == "summary"

@@ -20,10 +20,6 @@ archsim = "arch_sim.cli:main"
 [tool.setuptools.packages.find]
 include = ["arch_sim*"]
 
-[tool.setuptools.package-data]
-"arch_sim.transfer" = ["targets.json", "b300_148.json"]
-"arch_sim.hardware" = ["*.json"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

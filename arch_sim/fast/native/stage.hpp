@@ -80,15 +80,7 @@ struct Stage {
     Steps production(Tile x, double now);
     Steps dense(Tile x, double now);
     Steps sparse(Tile x, double now);
-    Steps start(int i, double t) {
-        if (name == "dsa")
-            return sparse(tasks.at(i), t);
-        if (name == "prefill" || name == "decode")
-            return dense(tasks.at(i), t);
-        if (name == "nvjet" || name == "gate" || name == "down")
-            return production(tasks.at(i), t);
-        return matrix(tasks.at(i), t);
-    }
+    Steps start(int i, double t);
 
     // Same-time worker events settle in enqueue order before admitting new CTAs.
     py::tuple run(double clock, double reserve, deque<int> free, vector<Bytes> demand) {

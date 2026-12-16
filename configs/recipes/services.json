@@ -1,6 +1,7 @@
 {
   "auxiliary": {
     "protocol": "SM100 MoE, MX has distinct overlap",
+    "reference_hbm_bytes_us": 7700000.0,
     "scaling": "scalar per SM and retained protocol",
     "scope": "rank-local",
     "units": {

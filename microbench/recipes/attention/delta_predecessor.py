@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from torch.nn.functional import linear
 
-from arch_sim.operators.attention.families.delta.projection import WEIGHTS
+from arch_sim.operators.attention.layouts import WEIGHTS
 
 from .common import persist
 from .delta_module import measure

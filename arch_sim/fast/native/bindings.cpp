@@ -1,5 +1,4 @@
-#include "attention.hpp"
-#include "matrix.hpp"
+#include "sm100/dispatch.hpp"
 
 struct Snapshot {
     vector<pair<Key, Bytes>> values;
@@ -9,6 +8,7 @@ struct Snapshot {
 PYBIND11_MODULE(_native, m) {
     m.attr("compiler") = __VERSION__;
     m.attr("contract") = 1;
+    m.attr("architecture") = "sm100";
     // Topologically ordered, fixed-duration services with explicit predecessor edges.
     m.def("critical_path", [](const vector<double> &duration, const vector<vector<size_t>> &parents) {
         if (duration.size() != parents.size()) throw py::value_error("inconsistent graph");

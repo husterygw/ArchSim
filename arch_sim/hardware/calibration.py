@@ -5,8 +5,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..core.codec import digest, load
+from .registry import ASSETS, DEFAULT_DEVICE, specification
 
-SERVICES = Path(__file__).with_name("b200_services.json")
+SERVICES = ASSETS / "profiles" / specification()["resource_arch"] / DEFAULT_DEVICE / "services.json"
 
 
 @lru_cache(maxsize=1)
@@ -59,3 +60,17 @@ def load_profile(path):
         return doc
     local = Path(path).parent.parent / "services.json"
     return expand(doc, read_services(local) if local.is_file() else None)
+
+
+def auxiliary_bandwidth(path=None):
+    """Sustained reference B/us for the auxiliary transfer protocol."""
+    local = Path(path).parent.parent / "services.json" if path else None
+    bank = read_services(local) if local and local.is_file() else _registry()
+    row = bank["auxiliary"]
+    if "reference_hbm_bytes_us" not in row:
+        # Older standalone bundles used the packaged reference implicitly.
+        row = _registry()["auxiliary"]
+    rate = row["reference_hbm_bytes_us"]
+    if not isinstance(rate, (int, float)) or not 0 < rate < float("inf"):
+        raise ValueError("invalid auxiliary bandwidth")
+    return rate

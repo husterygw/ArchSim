@@ -7,7 +7,7 @@ from conftest import compare
 from arch_sim import ExecutionPlan, Session, execute, lower, predict, predict_target
 from arch_sim.cli import main
 from arch_sim.core.codec import load, save
-from arch_sim.operators.gemm.low import KINDS
+from arch_sim.operators.gemm.recipes.sm100.low import KINDS
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = ROOT / "profiles/sm100/b200/gemm"

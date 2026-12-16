@@ -6,11 +6,13 @@
 
 ```bash
 python -m harness.calibrate
-python -m harness.calibrate --out outputs/b200
+python -m harness.calibrate --device b200 --out outputs/b200
 python -m arch_sim.cli predict --problem configs/workloads/fp8.json --profile outputs/b200/gemm/fp8.json
 ```
 
-第一条在临时目录中生成 30 份配置及共享服务，再按 JSON 内容与发布版逐项比对。第二条要求输出目录为空或尚不存在。它只读取本仓库的校准输入，可在没有 `profiles` 和内置共享服务文件的环境运行。生成的目录包含 31 份 JSON，请连同根目录下的 `services.json` 一起保存。原来的发布目录继续使用安装包中的 `b200_services.json`。共享服务的内容摘要和展开后的配置摘要均须通过校验。
+第一条在临时目录中生成 30 份配置及共享服务，再按 JSON 内容与发布版逐项比对。第二条要求输出目录为空或尚不存在。它只读取本仓库的校准输入，可在没有 `profiles` 和内置共享服务文件的环境运行。生成的目录包含 31 份 JSON，请连同根目录下的 `services.json` 一起保存。发布目录 [services.json](../profiles/sm100/b200/services.json) 和重建目录使用相同格式。辅助阶段原有的 7.7 TB/s 参考带宽由校准协议提供，写入共享服务的 `auxiliary.reference_hbm_bytes_us`，单位为 B/µs。共享服务的内容摘要和展开后的配置摘要均须通过校验。
+
+[公共采集工具](../microbench/common)负责设备信息、样本检查和进程调用。[SM100 探针](../microbench/primitives/sm100)包含 CUDA 编译目标及 B200 采样网格。原语重建在 [SM100 原语校准](../arch_sim/calibration/sm100.py) 中实现。三个算子的[离线校准](../harness/calibrate/sm100)共用[发布与绑定检查](../harness/calibrate/common)。当前只注册了 B200 校准协议，其他设备需要单独的探针、采样和验证证据。
 
 ## 参数怎样生成
 
@@ -51,9 +53,9 @@ python -m arch_sim.cli predict --problem configs/workloads/fp8.json --profile ou
 使用空闲 B200。固定探针使用 SM100a，需 CUDA、CMake、CUPTI 及指定版本的 CUTLASS。计数器采集另需 Nsight Compute。依赖提交和许可证见[来源说明](../THIRD_PARTY_NOTICES.md)。下面假定 `CUTLASS_ROOT` 已指向对应的 CUTLASS 源码，示例选择物理 GPU 2。
 
 ```bash
-bash microbench/primitives/fixed/build.sh
-bash microbench/primitives/build.sh
-python -m microbench.primitives.smoke --gpu 2
+bash microbench/primitives/sm100/fixed/build.sh
+bash microbench/primitives/sm100/build.sh
+python -m microbench.primitives.sm100.smoke --gpu 2
 ```
 
 抽测依次运行一次 GEMM 双阶段模板、MoE 分组流水和因果 Attention prefill。它检查结果正确性和采样有效性，不更新校准输入。DSA 的可选独立探针使用 FlashMLA 配套的 CUTLASS 头文件，两个 CUTLASS 版本不可混用。
@@ -67,14 +69,14 @@ bash microbench/primitives/sm100/dsa/build.sh "$FLASHMLA_ROOT" "$FLASHMLA_CUTLAS
 以下为独立入口示例。示例选择物理 GPU 0，采集前确认它空闲。
 
 ```bash
-python -m microbench.primitives.collect --gpu 0 --out outputs/probes/primitives/transport
-python -m microbench.primitives.verify --gpu 0 --out outputs/probes/primitives/axes
-python -m microbench.primitives.neighborhood --gpu 0 --out outputs/probes/primitives/mixed
-python -m microbench.primitives.counters --gpu 0 --out outputs/probes/primitives/counters
-CUDA_VISIBLE_DEVICES=0 python -m microbench.primitives.writeout
+python -m microbench.primitives.sm100.collect --gpu 0 --out outputs/probes/primitives/transport
+python -m microbench.primitives.sm100.verify --gpu 0 --out outputs/probes/primitives/axes
+python -m microbench.primitives.sm100.neighborhood --gpu 0 --out outputs/probes/primitives/mixed
+python -m microbench.primitives.sm100.counters --gpu 0 --out outputs/probes/primitives/counters
+CUDA_VISIBLE_DEVICES=0 python -m microbench.primitives.sm100.writeout
 ```
 
-固定模板在设置 `CUTLASS_ROOT` 后运行 `bash microbench/primitives/fixed/build.sh`。依次使用 `microbench.primitives.fixed` 下的 calibrate、detached、visitor、pressure、probes、causal、retention 和 envelope 模块。低精度和 worker 探针需要与本地测量相同的 vLLM 0.32.0 及相应后端。以下给出各类入口。
+固定模板在设置 `CUTLASS_ROOT` 后运行 `bash microbench/primitives/sm100/fixed/build.sh`。依次使用 `microbench.primitives.sm100.fixed` 下的 calibrate、detached、visitor、pressure、probes、causal、retention 和 envelope 模块。低精度和 worker 探针需要与本地测量相同的 vLLM 0.32.0 及相应后端。以下给出各类入口。
 
 ```bash
 bash microbench/recipes/gemm/probes.sh 0

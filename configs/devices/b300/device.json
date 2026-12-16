@@ -1,0 +1,13 @@
+{
+  "architecture": "sm103",
+  "bf16_tensor_flops_s": 2250000000000000.0,
+  "device_id": "b300",
+  "file": "b300.json",
+  "hbm_bandwidth_Bps": 8000000000000.0,
+  "l2_capacity_bytes": 132120576,
+  "memory_capacity_bytes": 288000000000,
+  "num_sms": 160,
+  "resource_arch": "sm100",
+  "scalar_flops_s": 75000000000000.0,
+  "sha256": "0822f2d16aae23029018fd5727945a61431567e7c2669d83a10133fa8d35555c"
+}

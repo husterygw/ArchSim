@@ -2,16 +2,8 @@
 
 from dataclasses import dataclass
 from math import isfinite
-from pathlib import Path
-from types import MappingProxyType
 
-from ..core.codec import load
 from ..core.errors import MissingEvidence
-
-# Read specifications once. Neither a runtime benchmark nor a mutable profile.
-B200 = MappingProxyType(load(Path(__file__).parents[1] / "transfer" / "targets.json")["b200"])
-# Auxiliary MoE traffic was calibrated at this sustained service, in B/µs.
-AUX_HBM_BYTES_US = 7.7e6
 
 
 @dataclass(frozen=True)
@@ -25,7 +17,7 @@ class DeviceScaling:
     hbm_base_Bps: float
 
     @classmethod
-    def between(cls, target, source=B200):
+    def between(cls, target, source):
         base = target.get("source_hbm_Bps", source["hbm_bandwidth_Bps"])
 
         def ratio(key, denom=None):
@@ -35,9 +27,9 @@ class DeviceScaling:
                 raise MissingEvidence("invalid scaling input " + key)
             return top / bottom
 
-        name = target["device_id"]
+        name = target.get("rate_key", target["device_id"])
         return cls(
-            "b300" if name == "b300_148" else name,
+            name,
             ratio("num_sms"),
             ratio("bf16_tensor_flops_s"),
             ratio("scalar_flops_s"),

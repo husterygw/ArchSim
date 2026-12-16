@@ -4,9 +4,13 @@ ArchSim 在 CPU 上预测一次 GEMM、Attention 或单个 rank 的 MoE 调用�
 
 校准和 GPU 探针均在本仓库内运行，无需把三个原算子工程放在相邻目录。用 `python -m harness.calibrate --out outputs/b200` 可从留存的测量和组件数据生成独立配置。只做预测时无需校准或 GPU。详见[校准与复现](docs/calibration.md)。
 
+已为 A800、H200 和 RTX PRO 6000 预留设备与校准目录，这些设备暂未开放预测。参见[架构与设备支持表](arch_sim/hardware/arch/README.md)和[多架构目录](docs/architecture.md#多架构目录)。
+
+架构与设备分开管理。以 B200 为例，[SM100 架构](arch_sim/hardware/arch/sm100)定义合法的指令与资源分配，[设备规格](configs/devices/b200/device.json)提供 SM 数、容量和峰值，[算子配方](arch_sim/operators/common/recipes/sm100/catalog.py)选择执行模板，[校准配置](profiles/sm100/b200)提供实际服务速率。B300 和 DV 情景在这些源配方的适用条件下重新计算目标资源供给。
+
 ## 运行示例
 
-在工程根目录执行，Python 需要 3.10 或更新版本。日常预测仅需要 NumPy、运行包和所选配置。安装包内含设备规格和共享服务，算子配置保留在工程的 `profiles` 目录。工程外调用时传入配置文件的绝对路径，并保留完整的配置目录。新生成的目录自带 `services.json`，原发布配置使用安装包里的共享服务。
+在工程根目录执行，Python 需要 3.10 或更新版本。日常预测仅需要 NumPy、运行包和所选配置。安装包内含设备规格和共享服务，算子配置保留在工程的 `profiles` 目录。工程外调用时传入配置文件的绝对路径，并保留完整的配置目录。发布配置和离线重建目录都自带 `services.json`。优先读取配置目录内的共享服务，旧目录缺少该文件时可使用包内副本。
 
 ```bash
 python -m pip install -e '.[test]'

@@ -3,3 +3,7 @@
 
 class MissingEvidence(ValueError):
     pass
+
+
+class Unsupported(ValueError):
+    """No supported implementation or the requested device cannot execute it."""

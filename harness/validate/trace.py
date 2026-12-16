@@ -7,7 +7,7 @@ from statistics import mean
 
 from arch_sim import lower, predict
 from arch_sim.core.errors import MissingEvidence
-from arch_sim.hardware.native import inspect
+from arch_sim.hardware.profile import inspect
 from arch_sim.transfer.mapping import map_profile, source_profile
 from arch_sim.transfer.solve import bind, duration, simulate, templates
 

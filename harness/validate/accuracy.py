@@ -12,10 +12,10 @@ import numpy as np
 
 from arch_sim import predict, predict_target
 from arch_sim.core.codec import load
-from arch_sim.hardware.native import inspect
-from arch_sim.operators.attention.worker import lower
-from arch_sim.operators.gemm import low
-from arch_sim.operators.moe import precision, waves
+from arch_sim.hardware.profile import inspect
+from arch_sim.operators.attention.recipes.sm100.worker import lower
+from arch_sim.operators.gemm.recipes.sm100 import low
+from arch_sim.operators.moe.recipes.sm100 import precision, waves
 from arch_sim.registry import problem
 from arch_sim.transfer.mapping import resolve
 

@@ -47,10 +47,10 @@ class ExactWindows(Windows):
     port_type = SummaryPort
 
     def __init__(self, *args):
-        from ..operators.common.matmul import stream_ns
+        from ..operators.recipes import recipes
 
         super().__init__(*args)
         self.engine.placement = Reservations(self.engine.hw)
         # The closed max-plus recurrence is pure between the operand read
         # and the next shared operation. Never memoize a FIFO/cache result.
-        self.stream_ns = lru_cache(maxsize=256)(stream_ns)
+        self.stream_ns = lru_cache(maxsize=256)(recipes(self.engine.hw).stream_ns)

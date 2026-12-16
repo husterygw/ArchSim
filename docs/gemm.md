@@ -16,4 +16,4 @@ HBM ◀── L2 ◀── 输出写回 ◀── epilogue / 转换 ◀── TM
 
 低精度 Linear 采用六权重轮换的 CUDA Graph 协议。动态 FP8 与 Block FP8 用工作集相对 L2 容量估算流式缺失比例，`clamp(2 × 字节数 / L2容量 − 1, 0, 1)`。动态量化按行和 K 方向迭代计算。Block FP8 按 K 是否超过 128、是否整组对齐选择归约、转换、转置或多组吞吐公式，DeepGEMM 还计算 scale 打包。NVFP4 分开计算量化、补齐、矩阵乘和输出复制。每阶段内部取各并行资源耗时的最大值。
 
-实现见 [low.py](../arch_sim/operators/gemm/low.py)。[低精度校准](../harness/calibrate/gemm.py)使用探针和非负拟合。部分参数包含特定库与编译器的执行开销，目标芯片的 kernel 变化需另外验证。
+实现见 [low.py](../arch_sim/operators/gemm/recipes/sm100/low.py)。[低精度校准](../harness/calibrate/sm100/gemm.py)使用探针和非负拟合。部分参数包含特定库与编译器的执行开销，目标芯片的 kernel 变化需另外验证。

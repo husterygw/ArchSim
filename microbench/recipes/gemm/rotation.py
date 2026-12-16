@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from harness.calibrate.gemm import grid
+from harness.calibrate.sm100.gemm import grid
 
 
 def run(device):

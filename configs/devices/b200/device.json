@@ -1,0 +1,20 @@
+{
+  "architecture": "sm100a",
+  "bf16_tensor_flops_s": 2250000000000000.0,
+  "device_id": "b200",
+  "evidence": [
+    "gemm@ee974c3/data/profiles/b200/v1/device.json",
+    "attention@5254f7a/data/profiles/b200/resource_profile.json",
+    "moe@ff0792b/configs/devices/b200.json"
+  ],
+  "file": "b200.json",
+  "gpu_name": "NVIDIA B200",
+  "hbm_bandwidth_Bps": 8000000000000.0,
+  "inventory_l2_bytes": 132120576,
+  "l2_capacity_bytes": 132644864,
+  "memory_capacity_bytes": 192000000000,
+  "num_sms": 148,
+  "resource_arch": "sm100",
+  "scalar_flops_s": 75000000000000.0,
+  "sha256": "f7a8662cecdca77522fda5c8acdd1931db959a719e1d3f4f78fb4f78fa2d0c02"
+}

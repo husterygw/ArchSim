@@ -9,7 +9,7 @@ from conftest import ROOT, compare
 
 from arch_sim import Session, execute, lower, predict
 from arch_sim.core.codec import load
-from arch_sim.operators.common.matmul import packet_steps, stream_ns
+from arch_sim.operators.common.recipes.sm100.matmul import packet_steps, stream_ns
 
 FIXED = ROOT / "profiles/sm100/b200/common/fixed.json"
 PROD = ROOT / "profiles/sm100/b200/common/production.json"

@@ -1,0 +1,25 @@
+{
+  "boundary": "prepared_local_experts_to_uncombined_rows",
+  "kind": "moe",
+  "workload": {
+    "banks": 2,
+    "cache": "rotating",
+    "execution": {
+      "repeats": 8,
+      "reuse_activation": true,
+      "warmup_cycles": 3,
+      "weight_sequence": [
+        0,
+        1
+      ]
+    },
+    "hidden_size": 1920,
+    "histogram": [
+      6,
+      11,
+      16,
+      8
+    ],
+    "intermediate_size": 704
+  }
+}

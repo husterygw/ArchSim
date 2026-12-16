@@ -1,0 +1,4 @@
+timestamp, uuid, clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W], temperature.gpu, utilization.gpu [%], memory.used [MiB]
+2026/12/15 04:36:46.167, GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f, 1965, 3996, 199.13, 30, 0, 1
+2026/12/15 04:36:48.182, GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f, 1965, 3996, 224.51, 31, 0, 1
+2026/12/15 04:36:50.211, GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f, 1965, 3996, 219.24, 31, 20, 1

@@ -1,0 +1,17 @@
+{
+  "boundary": "module",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "vllm_worker",
+    "family": "kda",
+    "phase": "chunk",
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 384,
+        "query_tokens": 4
+      }
+    ]
+  }
+}

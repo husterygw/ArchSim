@@ -1,0 +1,11 @@
+{
+  "boundary": "fixed",
+  "kind": "gemm",
+  "workload": {
+    "cache": "hot",
+    "k": 4096,
+    "m": 16,
+    "n": 4096,
+    "stages": 3
+  }
+}

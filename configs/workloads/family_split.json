@@ -1,0 +1,18 @@
+{
+  "boundary": "core",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "prepared",
+    "family": "deepseek_v4",
+    "phase": "decode",
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 65713,
+        "query_tokens": 1
+      }
+    ],
+    "variant": "hca"
+  }
+}

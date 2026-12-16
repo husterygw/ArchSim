@@ -1,0 +1,151 @@
+{
+  "device": {
+    "architecture_id": "sm100",
+    "capabilities": [
+      "sm100.fixed",
+      "tma",
+      "tmem",
+      "tcgen05"
+    ],
+    "device_id": "b200",
+    "domains": {},
+    "evidence": [
+      "gemm@ee974c3/data/profiles/b200/v1/device.json",
+      "attention@5254f7a/data/profiles/b200/resource_profile.json",
+      "moe@ff0792b/configs/devices/b200.json"
+    ],
+    "l2_bytes": 132644864,
+    "pools": {
+      "sm.cta": {
+        "capacity": 32,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "slot"
+      },
+      "sm.rf": {
+        "capacity": 65536,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "register"
+      },
+      "sm.smem": {
+        "capacity": 233472,
+        "per_group": 232448,
+        "quantum": 1,
+        "unit": "byte"
+      },
+      "sm.threads": {
+        "capacity": 2048,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "thread"
+      },
+      "sm.tmem": {
+        "capacity": 512,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "column"
+      }
+    },
+    "sm_count": 148
+  },
+  "footprints": {
+    "decode": [
+      384,
+      168,
+      131408,
+      512
+    ],
+    "grouped": [
+      128,
+      72,
+      49280,
+      64
+    ],
+    "prefill": [
+      512,
+      128,
+      164080,
+      512
+    ],
+    "s2": [
+      128,
+      40,
+      49280,
+      64
+    ],
+    "s3": [
+      128,
+      40,
+      73856,
+      64
+    ]
+  },
+  "params": {
+    "act_launch": 1792.1261247947214,
+    "act_step": 0.003631323292304344,
+    "alu_ns": 0.004699706268310545,
+    "cold": 4962.0,
+    "cp_latency": 367.2812584103238,
+    "cp_miss": 396.25000901760717,
+    "decode_barrier": 554.6236559139784,
+    "decode_first_miss": 1792.0,
+    "decode_online": 317.33333333333337,
+    "decode_pv_sync": 96.0,
+    "decode_setup": 9440.0,
+    "exp2_ns": 0.0410308837890625,
+    "graph_envelope": 4082.064516129032,
+    "grouped_issue": 77.87096774193549,
+    "grouped_readout": 1654.0000000000005,
+    "grouped_wait": 196.49462365591393,
+    "hbm_bytes_ns": 6994.6025199999995,
+    "l2_bytes_ns": 16914.3591,
+    "launch": 2206.0000000000005,
+    "lookup": 85.725,
+    "masked_store": 2488.7499166625003,
+    "prefill_barrier": 613.247311827957,
+    "prefill_first_miss": 2240.0,
+    "prefill_online": 1584.0,
+    "prefill_pressure": 988.0,
+    "prefill_pv_sync": 178.66666666666663,
+    "prefill_setup": 10165.333333333334,
+    "prefill_skew": 7776.0,
+    "readout": 2478.483580772742,
+    "reserve": 2671.1666335733335,
+    "s2_issue": 73.42500612199996,
+    "s2_miss": 384.0,
+    "s2_ready": 512.0,
+    "s2_refill": 652.6750396000001,
+    "s2_setup": 3487.000009045,
+    "s2_wait": 199.4784817816559,
+    "s3_issue": 125.47498918162495,
+    "s3_miss": 480.0,
+    "s3_ready": 512.0,
+    "s3_refill": 954.2625339241251,
+    "s3_setup": 3537.99993172,
+    "s3_wait": 200.2410021404059,
+    "scalar_store": 4366.999724845,
+    "stream_bytes_ns": 6721.210496137889,
+    "tc_ns": 100.02150537634411,
+    "visit": 234.06451612903226,
+    "warm_window_bytes": 68679296,
+    "wide_online": 909.3333333333334,
+    "write_bytes_ns": 61.79726689762534
+  },
+  "profile_id": "b63661a5bdab49803c772305cf9e44ef5296e53efeae6978a84ab5c4d8721498",
+  "protocol": "fixed BF16 graph, local B200 only",
+  "schema": "b200.fixed.native.2",
+  "sources": {
+    "base": "7c1e43070bd14b7ef0e848b10c4aaca49435b5d8a152a0f4936d7672ac4d1f57",
+    "causal": "008ec2f9513936404076eca9b62b356be07496886d7b576a28c844728f998e55",
+    "controls": "9f2e7551089613da04b5b4eb293dfd67088cd64ad599b34d9ebba5e2be2dc4b0",
+    "copy": "dd6361f343bf1780076c13d3beba44d13329cd5fb89bf9735af55df16f51d161",
+    "detached": "939d42a7fbfc581be499d0881d1b19131f9a72f733dc0bc73d7b377b738559ea",
+    "envelope": "2bf67da7abce0c77b2d6b27d91d11b09ca98ef6702596548a2f2ddeca45983db",
+    "pressure": "3fcc6a0ac165cb492e9ede9b8ab7546a25cb1d8519bc04dd7e5646fb8bcf1beb",
+    "probes": "e5210b3a9e6c0b7beae71a6cf2b69aac3f9da7bd63153c04e34f420343138b88",
+    "retention": "0fa0c1248b9fe60691fba6614e238b859de3fa8dcd2e7d2d9e3a111c144d90d1",
+    "visitor": "867b1c2846736e494d6601a8fb2ff843e5325292ab2fd9763dd19d0992ba07cf"
+  },
+  "status": "diagnostic"
+}

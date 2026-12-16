@@ -1,0 +1,378 @@
+{
+  "archived_cases": [
+    {
+      "id": "tma.32768.q3.hot",
+      "observed": 770.728421,
+      "predicted": 818.59293,
+      "x": 4
+    },
+    {
+      "id": "tma.32768.q3.stream",
+      "observed": 434.417827,
+      "predicted": 447.9248445714286,
+      "x": 4
+    },
+    {
+      "id": "tma.32768.q3.hot",
+      "observed": 3058.74487,
+      "predicted": 3174.69858,
+      "x": 16
+    },
+    {
+      "id": "tma.32768.q3.stream",
+      "observed": 1708.9963300000002,
+      "predicted": 1681.1285053333334,
+      "x": 16
+    },
+    {
+      "id": "tma.32768.q3.hot",
+      "observed": 9973.08186,
+      "predicted": 11439.75116,
+      "x": 64
+    },
+    {
+      "id": "tma.32768.q3.stream",
+      "observed": 5516.09913,
+      "predicted": 5249.87992,
+      "x": 64
+    },
+    {
+      "id": "cp_async.16384.q8.hot",
+      "observed": 270.740001,
+      "predicted": 280.1759834285714,
+      "x": 4
+    },
+    {
+      "id": "cp_async.16384.q8.stream",
+      "observed": 262.012972,
+      "predicted": 272.3704436,
+      "x": 4
+    },
+    {
+      "id": "cp_async.16384.q8.hot",
+      "observed": 1078.64319,
+      "predicted": 1102.8323493333335,
+      "x": 16
+    },
+    {
+      "id": "cp_async.16384.q8.stream",
+      "observed": 1046.74421,
+      "predicted": 1064.6183919999999,
+      "x": 16
+    },
+    {
+      "id": "cp_async.16384.q8.hot",
+      "observed": 4292.494610000001,
+      "predicted": 4324.15924137931,
+      "x": 64
+    },
+    {
+      "id": "cp_async.16384.q8.stream",
+      "observed": 4157.40696,
+      "predicted": 3271.8704255172415,
+      "x": 64
+    },
+    {
+      "id": "tma.32768.q1.hot",
+      "observed": 367.953675,
+      "predicted": 386.7356178,
+      "x": 4
+    },
+    {
+      "id": "tma.32768.q1.stream",
+      "observed": 168.995687,
+      "predicted": 171.79714942857143,
+      "x": 4
+    },
+    {
+      "id": "tma.32768.q1.hot",
+      "observed": 1468.07975,
+      "predicted": 1519.0863279999999,
+      "x": 16
+    },
+    {
+      "id": "tma.32768.q1.stream",
+      "observed": 676.25523,
+      "predicted": 675.5096186666666,
+      "x": 16
+    },
+    {
+      "id": "tma.32768.q1.hot",
+      "observed": 5657.465969999999,
+      "predicted": 5333.056126551724,
+      "x": 64
+    },
+    {
+      "id": "tma.32768.q1.stream",
+      "observed": 2590.27565,
+      "predicted": 2386.58176,
+      "x": 64
+    },
+    {
+      "id": "cp_async.16384.q1.hot",
+      "observed": 169.699954,
+      "predicted": 177.6715248857143,
+      "x": 4
+    },
+    {
+      "id": "cp_async.16384.q1.stream",
+      "observed": 82.5065663,
+      "predicted": 83.98057488571428,
+      "x": 4
+    },
+    {
+      "id": "cp_async.16384.q1.hot",
+      "observed": 679.955262,
+      "predicted": 702.8758933333334,
+      "x": 16
+    },
+    {
+      "id": "cp_async.16384.q1.stream",
+      "observed": 332.643662,
+      "predicted": 333.395311,
+      "x": 16
+    },
+    {
+      "id": "cp_async.16384.q1.hot",
+      "observed": 2700.34065,
+      "predicted": 2731.153543103448,
+      "x": 64
+    },
+    {
+      "id": "cp_async.16384.q1.stream",
+      "observed": 1321.61299,
+      "predicted": 1283.3434016206897,
+      "x": 64
+    }
+  ],
+  "attention_archived_holdout": {
+    "cases": 24,
+    "p50_ape": 3.422638320334914,
+    "p90_ape": 7.367742933608791,
+    "status": "validated"
+  },
+  "gemm_moe_common_bandwidth": [
+    "l2",
+    "hbm"
+  ],
+  "independent_sources_for_shared_curves": 1,
+  "note": "imported geometry, pressure proxies, finite kernel and retention curves remain scoped references",
+  "sources": {
+    "attention": {
+      "commit": "5254f7ab2547981c90c1e76b24d6920c94cb3da7",
+      "files": {
+        "data/profiles/b200/dense_prefill.json": {
+          "canonical_sha256": "3e87a2d006ad4330b23776b5ae46b82f5c3b80677fd6c0a6eed68aa172fc625f",
+          "keys": [
+            "first",
+            "id",
+            "phases",
+            "source",
+            "steady"
+          ],
+          "sha256": "cae3760bfe15872e7937faf8a74bb83970e1fd32258ae76956d7b50338baeff6"
+        },
+        "data/profiles/b200/dense_steady.json": {
+          "canonical_sha256": "46b59a95096d5fc8f1db329c32f93a11b4bcd55f185fea7e2c2a808648d2a4b4",
+          "keys": [
+            "geometry",
+            "id",
+            "max_ctas",
+            "online_exposed_us",
+            "probe_sha256",
+            "short_steps"
+          ],
+          "sha256": "b440027e9412b905cd084b52018ca0ab56bf3190b5146293ffa50a812a80427f"
+        },
+        "data/profiles/b200/dsa_resource.json": {
+          "canonical_sha256": "5ad13918fc203e876eb28bb433237c1ba90ac624673adb5cc8196102a1e2b715",
+          "keys": [
+            "base_id",
+            "device",
+            "id",
+            "layout_model",
+            "provenance",
+            "recipe",
+            "schema",
+            "services",
+            "vllm"
+          ],
+          "sha256": "d0084254d7f6d0088fe1a2c79069221d6b61491d0a1bf675ebd84c8a77a6670b"
+        },
+        "data/profiles/b200/resource_profile.json": {
+          "canonical_sha256": "3a2cd221f7fa715175309b9df1dca7d4abefc524809d325cbecd7430b09cd39f",
+          "keys": [
+            "architecture",
+            "device",
+            "first_ready_extra_us",
+            "id",
+            "inventory",
+            "launch_us",
+            "memory",
+            "provenance",
+            "routes",
+            "schema"
+          ],
+          "sha256": "b8d1cb07bf68c8c6253276465683d456a68f745d5617e01ee750b9ff56c0aeae"
+        },
+        "data/raw/b200/resource/kv_bandwidth_holdout.csv": {
+          "sha256": "7396cec6c4ad171d11483039adcd8925bfeee15088ff0753853499d2fe05f7c3"
+        },
+        "data/raw/b200/resource/kv_ready_holdout.csv": {
+          "sha256": "b486d8da5214378888b6a94d2f01119a8019bdf98cff6e93a6cbb9c38b9867d7"
+        }
+      },
+      "protocol": "TMA 32768x3 and cp.async 16384x8, probe_blocks, bytes/us"
+    },
+    "gemm": {
+      "commit": "ee974c3f0c87e58142f8e96a6f4684f8f6e40d57",
+      "files": {
+        "data/profiles/b200/v1/device.json": {
+          "canonical_sha256": "b59ee7ceab1d89860824c6332f9facac1bedecae67f94abf0f1687fc300f0f9e",
+          "keys": [
+            "compute",
+            "hbm",
+            "inventory",
+            "name",
+            "on_chip",
+            "sku",
+            "sources"
+          ],
+          "sha256": "31bd35602d4031b10e3bdb0766b4d9c606793fb9204d1bbd8930635b9fb13a02"
+        },
+        "data/profiles/b200/v1/operators/gemm/bf16_fixed.json": {
+          "canonical_sha256": "ad4c424715d298a3942257cf487e33a71009f707dadc08f4e7bafb220d3d373b",
+          "keys": [
+            "axes",
+            "cache_residency_by_stage",
+            "kernel_resources_by_stage",
+            "mma_us_per_step_by_stage",
+            "pipeline_ring",
+            "scope",
+            "service_curves_us",
+            "sources"
+          ],
+          "sha256": "ee57697981043c00337f19be89debca55c0c4a5eb427527ebe33ab3f9c612a47"
+        },
+        "data/profiles/b200/v1/primitives/memory.json": {
+          "canonical_sha256": "4c6d647e0d0e075de891ae2a3c6eddab0f82745b098b4936f4348be5e2e150dd",
+          "keys": [
+            "axes",
+            "bandwidth",
+            "cache_miss",
+            "l2_packet_bandwidth",
+            "scope",
+            "sources",
+            "tma_ready_us"
+          ],
+          "sha256": "369898d791e59385e759f375430b753cf13ea8cfc0c722a67b48b90a6211510c"
+        },
+        "data/profiles/b200/v1/primitives/tensor_bf16.json": {
+          "canonical_sha256": "af2d480d73b0c51f3319d3d7d388b12c594df95373f8f6522d1c18a14bad9dbc",
+          "keys": [
+            "axes",
+            "by_cta_group",
+            "scope",
+            "sources",
+            "tmem_us"
+          ],
+          "sha256": "713c9eb5c5b5d496a6dad8fc3b3c2aa1d8ff51cc6427b61145bceee446a27729"
+        },
+        "data/raw/b200/calibration/packet_transfer.json": {
+          "sha256": "cdf20f61c59ceaaf438f4884645ff692ac757652e31099df8daa966ccebfefce"
+        },
+        "data/raw/b200/calibration/panel_rotation.json": {
+          "sha256": "ee6e7583d284d6f2ec8a8bdf2509659394767473ab636ea9edc5daf5af0cabef"
+        },
+        "data/raw/b200/calibration/service_samples.json": {
+          "sha256": "d309ad99ce9925e95414b824b18553a390ef9c0522f910d43eef655e2802f77c"
+        }
+      },
+      "protocol": "GEMM TMA, probe_blocks, bytes/us"
+    },
+    "moe": {
+      "commit": "ff0792b766dd6f149b13488c6ecf032db140646b",
+      "files": {
+        "moe_sim/profiles/b200/auxiliary.json": {
+          "canonical_sha256": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+          "keys": [
+            "overlap",
+            "per_sm_us",
+            "rates_per_sm",
+            "scope",
+            "setup_us",
+            "stream_factor"
+          ],
+          "sha256": "2a8c12fec875be0a72745ab1d3c66388fb4c39d3f3213b8b1502463226f076a1"
+        },
+        "moe_sim/profiles/b200/flow.json": {
+          "canonical_sha256": "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec",
+          "keys": [
+            "drain_us_per_byte",
+            "rates",
+            "scope"
+          ],
+          "sha256": "f5f00c48a57cd12399dcd1a0b51f86dbe3ab8b4d295947de08fd53ef0b8ba31c"
+        },
+        "moe_sim/profiles/b200/low_precision.json": {
+          "canonical_sha256": "ad7d70a69264835147f4dc2cc95039ff204831b54161a06b61727541b03f0569",
+          "keys": [
+            "mx_input",
+            "mx_overlap",
+            "mxfp4_tensor_rate_factor"
+          ],
+          "sha256": "3ff5f6516f688436d12498eb198ffd6a4290dc07f2c91cae92635f56b7d3dd14"
+        },
+        "moe_sim/profiles/b200/residency.json": {
+          "canonical_sha256": "78a5de3b6ce44a4e8c312d497ddd10db73097e9eb1b3edf92f5a88486ee0256e",
+          "keys": [
+            "base_sha256",
+            "evidence",
+            "residency",
+            "schema",
+            "scope"
+          ],
+          "sha256": "984772417705c68482acba1b164fcef6b539618dc6aa468fefdaa0c27197746e"
+        },
+        "moe_sim/profiles/b200/resource_bf16.json": {
+          "canonical_sha256": "8b8eab01ddc7b77410c8c8858fce6024a967a1337e493c3afebafbe86ae93ef4",
+          "keys": [
+            "activation",
+            "device",
+            "evidence",
+            "fixed",
+            "memory",
+            "provenance",
+            "schema",
+            "scope",
+            "template_resources",
+            "worker"
+          ],
+          "sha256": "23b1a92600833a6f441a9b0630d6142be0787f85a81913de136aa666ad5b5690"
+        },
+        "moe_sim/profiles/b200/tiles.json": {
+          "canonical_sha256": "6d15765c9fa90b320118d04e3e370023c64359f75d15635fba64c909169ed171",
+          "keys": [
+            "mask_span_k",
+            "mask_us",
+            "scope"
+          ],
+          "sha256": "57fb460f746f9f6d82ade8575a3709979e134889cdbf2caaa937b403c6dbfbc4"
+        },
+        "moe_sim/profiles/b200/transactions.json": {
+          "canonical_sha256": "ed534b1aa8d275144ed84d338e7cac61588a9decc609aabe92bfe788cf1550e8",
+          "keys": [
+            "base_sha256",
+            "evidence",
+            "replace_store_setup_us",
+            "schema",
+            "scope",
+            "transactions"
+          ],
+          "sha256": "ef959f7f723613c70ea186ac4bbd60a941b627c57737dbc4c4eef396769be5e2"
+        }
+      },
+      "protocol": "imported GEMM TMA and independent mixed store, probe_blocks, bytes/us"
+    }
+  }
+}

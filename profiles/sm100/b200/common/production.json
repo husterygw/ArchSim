@@ -1,0 +1,167 @@
+{
+  "catalog": "1dc5d6ff6a988c68075f39da779a4b716cbd07d61d327bf31bffc724e0f744dd",
+  "device": {
+    "architecture_id": "sm100",
+    "capabilities": [
+      "sm100.fixed",
+      "tma",
+      "tmem",
+      "tcgen05"
+    ],
+    "device_id": "b200",
+    "domains": {},
+    "evidence": [
+      "gemm@ee974c3/data/profiles/b200/v1/device.json",
+      "attention@5254f7a/data/profiles/b200/resource_profile.json",
+      "moe@ff0792b/configs/devices/b200.json"
+    ],
+    "l2_bytes": 132644864,
+    "pools": {
+      "sm.cta": {
+        "capacity": 32,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "slot"
+      },
+      "sm.rf": {
+        "capacity": 65536,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "register"
+      },
+      "sm.smem": {
+        "capacity": 233472,
+        "per_group": 232448,
+        "quantum": 1,
+        "unit": "byte"
+      },
+      "sm.threads": {
+        "capacity": 2048,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "thread"
+      },
+      "sm.tmem": {
+        "capacity": 512,
+        "per_group": null,
+        "quantum": 1,
+        "unit": "column"
+      }
+    },
+    "sm_count": 148
+  },
+  "footprints": {
+    "down": [
+      256,
+      255,
+      215696,
+      512
+    ],
+    "dsa": [
+      512,
+      128,
+      181504,
+      512
+    ],
+    "gate": [
+      384,
+      168,
+      215696,
+      512
+    ],
+    "nvjet": [
+      256,
+      255,
+      213280,
+      512
+    ]
+  },
+  "infer": true,
+  "params": {
+    "alu_ns": 0.004699706268310545,
+    "combine_setup": 6305.000000000177,
+    "dual_overlap": 0.8669642503772258,
+    "gather_bytes_ns": 259.17622661913845,
+    "hbm_bytes_ns": 6994.6025199999995,
+    "l2_bytes_ns": 16914.3591,
+    "launch": 2206.0000000000005,
+    "layout_extra": 0.016628456581125897,
+    "linear_store": 751.7500125804687,
+    "map_setup": 3528.0000884085894,
+    "map_step": 4.737484592930738,
+    "miss_ns": 415.2267450556025,
+    "packet_bytes_ns": 115.26190825150228,
+    "ready_ns": 385.625,
+    "routing_setup": 5599.999999999909,
+    "scores_ns": 38.453042184830096,
+    "sparse_fill": 3024.0000536044436,
+    "sparse_launch": 1675.9999562054873,
+    "sparse_shell": 3465.3334102282925,
+    "sparse_tile": 1198.6664806803064,
+    "store_bytes_ns": 59.425469936834396,
+    "tensor_flops_ns": 12811.2257705271
+  },
+  "peak_bf16_flops_ns_per_sm": 15202.702702702703,
+  "profile_id": "73d1705cc73d567754aadf439e41e4afe3595dc0f11160a3cbc16d36121bff3b",
+  "protocols": [
+    "burst",
+    "ring",
+    "physical"
+  ],
+  "schema": "b200.production.bf16.1",
+  "signatures": {
+    "0f25f75845af3f1063917f01d4349ce82e43f3015e3d75730c8b40ba98ecfba7": [
+      [
+        64,
+        64
+      ],
+      [
+        128,
+        64
+      ]
+    ],
+    "8a5a0d9f3889015a7338a6c5491f78c1ebbdc641e1b0560bae62bb061733ae51": [
+      [
+        64,
+        16
+      ],
+      [
+        128,
+        16
+      ]
+    ],
+    "b549f32803dc283b87735f6e7ec9641eefdecbe42a83c472d2ae1c13d0ed569a": [
+      [
+        64,
+        64
+      ],
+      [
+        128,
+        64
+      ]
+    ],
+    "b9fa7a00dd5969005578463559431cd095a8732ea0e0ecd253f67415d83cda8f": [
+      [
+        64,
+        16
+      ],
+      [
+        128,
+        16
+      ]
+    ]
+  },
+  "sources": {
+    "base": "b63661a5bdab49803c772305cf9e44ef5296e53efeae6978a84ab5c4d8721498",
+    "dispatch": "e32175d041dcf4a23b56ee6c048c60f25f09293e649723d893eb36c3542aae5b",
+    "first": "37c27ca27ebcd911eb16efa35e0ba9ecb2c7f378a89e6f0d333d7f22832a46e0",
+    "linear": "c5974146e664c64dfce655721a5223b5b3b97c442b3b89297ecaba14c701d293",
+    "memory": "4c6d647e0d0e075de891ae2a3c6eddab0f82745b098b4936f4348be5e2e150dd",
+    "sparse": "e6666915dad4a92caaef4ab53534717ef56dc3a6b02bcc7df6a5f58c2374da9c",
+    "spec": "ed0da851c148c7d6bf3b5981994d863271766b36b0d6e68865fdf63e4de262ab",
+    "tensor": "af2d480d73b0c51f3319d3d7d388b12c594df95373f8f6522d1c18a14bad9dbc",
+    "worker": "8b8eab01ddc7b77410c8c8858fce6024a967a1337e493c3afebafbe86ae93ef4",
+    "writeout": "e2752b153918878f9a2628b8202b0430688ca5f225189528b6211cecf593fe02",
+    "writeout_profile": "e8171060ae5e4de59a77d9bd29b199851aa7d3c0bc1eeac659ba5b592c3dba24"
+  }
+}

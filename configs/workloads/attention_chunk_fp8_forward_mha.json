@@ -1,0 +1,20 @@
+{
+  "boundary": "forward_mha",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "vllm_worker",
+    "family": "mla",
+    "kv_dtype": "fp8",
+    "page_size": 32,
+    "phase": "chunk",
+    "q_heads": 128,
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 128,
+        "query_tokens": 63
+      }
+    ]
+  }
+}

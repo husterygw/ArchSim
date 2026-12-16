@@ -1,0 +1,660 @@
+{
+  "cp_async.16384.q1.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        44.608864800000006
+      ],
+      [
+        8,
+        355.088405
+      ],
+      [
+        32,
+        1398.4508700000001
+      ],
+      [
+        148,
+        6229.49806
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "transport/ready.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q1.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        21.4581913
+      ],
+      [
+        8,
+        167.343753
+      ],
+      [
+        32,
+        665.498427
+      ],
+      [
+        148,
+        2905.18646
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "transport/ready.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q2.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        67.6151689
+      ],
+      [
+        8,
+        537.5934669999999
+      ],
+      [
+        32,
+        2095.84207
+      ],
+      [
+        148,
+        9577.21931
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q2.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        39.6107584
+      ],
+      [
+        8,
+        316.09797100000003
+      ],
+      [
+        32,
+        1213.8930500000001
+      ],
+      [
+        148,
+        4923.20476
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q4.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        71.79077120000001
+      ],
+      [
+        8,
+        569.1822530000001
+      ],
+      [
+        32,
+        2223.91512
+      ],
+      [
+        148,
+        10091.6404
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q4.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        65.3236978
+      ],
+      [
+        8,
+        526.393579
+      ],
+      [
+        32,
+        2006.8438700000002
+      ],
+      [
+        148,
+        6389.544110000001
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q8.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        70.317598
+      ],
+      [
+        8,
+        559.987164
+      ],
+      [
+        32,
+        2188.5227200000004
+      ],
+      [
+        148,
+        9930.205109999999
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "transport/kv.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "cp_async.16384.q8.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        68.6420528
+      ],
+      [
+        8,
+        544.008298
+      ],
+      [
+        32,
+        2105.83858
+      ],
+      [
+        148,
+        6332.704019999999
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "transport/kv.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "first_ready.s2.cold": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        896.0
+      ]
+    ],
+    "scope": "CTA globaltimer entry to first ready including ring priming; 24576 bytes/step",
+    "sources": [
+      "axes/first_ready.json"
+    ],
+    "status": "diagnostic",
+    "unit": "ns"
+  },
+  "first_ready.s2.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        512.0
+      ]
+    ],
+    "scope": "CTA globaltimer entry to first ready including ring priming; 24576 bytes/step",
+    "sources": [
+      "axes/first_ready.json"
+    ],
+    "status": "diagnostic",
+    "unit": "ns"
+  },
+  "first_ready.s3.cold": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        992.0
+      ]
+    ],
+    "scope": "CTA globaltimer entry to first ready including ring priming; 24576 bytes/step",
+    "sources": [
+      "axes/first_ready.json"
+    ],
+    "status": "diagnostic",
+    "unit": "ns"
+  },
+  "first_ready.s3.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        512.0
+      ]
+    ],
+    "scope": "CTA globaltimer entry to first ready including ring priming; 24576 bytes/step",
+    "sources": [
+      "axes/first_ready.json"
+    ],
+    "status": "diagnostic",
+    "unit": "ns"
+  },
+  "tma.16384.q1.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        60.8293275
+      ],
+      [
+        8,
+        484.722531
+      ],
+      [
+        32,
+        1884.02207
+      ],
+      [
+        148,
+        7971.50425
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.16384.q1.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        22.5471119
+      ],
+      [
+        8,
+        189.3591
+      ],
+      [
+        32,
+        749.283884
+      ],
+      [
+        148,
+        3170.88071
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.16384.q2.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        107.019398
+      ],
+      [
+        8,
+        839.1965339999999
+      ],
+      [
+        32,
+        3230.7365600000003
+      ],
+      [
+        148,
+        12973.5203
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.16384.q2.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        44.4010855
+      ],
+      [
+        8,
+        360.92452399999996
+      ],
+      [
+        32,
+        1370.46369
+      ],
+      [
+        148,
+        5164.02395
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.16384.q3.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        135.931549
+      ],
+      [
+        8,
+        1077.39632
+      ],
+      [
+        32,
+        4083.0414
+      ],
+      [
+        148,
+        14385.358400000001
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.16384.q3.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        62.437534899999996
+      ],
+      [
+        8,
+        493.33146
+      ],
+      [
+        32,
+        1864.1351100000002
+      ],
+      [
+        148,
+        6155.3723899999995
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.32768.q1.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        97.03646339999999
+      ],
+      [
+        8,
+        773.001157
+      ],
+      [
+        32,
+        3011.2566699999998
+      ],
+      [
+        148,
+        11427.7797
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "transport/ready.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.32768.q1.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        42.9885205
+      ],
+      [
+        8,
+        343.541988
+      ],
+      [
+        32,
+        1339.4448799999998
+      ],
+      [
+        148,
+        5135.31607
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "transport/ready.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.32768.q2.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        170.944889
+      ],
+      [
+        8,
+        1352.34691
+      ],
+      [
+        32,
+        5204.65827
+      ],
+      [
+        148,
+        16741.0184
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.32768.q2.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        81.3164764
+      ],
+      [
+        8,
+        647.718978
+      ],
+      [
+        32,
+        2428.48889
+      ],
+      [
+        148,
+        6869.21217
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "axes/train.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.32768.q3.hot": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        206.37198
+      ],
+      [
+        8,
+        1634.88753
+      ],
+      [
+        32,
+        6254.32068
+      ],
+      [
+        80,
+        14032.466400000001
+      ],
+      [
+        148,
+        16914.3591
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "mixed/neighborhood.json",
+      "transport/kv.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "tma.32768.q3.stream": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        1,
+        111.991457
+      ],
+      [
+        8,
+        895.836028
+      ],
+      [
+        32,
+        3251.71346
+      ],
+      [
+        80,
+        6248.9631500000005
+      ],
+      [
+        148,
+        6994.6025199999995
+      ]
+    ],
+    "scope": "device aggregate, 64 transfers/CTA; aligned hot or rotating 512MiB; queue slots are fixed per CTA",
+    "sources": [
+      "mixed/neighborhood.json",
+      "transport/kv.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  }
+}

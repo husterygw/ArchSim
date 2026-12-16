@@ -1,0 +1,25 @@
+{
+  "boundary": "prepared_mxfp8_to_local_combined_tokens",
+  "device_scope": "device0",
+  "kind": "moe",
+  "precision": "mxfp4_mxfp8",
+  "workload": {
+    "ep": 64,
+    "expert_offset": 0,
+    "global_num_experts": 384,
+    "hidden_size": 4608,
+    "histogram": [
+      171,
+      172,
+      171,
+      170,
+      170,
+      170
+    ],
+    "inter_size": 2048,
+    "num_experts": 6,
+    "num_tokens": 512,
+    "topk": 6,
+    "tp": 1
+  }
+}

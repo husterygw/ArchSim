@@ -1,0 +1,42 @@
+{
+  "auxiliary": {
+    "protocol": "SM100 MoE, MX has distinct overlap",
+    "scaling": "scalar per SM and retained protocol",
+    "scope": "rank-local",
+    "units": {
+      "overlap,stream_factor": "ratio",
+      "per_sm_us": "us",
+      "rates_per_sm": "op/us/SM",
+      "setup_us": "us"
+    }
+  },
+  "expert_hbm": {
+    "protocol": "Block FP8 and NVFP4 matched 1x/3x pressure",
+    "scaling": "HBM ratio",
+    "scope": "device",
+    "units": "B/us"
+  },
+  "linear": {
+    "protocol": "production BF16 B/ns converted once",
+    "scaling": "HBM ratio or SM ratio for L2",
+    "scope": "device",
+    "units": "B/us"
+  },
+  "packets": {
+    "protocol": "bytes/packet and active SM count",
+    "scaling": "HBM ratio or conditional scalar proxy for L2",
+    "scope": "device",
+    "units": "B/us"
+  },
+  "projection": {
+    "protocol": "worker projections, separate kernel dispatch",
+    "scaling": "device peaks, per-SM cadence, protocol-specific fill",
+    "scope": "device and active CTA",
+    "units": {
+      "*_peak,*_one": "B/us",
+      "*_step": "us/K",
+      "bf16,fp8_block,nvfp4,mxfp8,scalar": "FLOP/us",
+      "other": "us"
+    }
+  }
+}

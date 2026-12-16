@@ -1,0 +1,25 @@
+{
+  "boundary": "prepared_router_logits_to_combined_tokens",
+  "device_scope": "device0",
+  "kind": "moe",
+  "precision": "fp8_block",
+  "workload": {
+    "ep": 64,
+    "expert_offset": 0,
+    "global_num_experts": 384,
+    "hidden_size": 4608,
+    "histogram": [
+      86,
+      86,
+      85,
+      85,
+      85,
+      85
+    ],
+    "inter_size": 2048,
+    "num_experts": 6,
+    "num_tokens": 512,
+    "topk": 2,
+    "tp": 1
+  }
+}

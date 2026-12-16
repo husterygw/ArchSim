@@ -1,0 +1,12 @@
+{
+  "boundary": "library",
+  "kind": "gemm",
+  "workload": {
+    "dtype": "bf16",
+    "k": 5120,
+    "layout": "TN",
+    "leaf": "nvjet_sm100_tst_128x256_64x6_2x1_2cta_v_bz_TNT",
+    "m": 1792,
+    "n": 2560
+  }
+}

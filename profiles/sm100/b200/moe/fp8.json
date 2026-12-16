@@ -1,0 +1,89 @@
+{
+  "bandwidth": {
+    "hbm": [
+      5946721.490422762,
+      6777320.498242183
+    ],
+    "l2": [
+      13110746.058941597,
+      28059293.81826049
+    ]
+  },
+  "bindings": {
+    "aux": "auxiliary"
+  },
+  "catalog": {
+    "input_quantization": [
+      "vllm::scaled_fp8_quant_kernel_strided_group_shape"
+    ],
+    "routing": [
+      "moe::dev::routing::routingCustom::routingIndicesBlockKernel",
+      "moe::dev::routing::routingCustom::routingIndicesBlockScoresKernel",
+      "moe::dev::routing::routingCustom::routingIndicesClusterKernel",
+      "moe::dev::routing::routingCustom::routingIndicesDynBlockKernel",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel"
+    ],
+    "w13": [
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x16x256_s6_et128x16_m128x16x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x16x256u2_s6_et128x16_m128x16x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x32x256_s5_et128x32_m128x32x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x32x256u2_s5_et128x32_m128x32x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x64x256_s5_et128x64_m256x64x32_c2x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_lbW8_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x64x256u2_s5_et128x64_m256x64x32_c2x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_lbW8_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x8x256_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x8x256u2_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x8x256u2_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schedS_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_BtokBfloat16_t128x8x256_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schedS_bN_tma_tmaSf_rgTma_clmp_swiGlu_dynB_sm100f"
+    ],
+    "w2": [
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x16x256_s6_et128x16_m128x16x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x16x256u2_s6_et128x16_m128x16x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x32x256_s5_et128x32_m128x32x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x32x256u2_s5_et128x32_m128x32x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x64x128_s8_et128x64_m256x64x32_c2x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x64x128u2_s8_et128x64_m256x64x32_c2x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x256_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x256_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schedS_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x256u2_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schPd2x1x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x256u2_s6_et128x8_m128x8x32_c1x1x1_rM_TN_transOut_schedS_bN_rgTma_clmp_dynB_sm100f"
+    ],
+    "weighted_combine": [
+      "moe::dev::finalize::finalizeKernel",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ]
+  },
+  "dispatch_hash": "f3b4a03576ac7dcd2467d9066b9439d8eb61e18406eadc1e758e15aee15729bd",
+  "drain": 8.138020833333333e-05,
+  "peak": {
+    "b200": 4500000000000000.0,
+    "b300": 4500000000000000.0,
+    "dv100p": 1200000000000000.0,
+    "dv105": 600000000000000.0
+  },
+  "precision": "fp8",
+  "profile_id": "dc28d6dbf0d28eaad3ab0bd5590179d29d189bb8e3a6c7f4ef924c66d53d0bac",
+  "protocol": "cuda_graph",
+  "ready": {
+    "ready": [
+      0.2967422372820965,
+      0.6162633090672821
+    ],
+    "static_ready": [
+      0.21995732818435965,
+      0.4567992482702426
+    ]
+  },
+  "schema": "b200.moe.low.1",
+  "sources": {
+    "auxiliary": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+    "flow": "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec",
+    "moe": "ff0792b766dd6f149b13488c6ecf032db140646b",
+    "mx": "ad7d70a69264835147f4dc2cc95039ff204831b54161a06b61727541b03f0569",
+    "peaks": "f2ada8b2b6e2c587b21cf2b48f2a843c173aa46cb02c1669f1a01d2d5e9e78cd",
+    "resource_bf16": "8b8eab01ddc7b77410c8c8858fce6024a967a1337e493c3afebafbe86ae93ef4",
+    "signatures": "d5982d5e32ba44088c15bc8c28e990d1cc99488214faf09d01f9f19f15a812d2",
+    "tiles": "6d15765c9fa90b320118d04e3e370023c64359f75d15635fba64c909169ed171"
+  },
+  "startup": 4.044067796610169
+}

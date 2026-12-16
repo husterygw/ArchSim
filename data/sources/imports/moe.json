@@ -1,0 +1,178 @@
+{
+  "commit": "ff0792b766dd6f149b13488c6ecf032db140646b",
+  "content_id": "2cac2c65596c37247ec496a500fef5f9285c0c77699fb4eaf4857534c314131c",
+  "files": {
+    "moe_sim/profiles/b200/auxiliary.json": {
+      "canonical_sha256": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+      "keys": [
+        "overlap",
+        "per_sm_us",
+        "rates_per_sm",
+        "scope",
+        "setup_us",
+        "stream_factor"
+      ],
+      "sha256": "2a8c12fec875be0a72745ab1d3c66388fb4c39d3f3213b8b1502463226f076a1"
+    },
+    "moe_sim/profiles/b200/flow.json": {
+      "canonical_sha256": "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec",
+      "keys": [
+        "drain_us_per_byte",
+        "rates",
+        "scope"
+      ],
+      "sha256": "f5f00c48a57cd12399dcd1a0b51f86dbe3ab8b4d295947de08fd53ef0b8ba31c"
+    },
+    "moe_sim/profiles/b200/low_precision.json": {
+      "canonical_sha256": "ad7d70a69264835147f4dc2cc95039ff204831b54161a06b61727541b03f0569",
+      "keys": [
+        "mx_input",
+        "mx_overlap",
+        "mxfp4_tensor_rate_factor"
+      ],
+      "sha256": "3ff5f6516f688436d12498eb198ffd6a4290dc07f2c91cae92635f56b7d3dd14"
+    },
+    "moe_sim/profiles/b200/residency.json": {
+      "canonical_sha256": "78a5de3b6ce44a4e8c312d497ddd10db73097e9eb1b3edf92f5a88486ee0256e",
+      "keys": [
+        "base_sha256",
+        "evidence",
+        "residency",
+        "schema",
+        "scope"
+      ],
+      "sha256": "984772417705c68482acba1b164fcef6b539618dc6aa468fefdaa0c27197746e"
+    },
+    "moe_sim/profiles/b200/resource_bf16.json": {
+      "canonical_sha256": "8b8eab01ddc7b77410c8c8858fce6024a967a1337e493c3afebafbe86ae93ef4",
+      "keys": [
+        "activation",
+        "device",
+        "evidence",
+        "fixed",
+        "memory",
+        "provenance",
+        "schema",
+        "scope",
+        "template_resources",
+        "worker"
+      ],
+      "sha256": "23b1a92600833a6f441a9b0630d6142be0787f85a81913de136aa666ad5b5690"
+    },
+    "moe_sim/profiles/b200/tiles.json": {
+      "canonical_sha256": "6d15765c9fa90b320118d04e3e370023c64359f75d15635fba64c909169ed171",
+      "keys": [
+        "mask_span_k",
+        "mask_us",
+        "scope"
+      ],
+      "sha256": "57fb460f746f9f6d82ade8575a3709979e134889cdbf2caaa937b403c6dbfbc4"
+    },
+    "moe_sim/profiles/b200/transactions.json": {
+      "canonical_sha256": "ed534b1aa8d275144ed84d338e7cac61588a9decc609aabe92bfe788cf1550e8",
+      "keys": [
+        "base_sha256",
+        "evidence",
+        "replace_store_setup_us",
+        "schema",
+        "scope",
+        "transactions"
+      ],
+      "sha256": "ef959f7f723613c70ea186ac4bbd60a941b627c57737dbc4c4eef396769be5e2"
+    }
+  },
+  "kind": "imported",
+  "memory": {
+    "bandwidth": {
+      "hbm": {
+        "blocks": [
+          0,
+          1,
+          32,
+          148,
+          444
+        ],
+        "bytes_per_us": [
+          0,
+          52910.41915719158,
+          1698356.6330920686,
+          6513948.499515972,
+          7423774.051191527
+        ]
+      },
+      "l2": {
+        "blocks": [
+          0,
+          1,
+          32,
+          148,
+          444
+        ],
+        "bytes_per_us": [
+          0,
+          56545.29767040553,
+          1847711.013215859,
+          8508182.456140352,
+          18209001.251564458
+        ]
+      },
+      "store": {
+        "blocks": [
+          0,
+          1,
+          8,
+          32,
+          74,
+          148
+        ],
+        "bytes_per_us": [
+          0,
+          95490.0282305801,
+          658653.2663316582,
+          1804777.969018933,
+          2424832.0,
+          2722491.0179640716
+        ]
+      }
+    },
+    "cache_miss": {
+      "fractions": [
+        0,
+        0.0,
+        0.000617741536940944,
+        0.5598752470355731,
+        0.9779991817957268,
+        0.9786447524458939,
+        1,
+        1
+      ],
+      "ratios": [
+        0,
+        0.2501235177865613,
+        0.4998764822134387,
+        0.75,
+        1.0001235177865613,
+        1.2498764822134387,
+        1.9998764822134387,
+        3.0
+      ]
+    },
+    "tma_ready_us": {
+      "hbm": 0.8008517450556025,
+      "l2": 0.385625
+    }
+  },
+  "protocol": "imported GEMM TMA and independent mixed store, probe_blocks, bytes/us",
+  "residency": {
+    "graph_us": 5.890133333333334,
+    "l2_fraction": 0.7330280879870583
+  },
+  "source": "moe",
+  "transactions": {
+    "merge_half_bytes": 205171.6339205726,
+    "scatter_bytes_per_us": 22941.935483870973,
+    "store_fraction": 0.7956856392525338,
+    "tma_sectors_per_payload_sector": 1.4854619891826921
+  },
+  "usage": "comparison_only"
+}

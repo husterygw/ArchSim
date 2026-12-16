@@ -1,0 +1,19 @@
+{
+  "boundary": "module",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "compress_ratio": 1,
+    "execution": "vllm_worker",
+    "family": "deepseek_v41",
+    "mode": "full",
+    "phase": "decode",
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 128,
+        "query_tokens": 1
+      }
+    ]
+  }
+}

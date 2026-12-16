@@ -1,0 +1,766 @@
+{
+  "alloc_free.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "alloc_free.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "barriers.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "barriers.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "copy.16MiB": {
+    "holdout": [
+      222,
+      444
+    ],
+    "train": [
+      148,
+      296,
+      592
+    ]
+  },
+  "copy.512MiB": {
+    "holdout": [
+      222,
+      444
+    ],
+    "train": [
+      148,
+      296,
+      592
+    ]
+  },
+  "cp_async.16384.q1.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q1.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q2.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q2.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q4.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q4.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q8.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "cp_async.16384.q8.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "empty.1": {
+    "holdout": [],
+    "train": [
+      1
+    ]
+  },
+  "empty.148": {
+    "holdout": [],
+    "train": [
+      1
+    ]
+  },
+  "epilogue.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "epilogue.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "first_ready.s2.cold": {
+    "holdout": [],
+    "train": [
+      1
+    ]
+  },
+  "first_ready.s2.hot": {
+    "holdout": [],
+    "train": [
+      1
+    ]
+  },
+  "first_ready.s3.cold": {
+    "holdout": [],
+    "train": [
+      1
+    ]
+  },
+  "first_ready.s3.hot": {
+    "holdout": [],
+    "train": [
+      1
+    ]
+  },
+  "independent.batch1.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "independent.batch1.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "independent.batch16.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "independent.batch16.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "independent.batch8.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "independent.batch8.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "mma.batch1.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "mma.batch1.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "mma.batch16.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "mma.batch16.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "mma.batch8.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "mma.batch8.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "read.16MiB": {
+    "holdout": [
+      222,
+      444
+    ],
+    "train": [
+      148,
+      296,
+      592
+    ]
+  },
+  "read.512MiB": {
+    "holdout": [
+      222,
+      444
+    ],
+    "train": [
+      148,
+      296,
+      592
+    ]
+  },
+  "ring.copy.s2.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.copy.s2.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.copy.s3.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.copy.s3.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.joint.s2.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.joint.s2.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.joint.s3.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.joint.s3.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.mma.s2.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.mma.s2.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.mma.s3.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "ring.mma.s3.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "scheduler.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "scheduler.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "skeleton.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "skeleton.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "store.1": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "store.148": {
+    "holdout": [
+      32,
+      64
+    ],
+    "train": [
+      16,
+      48,
+      96
+    ]
+  },
+  "tma.16384.q1.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.16384.q1.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.16384.q2.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.16384.q2.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.16384.q3.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.16384.q3.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.32768.q1.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.32768.q1.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.32768.q2.hot": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.32768.q2.stream": {
+    "holdout": [
+      4,
+      16,
+      64
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      148
+    ]
+  },
+  "tma.32768.q3.hot": {
+    "holdout": [
+      48,
+      56,
+      72,
+      96,
+      112
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      80,
+      148
+    ]
+  },
+  "tma.32768.q3.stream": {
+    "holdout": [
+      48,
+      56,
+      72,
+      96,
+      112
+    ],
+    "train": [
+      1,
+      8,
+      32,
+      80,
+      148
+    ]
+  },
+  "write.16MiB": {
+    "holdout": [
+      222,
+      444
+    ],
+    "train": [
+      148,
+      296,
+      592
+    ]
+  },
+  "write.512MiB": {
+    "holdout": [
+      222,
+      444
+    ],
+    "train": [
+      148,
+      296,
+      592
+    ]
+  }
+}

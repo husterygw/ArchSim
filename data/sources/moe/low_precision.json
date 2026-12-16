@@ -1,0 +1,8 @@
+{
+  "mxfp4_tensor_rate_factor": 2.0,
+  "mx_input": {
+    "start_us": 7.027554713095248,
+    "per_unit": 1.2572646276912818
+  },
+  "mx_overlap": 0.25558105794171015
+}

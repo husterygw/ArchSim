@@ -1,0 +1,134 @@
+{
+  "binaries": {
+    "gemm/fixed_ring": {
+      "sass_sha256": "d82fcc1bed44c76197f2cd3c828df43760ab4d0b9ee8a022402de08caf65b810",
+      "sha256": "dab15b6c975fe3a640312780b10ecc5619833a7da209e9d4fe8c5fb6d80df7ea"
+    },
+    "gemm/fixed_s2": {
+      "sass_sha256": "0382b4298e51177fc0e8c25791dda11b093994bf92a9feacb511b45ef1e32b87",
+      "sha256": "d8400fe60acbdc773bf8ea7b8e6c9f74feb2810f1d52a21b1874c78804916a28"
+    },
+    "gemm/launch_cost": {
+      "sass_sha256": "7c66a91119c21677a1283307837cbddfeefa55c8287d88e3044214abe4c07dc3",
+      "sha256": "d36d79ddfa19b549d5812e33d4b816210dd6010446a65792bc407a0c2522bf36"
+    },
+    "kv": {
+      "sass_sha256": "a482eda394ab0d163bebfe00f092531471e6215c997008bdac09501d48298b7f",
+      "sha256": "33b77efa3cfada24de1f4d0f9cd36f080b6a9dcb1cad2fa20da333664fc56246"
+    },
+    "memory": {
+      "sass_sha256": "eb2f136e3e805d275b0d59e11ae9110c29b49a336d0c42b54a5dbd56a91ccac1",
+      "sha256": "e8f409a7f610676f4572ed95756130b6af84cf33c69a45353490475777e305b4"
+    }
+  },
+  "control": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "206.60",
+    "temperature.gpu": "31",
+    "utilization.gpu": "54",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "correctness": "exit code checked; fixed/ring/control per-row flags; memory/kv/ready sampled data checks in CUDA",
+  "device": {
+    "clocks.mem": "3996",
+    "clocks.sm": "120",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "141.09",
+    "temperature.gpu": "29",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "fixed": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "265.62",
+    "temperature.gpu": "31",
+    "utilization.gpu": "63",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "kv": {
+    "clocks.mem": "3996",
+    "clocks.sm": "120",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "141.08",
+    "temperature.gpu": "28",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "memory": {
+    "clocks.mem": "3996",
+    "clocks.sm": "120",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "140.99",
+    "temperature.gpu": "29",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "pins": {
+    "attention": "5254f7ab2547981c90c1e76b24d6920c94cb3da7",
+    "gemm": "ee974c3f0c87e58142f8e96a6f4684f8f6e40d57",
+    "moe": "ff0792b766dd6f149b13488c6ecf032db140646b"
+  },
+  "ready": {
+    "clocks.mem": "3996",
+    "clocks.sm": "120",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "141.00",
+    "temperature.gpu": "28",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "ring": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "4",
+    "name": "NVIDIA B200",
+    "power.draw": "227.24",
+    "temperature.gpu": "30",
+    "utilization.gpu": "1",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "scripts": {
+    "microbench/build.sh": "1f2efcd5af5ab0c4de8d75671c45dc72fea40395751f6feb203f53358faa4f07",
+    "microbench/collect.py": "2ee64cf006a61d8a4b2b20ee3446342a340e26550e64d01cb2e4594d46f674ca",
+    "microbench/memory.cu": "396710d00c43dc769f96b8d54793f576d0be65a821c61de1d9d767e69567e1e1"
+  },
+  "start": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "0",
+    "name": "NVIDIA B200",
+    "power.draw": "200.13",
+    "temperature.gpu": "30",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "timing": "CUDA events; graph for fixed/ring/control, eager batched kernels for memory/kv/ready",
+  "windows": "memory 8 warmup + 11 x 16 launches; kv and ready 7 windows; ring 4 warmup + 13 x 8; control 8 warmup + 21 x 32; fixed per job"
+}

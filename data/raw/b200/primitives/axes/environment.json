@@ -1,0 +1,30 @@
+{
+  "binary_sha256": "d4067fbb8cd2f2fa86a33634716c5ba55385b9fe546b1c000000b25b6cd11bde",
+  "finish": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "0",
+    "name": "NVIDIA B200",
+    "power.draw": "213.10",
+    "temperature.gpu": "31",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "sass_sha256": "7dc2912f649071a5970b35e9e64cc866b86d3127c1466911c69e631c9e8e257a",
+  "source_sha256": "2d4e944ef5c997b6ee2f9552f50eec09790ef9d5bbab3faec80a391e18a024a7",
+  "start": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "0",
+    "name": "NVIDIA B200",
+    "power.draw": "199.29",
+    "temperature.gpu": "30",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  }
+}

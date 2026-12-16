@@ -1,0 +1,16 @@
+{
+  "compute_major": 10,
+  "compute_minor": 0,
+  "driver": 13020,
+  "l2_bytes": 132644864,
+  "max_blocks_per_sm": 32,
+  "max_threads_per_sm": 2048,
+  "memory_bytes": 191495471104,
+  "name": "NVIDIA B200",
+  "registers_per_sm": 65536,
+  "role": "inventory",
+  "runtime": 13000,
+  "sm_count": 148,
+  "smem_per_block": 232448,
+  "smem_per_sm": 233472
+}

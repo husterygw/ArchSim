@@ -1,0 +1,23 @@
+name: Exact solver conformance
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        backend: [python, cpp]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy pytest setuptools wheel pybind11
+      - if: matrix.backend == 'cpp'
+        run: |
+          ARCHSIM_BUILD_NATIVE=1 python setup.py build_ext --inplace
+          python -c 'import arch_sim.fast._native'
+      - run: python -m pytest -q
+      - run: python -m harness.calibrate
+      - run: python -m harness.release

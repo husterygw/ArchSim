@@ -1,0 +1,34 @@
+{
+  "arch": "sm100",
+  "components": {
+    "device.json": "d3489378ab9a62465836a344f1c23150deb3fbe7697bb95aad76b8caf7e08942",
+    "evidence/imported.json": "84518f9a18d01e5f9af32b89ea1c2d88ee09303ce5dfdb6f071fc0cee043ace0",
+    "evidence/inventory.json": "66fb4917616ac26fc572d7abfc07c68917fce4689f55bd4b844eeb6c9e8e65d4",
+    "evidence/raw.json": "97b6a189c3b3018aeb7c395c9d7e218a3fca6b3fe80befed6cff8aceefa52d1f",
+    "evidence/split.json": "e4f14ac16561eaf4217792020feaef9dd06357676105f85f68927c905727567c",
+    "primitives/copy.json": "dd6361f343bf1780076c13d3beba44d13329cd5fb89bf9735af55df16f51d161",
+    "primitives/local.json": "e6dd3bad45bdfb1b90c718074101db5b2bc5542ad2aaa2d841a9e1d02075b9e9",
+    "primitives/memory.json": "1b9ca164eae37a98bef7399f83d78ed7056e8307080b1fb9f03ebb0c475256f1",
+    "primitives/mixed.json": "1fed374d77ae185c74591897bba7223f6e393642ac4cab1eaad9a779226af40e",
+    "primitives/sync.json": "cc8ec80c37a33e1ff8d37890c6dafd6c2f2142d843a1f0962de2a3ac24283088",
+    "primitives/tensor.json": "2b84508fe2244d2e06429c9e2933c0831aaa3fbed6c241f72114651be2d31d13",
+    "protocols/memory.json": "2551cb9eaa72f8c30374a9a451dcdc63c772be1425451bc88319dd8746062a63"
+  },
+  "diagnostic_only": [
+    "empty.1",
+    "empty.148",
+    "first_ready.s2.cold",
+    "first_ready.s2.hot",
+    "first_ready.s3.cold",
+    "first_ready.s3.hot",
+    "store.148"
+  ],
+  "profile_id": "78aeda1b1e896fa43188c0951a792df48cf6ce79ea659adafcf1bf0b5309a645",
+  "reference_envelope": {
+    "hbm": "tma.32768.q3.stream",
+    "l2": "tma.32768.q3.hot"
+  },
+  "schema": 1,
+  "scope": "diagnostic only; explicit C1 traffic and measured probe shapes",
+  "sku": "b200"
+}

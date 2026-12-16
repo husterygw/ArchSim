@@ -1,0 +1,52 @@
+{
+  "boundary": "module",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "vllm_worker",
+    "family": "gdn",
+    "phase": "chunk",
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "1",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "2",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "3",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "4",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "5",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "6",
+        "past_tokens": 384,
+        "query_tokens": 64
+      },
+      {
+        "id": "7",
+        "past_tokens": 384,
+        "query_tokens": 64
+      }
+    ]
+  }
+}

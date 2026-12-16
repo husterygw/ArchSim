@@ -1,0 +1,37 @@
+{
+  "architecture": "sm103",
+  "assumed_architecture": "sm100",
+  "assumed_capabilities": [
+    "sm100.fixed",
+    "tma",
+    "tmem",
+    "tcgen05"
+  ],
+  "bf16_tensor_flops_s": 2250000000000000,
+  "device_id": "b300_148",
+  "file": "b300_148.json",
+  "hbm_bandwidth_Bps": 7750000000000,
+  "l2_capacity_bytes": 132644864,
+  "limits_from": "b300",
+  "memory_capacity_bytes": 288000000000,
+  "num_sms": 148,
+  "resources": {
+    "async_copy_peak_Bps_per_sm": 4000000000000.0,
+    "max_blocks_per_sm": 32,
+    "max_registers_per_thread": 255,
+    "max_threads_per_block": 1024,
+    "max_threads_per_sm": 2048,
+    "max_warps_per_sm": 64,
+    "register_allocation_granularity": 256,
+    "registers_per_block": 65536,
+    "registers_per_sm": 65536,
+    "smem_per_block_bytes": 232448,
+    "smem_per_sm_bytes": 233472,
+    "tmem_columns_per_sm": 512
+  },
+  "scalar_flops_s": 75000000000000.0,
+  "scalar_peak_from": "b300",
+  "sha256": "6876b8bc630ad2c84aa20d5095053e5b14b5a47a218ee60e01348c0af22b3131",
+  "source_hbm_Bps": 7700000000000,
+  "specs_sha256": "c875d4ee9b661bc1fd85cbb2ce97480025288106431c5c887a72ee5c1eee7a4a"
+}

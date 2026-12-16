@@ -1,0 +1,15 @@
+{
+  "boundary": "core",
+  "kind": "attention",
+  "workload": {
+    "family": "dsa",
+    "q_heads": 128,
+    "requests": [
+      {
+        "id": "r0",
+        "past_tokens": 0,
+        "query_tokens": 65
+      }
+    ]
+  }
+}

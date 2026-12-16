@@ -1,0 +1,176 @@
+"""Materialize validated native providers and run resource interventions on fresh state."""
+
+from dataclasses import asdict, replace
+
+from arch_sim.core.codec import digest
+from arch_sim.core.plan import TaskProviderSpec
+from arch_sim.core.validate import validate
+from arch_sim.engine.reference import Engine
+from arch_sim.hardware import load_device
+from arch_sim.hardware.native import inspect
+from arch_sim.memory.cache import RegionCache
+from arch_sim.operators.common import Unsupported
+from arch_sim.operators.common.program import program
+from arch_sim.resources.service import MissingEvidence
+
+
+def bind(plan, p, hw, profile):
+    doc = inspect(profile)
+    if not doc or "device" not in doc:
+        raise MissingEvidence("native execution requires a fixed BF16 profile")
+    if hw != load_device() or digest(hw) != digest(doc["device"]):
+        raise Unsupported("unverified device")
+    from .hardware.native import PRODUCTION
+
+    partial = plan.provider.policy.startswith("production.")
+    if not partial and doc["schema"] == PRODUCTION:
+        raise Unsupported("production services require a production recipe")
+    if partial:
+        from .operators.workers import verify
+
+        if doc["schema"] != PRODUCTION:
+            raise MissingEvidence("requires production services")
+        if p.kind == "attention" and "physical" in doc.get("protocols", ()):
+            plan = replace(
+                plan,
+                provider=replace(
+                    plan.provider,
+                    parameters={
+                        **plan.provider.parameters,
+                        "physical": True,
+                    },
+                ),
+            )
+        elif p.workload.get("cache_state") is not None:
+            raise Unsupported("cache control requires physical sparse model")
+        elif p.kind == "gemm" and "ring" in doc.get("protocols", ()):
+            from .operators.gemm.dispatch import select
+
+            plan = replace(
+                plan,
+                provider=replace(
+                    plan.provider,
+                    parameters={**plan.provider.parameters, "selection": select(p.workload, doc, profile)},
+                ),
+            )
+        else:
+            verify(p, doc)
+    return validate(
+        replace(
+            plan,
+            provider=TaskProviderSpec(
+                "native." + plan.provider.policy,
+                {
+                    "problem": asdict(p),
+                    "geometry": plan.provider.parameters,
+                    "profile_id": doc["profile_id"],
+                },
+            ),
+            evidence=(doc["profile_id"], *hw.evidence),
+            primitive_requirements=(
+                "tensor",
+                "copy",
+                "l2",
+                "hbm",
+                "tmem",
+                "launch",
+                *(
+                    ("sfu", "alu")
+                    if p.kind == "attention"
+                    else ("alu",)
+                    if p.kind == "moe" and len(plan.provider.parameters["stages"]) > 1
+                    else ()
+                ),
+            ),
+        )
+    )
+
+
+def run(
+    calls,
+    device,
+    path,
+    doc,
+    deps,
+    trace,
+    sensitivity,
+    solver="reference",
+    *,
+    fresh=False,
+    expanded=None,
+    physical_rows=None,
+):
+    from .fast import solve
+    from .fast.inputs import content_id
+    from .registry import lower
+
+    if len(calls) != 1 or deps:
+        raise Unsupported("expected one independent invocation")
+    x = calls[0]
+    p = x.plan
+    if not p.provider.policy.startswith("native."):
+        raise Unsupported("mixed plan modes")
+    spec = p.provider.parameters["problem"]
+    if p.provider.parameters["profile_id"] != doc["profile_id"]:
+        raise MissingEvidence("wrong native profile")
+    if not fresh and lower(spec, device=device, profile=path).plan_hash != p.plan_hash:
+        raise ValueError("inconsistent native plan")
+    if expanded is not None:
+        p = replace(
+            p, provider=replace(p.provider, parameters=dict(p.provider.parameters, problem=expanded))
+        )
+        full_call = replace(x, plan=p)
+    providers = {x.id: program(p, device.sm_count, physical_rows)}
+
+    partial = p.provider.policy.startswith("native.production.")
+
+    def simulate(speed=None):
+        engine = Engine(
+            calls,
+            device,
+            deps,
+            (),
+            "summary" if speed else trace,
+            RegionCache(device.l2_bytes, 32),
+            native=(doc, providers),
+            speed=speed,
+        )
+        return solve(engine, solver)
+
+    r = simulate()
+    changes = None
+    if sensitivity:
+        base = r["makespan_us"]
+        changes = {}
+        for k in ("tensor", "l2", "hbm", "copy", "sfu", "alu", "tmem"):
+            candidate = simulate({k: 1.2})["makespan_us"]
+            changes[k] = 100 * (base - candidate) / base if base else 0
+        r["bottleneck"] = max(changes, key=changes.get) if max(changes.values()) >= 1 else "unresolved"
+    if expanded is not None:
+        calls = [full_call]
+    p = calls[0].plan
+    r.update(
+        plan_hash=content_id(p) if fresh else p.plan_hash,
+        work=asdict(p.accounting),
+        boundary=p.boundary,
+        workload_hash=p.workload_hash,
+    )
+    r.update(
+        device_id=device.device_id,
+        profile_hash=doc["profile_id"],
+        counterfactuals=changes,
+        run_hash=content_id([doc["schema"], doc["profile_id"], calls, deps])
+        if fresh
+        else digest([doc["schema"], doc["profile_id"], [asdict(x) for x in calls], deps]),
+        evidence=[doc["profile_id"], *doc["sources"].values()],
+        coverage=["fixed_bf16", "aligned_panels", "bounded_native_windows"],
+        assumptions=[
+            "diagnostic B200 calibration",
+            "FIFO sector service",
+        ],
+    )
+    if partial:
+        from .operators.workers import describe
+
+        describe(r, calls[0].plan)
+    return r

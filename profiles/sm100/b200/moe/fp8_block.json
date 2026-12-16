@@ -1,0 +1,87 @@
+{
+  "bandwidth": {
+    "l2": [
+      5735937.421922171,
+      12275911.128268976
+    ]
+  },
+  "bindings": {
+    "aux": "auxiliary",
+    "bandwidth.hbm": "expert_hbm.pair"
+  },
+  "catalog": {
+    "activation_and_quantization": [
+      "moe::dev::activation::activationDeepSeekKernel"
+    ],
+    "input_quantization": [
+      "per_token_group_quant_8bit_register_kernel"
+    ],
+    "routing": [
+      "moe::dev::routing::routingCustom::routingIndicesBlockKernel",
+      "moe::dev::routing::routingCustom::routingIndicesBlockScoresKernel",
+      "moe::dev::routing::routingCustom::routingIndicesClusterKernel",
+      "moe::dev::routing::routingCustom::routingIndicesDynBlockKernel",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel"
+    ],
+    "routing_workspace": [
+      "at::native::elementwise_kernel"
+    ],
+    "w13": [
+      "bmm_E4m3_E4m3E4m3_Fp32_t128x16x128u2_s6_et64x16_m64x16x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_tma_tmaSf_rgTma_clmp_lbW2_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_t128x32x128u2_s6_et64x32_m64x32x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_tma_tmaSf_rgTma_clmp_lbW2_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_t128x64x128u2_s6_et64x64_m64x64x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_tma_tmaSf_rgTma_clmp_lbW4_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_t128x8x128u2_s8_et64x8_m64x8x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_tma_tmaSf_rgTma_clmp_lbW2_dynB_sm100f",
+      "bmm_E4m3_E4m3E4m3_Fp32_t128x8x128u2_s8_et64x8_m64x8x32_c1x1x1_rM_BN_transOut_dsFp8_schedS_bN_tma_tmaSf_rgTma_clmp_lbW2_dynB_sm100f"
+    ],
+    "w2": [
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x16x128_s6_et64x16_m64x16x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x16x128u2_s6_et64x16_m64x16x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x32x128_s6_et64x32_m64x32x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x32x128u2_s6_et64x32_m64x32x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x64x128_s6_et64x64_m64x64x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x64x128u2_s6_et64x64_m64x64x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x128_s8_et64x8_m64x8x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x128_s8_et64x8_m64x8x32_c1x1x1_rM_BN_transOut_dsFp8_schedS_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x128u2_s8_et64x8_m64x8x32_c1x1x1_rM_BN_transOut_dsFp8_schPd4x2x2x3_bN_rgTma_clmp_dynB_sm100f",
+      "bmm_Bfloat16_E4m3E4m3_Fp32_t128x8x128u2_s8_et64x8_m64x8x32_c1x1x1_rM_BN_transOut_dsFp8_schedS_bN_rgTma_clmp_dynB_sm100f"
+    ],
+    "weighted_combine": [
+      "moe::dev::finalize::finalizeKernel",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ]
+  },
+  "dispatch_hash": "add4ea4bad0cc5d807112386690a703991fec20a5dd4fc73ca42484158d40879",
+  "drain": 8.138020833333333e-05,
+  "peak": {
+    "b200": 4500000000000000.0,
+    "b300": 4500000000000000.0,
+    "dv100p": 1200000000000000.0,
+    "dv105": 600000000000000.0
+  },
+  "precision": "fp8_block",
+  "profile_id": "d052098a361a6c7067bde3400c9553de6cd81ee64641832a9edf6cbc1190f409",
+  "protocol": "cuda_graph",
+  "ready": {
+    "ready": [
+      0.21995732818435965,
+      0.4567992482702426
+    ],
+    "static_ready": [
+      0.10840254907925287,
+      0.2251264067386587
+    ]
+  },
+  "schema": "b200.moe.low.1",
+  "sources": {
+    "auxiliary": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+    "flow": "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec",
+    "moe": "ff0792b766dd6f149b13488c6ecf032db140646b",
+    "mx": "ad7d70a69264835147f4dc2cc95039ff204831b54161a06b61727541b03f0569",
+    "peaks": "f2ada8b2b6e2c587b21cf2b48f2a843c173aa46cb02c1669f1a01d2d5e9e78cd",
+    "resource_bf16": "8b8eab01ddc7b77410c8c8858fce6024a967a1337e493c3afebafbe86ae93ef4",
+    "signatures": "d5982d5e32ba44088c15bc8c28e990d1cc99488214faf09d01f9f19f15a812d2",
+    "tiles": "6d15765c9fa90b320118d04e3e370023c64359f75d15635fba64c909169ed171"
+  },
+  "startup": 7.077966101694915
+}

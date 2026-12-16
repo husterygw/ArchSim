@@ -1,0 +1,18 @@
+{
+  "boundary": "swa_replay",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "vllm_worker",
+    "family": "deepseek_v41",
+    "phase": "prefill",
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 0,
+        "prefix_hit_tokens": 512,
+        "query_tokens": 1084
+      }
+    ]
+  }
+}

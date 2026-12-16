@@ -1,0 +1,302 @@
+{
+  "ring.copy.s2.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        5680.0
+      ],
+      [
+        48,
+        11040.0
+      ],
+      [
+        96,
+        18956.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.copy.s2.1; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.copy.s2.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        6428.0
+      ],
+      [
+        48,
+        12224.0
+      ],
+      [
+        96,
+        48412.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.copy.s2.148; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.copy.s3.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        4876.0
+      ],
+      [
+        48,
+        8640.0
+      ],
+      [
+        96,
+        14108.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.copy.s3.1; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.copy.s3.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        5644.0
+      ],
+      [
+        48,
+        10272.0
+      ],
+      [
+        96,
+        36052.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.copy.s3.148; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.joint.s2.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        8988.0
+      ],
+      [
+        48,
+        20256.0
+      ],
+      [
+        96,
+        37416.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.joint.s2.1; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.joint.s2.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        9696.0
+      ],
+      [
+        48,
+        21204.0
+      ],
+      [
+        96,
+        56524.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.joint.s2.148; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.joint.s3.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        8316.0
+      ],
+      [
+        48,
+        18444.0
+      ],
+      [
+        96,
+        33524.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.joint.s3.1; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.joint.s3.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        9112.0
+      ],
+      [
+        48,
+        19368.0
+      ],
+      [
+        96,
+        41232.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.joint.s3.148; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.mma.s2.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        8644.0
+      ],
+      [
+        48,
+        18732.0
+      ],
+      [
+        96,
+        34036.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.mma.s2.1; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.mma.s2.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        9124.0
+      ],
+      [
+        48,
+        19444.0
+      ],
+      [
+        96,
+        34828.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.mma.s2.148; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.mma.s3.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        8192.0
+      ],
+      [
+        48,
+        16916.0
+      ],
+      [
+        96,
+        29904.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.mma.s3.1; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "ring.mma.s3.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        8724.0
+      ],
+      [
+        48,
+        17564.0
+      ],
+      [
+        96,
+        30740.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, ring.mma.s3.148; matched probe only",
+    "sources": [
+      "transport/ring.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  }
+}

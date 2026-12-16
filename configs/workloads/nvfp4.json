@@ -1,0 +1,11 @@
+{
+  "boundary": "library",
+  "kind": "gemm",
+  "precision": "nvfp4",
+  "workload": {
+    "k": 7168,
+    "layout": "TN",
+    "m": 128,
+    "n": 4096
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "copy.16MiB": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        148,
+        4312.908941993459
+      ],
+      [
+        296,
+        6127.544427827671
+      ],
+      [
+        592,
+        6792.395279198286
+      ]
+    ],
+    "scope": "device aggregate, 256 threads, contiguous 16B/lane, event window includes launch and check sink",
+    "sources": [
+      "transport/memory.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "copy.512MiB": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        148,
+        2122.5480469367017
+      ],
+      [
+        296,
+        3675.410619829938
+      ],
+      [
+        592,
+        5357.244776894789
+      ]
+    ],
+    "scope": "device aggregate, 256 threads, contiguous 16B/lane, event window includes launch and check sink",
+    "sources": [
+      "transport/memory.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "read.16MiB": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        148,
+        2395.3764316080546
+      ],
+      [
+        296,
+        3622.02427345486
+      ],
+      [
+        592,
+        4204.815924178007
+      ]
+    ],
+    "scope": "device aggregate, 256 threads, contiguous 16B/lane, event window includes launch and check sink",
+    "sources": [
+      "transport/memory.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "read.512MiB": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        148,
+        1285.8567942042016
+      ],
+      [
+        296,
+        2489.3858710280156
+      ],
+      [
+        592,
+        4549.213754300337
+      ]
+    ],
+    "scope": "device aggregate, 256 threads, contiguous 16B/lane, event window includes launch and check sink",
+    "sources": [
+      "transport/memory.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "write.16MiB": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        148,
+        4112.06287611965
+      ],
+      [
+        296,
+        4175.514331650574
+      ],
+      [
+        592,
+        4023.313102614345
+      ]
+    ],
+    "scope": "device aggregate, 256 threads, contiguous 16B/lane, event window includes launch and check sink",
+    "sources": [
+      "transport/memory.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  },
+  "write.512MiB": {
+    "axis": "probe_blocks",
+    "evidence": "measured",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        148,
+        6322.078821185445
+      ],
+      [
+        296,
+        6272.589410929706
+      ],
+      [
+        592,
+        6307.965031132012
+      ]
+    ],
+    "scope": "device aggregate, 256 threads, contiguous 16B/lane, event window includes launch and check sink",
+    "sources": [
+      "transport/memory.json"
+    ],
+    "status": "validated",
+    "unit": "byte/ns"
+  }
+}

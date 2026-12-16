@@ -1,0 +1,1022 @@
+[
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf160",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 19,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.240234375,
+      2.240234375,
+      2.240234375
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf161",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 115,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.240234375,
+      2.240234375,
+      2.240234375
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf166",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 19,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.240234375,
+      2.2724609375,
+      2.240234375
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf167",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 115,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.240234375,
+      2.240234375,
+      2.2080078125
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf1612",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 19,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.3359375,
+      2.3359375,
+      2.3359375
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf1613",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 115,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.3359375,
+      2.3681640625,
+      2.369140625
+    ]
+  },
+  {
+    "case": {
+      "b": 16,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf1618",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 19,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.9443359375,
+      2.912109375,
+      2.912109375
+    ]
+  },
+  {
+    "case": {
+      "b": 16,
+      "cache": "bf16",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_bf1619",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 115,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_bf16",
+    "samples": [
+      2.8798828125,
+      2.912109375,
+      2.8798828125
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp80",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 18,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.2236328125,
+      4.2236328125,
+      4.2236328125
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp81",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 114,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.4482421875,
+      4.7041015625,
+      4.255859375
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp86",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 18,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.2236328125,
+      4.0,
+      4.0
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp87",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 114,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.4482421875,
+      3.9677734375,
+      3.9677734375
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp812",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 18,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.0,
+      4.2548828125,
+      4.1923828125
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp813",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 114,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.064453125,
+      4.0,
+      4.0
+    ]
+  },
+  {
+    "case": {
+      "b": 16,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp818",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 18,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.1923828125,
+      4.0322265625,
+      4.2236328125
+    ]
+  },
+  {
+    "case": {
+      "b": 16,
+      "cache": "fp8",
+      "capture_decode_stages": true,
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "traindense_fp819",
+      "kind": "dense",
+      "kv_heads": 8,
+      "p": 114,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "dense_fp8",
+    "samples": [
+      4.1923828125,
+      4.03125,
+      4.255859375
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf160",
+      "kind": "mla_paged",
+      "p": 20,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.1435546875,
+      2.17578125,
+      2.1435546875
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf161",
+      "kind": "mla_paged",
+      "p": 113,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.431640625,
+      2.3037109375,
+      2.015625
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf164",
+      "kind": "mla_paged",
+      "p": 19,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.400390625,
+      2.400390625,
+      2.400390625
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf165",
+      "kind": "mla_paged",
+      "p": 111,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.7529296875,
+      2.7841796875,
+      2.9443359375
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf168",
+      "kind": "mla_paged",
+      "p": 20,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.431640625,
+      2.3681640625,
+      2.400390625
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf169",
+      "kind": "mla_paged",
+      "p": 111,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.6240234375,
+      2.6240234375,
+      2.81640625
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf1612",
+      "kind": "mla_paged",
+      "p": 20,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.4638671875,
+      2.6240234375,
+      2.49609375
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf1613",
+      "kind": "mla_paged",
+      "p": 111,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.9443359375,
+      2.65625,
+      2.65625
+    ]
+  },
+  {
+    "case": {
+      "b": 16,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf1616",
+      "kind": "mla_paged",
+      "p": 20,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.783203125,
+      2.9443359375,
+      2.6884765625
+    ]
+  },
+  {
+    "case": {
+      "b": 16,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf1617",
+      "kind": "mla_paged",
+      "p": 111,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.912109375,
+      2.65625,
+      2.8798828125
+    ]
+  },
+  {
+    "case": {
+      "b": 32,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf1620",
+      "kind": "mla_paged",
+      "p": 19,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.7197265625,
+      2.751953125,
+      2.7841796875
+    ]
+  },
+  {
+    "case": {
+      "b": 32,
+      "cache": "bf16",
+      "capture_max_length": 8192,
+      "catalog_exact": false,
+      "id": "trainmla_paged_bf1621",
+      "kind": "mla_paged",
+      "p": 111,
+      "phase": "decode",
+      "q": 1
+    },
+    "key": "mla_paged_bf16",
+    "samples": [
+      2.9443359375,
+      2.5595703125,
+      2.5595703125
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf160",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 20
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      2.784,
+      2.656,
+      2.72
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf161",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 48
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      2.847,
+      2.816,
+      2.848
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf162",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 175
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.36,
+      3.36,
+      3.584
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf163",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 372
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.392,
+      3.488,
+      3.68
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf164",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 700
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      5.28,
+      5.44,
+      5.407
+    ]
+  },
+  {
+    "case": {
+      "b": 1,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf165",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 982
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      6.207,
+      5.984,
+      6.112
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf166",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 20
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.52,
+      2.944,
+      3.52
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf167",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 48
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.008,
+      2.88,
+      3.168
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf168",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 175
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.84,
+      3.936,
+      3.84
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf169",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 372
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      5.408,
+      5.376,
+      5.28
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1610",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 700
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      7.744,
+      7.776,
+      7.52
+    ]
+  },
+  {
+    "case": {
+      "b": 2,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1611",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 982
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      10.112,
+      9.472,
+      9.568
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1612",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 20
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.392,
+      3.168,
+      3.392
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1613",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 48
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.392,
+      3.744,
+      3.52
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1614",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 175
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      5.312,
+      5.473,
+      5.696
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1615",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 372
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      7.584,
+      7.712,
+      7.904
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1616",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 700
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      12.416,
+      12.512,
+      12.864
+    ]
+  },
+  {
+    "case": {
+      "b": 4,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1617",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 982
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      16.48,
+      16.064,
+      16.64
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1618",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 20
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.487,
+      3.712,
+      3.712
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1619",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 48
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      3.68,
+      3.968,
+      3.713
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1620",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 175
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      7.872,
+      7.744,
+      7.809
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1621",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 372
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      12.896,
+      12.992,
+      13.088
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1622",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 700
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      21.856,
+      21.76,
+      22.016
+    ]
+  },
+  {
+    "case": {
+      "b": 8,
+      "cache": "bf16",
+      "capture_max_length": 16384,
+      "catalog_exact": false,
+      "id": "trainprefill_bf1623",
+      "kind": "mla",
+      "p": 0,
+      "phase": "prefill",
+      "q": 982
+    },
+    "key": "prefill_bf16",
+    "samples": [
+      29.888,
+      29.376,
+      29.472
+    ]
+  }
+]

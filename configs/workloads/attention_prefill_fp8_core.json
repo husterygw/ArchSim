@@ -1,0 +1,20 @@
+{
+  "boundary": "core",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "vllm_worker",
+    "family": "mla",
+    "kv_dtype": "fp8",
+    "page_size": 32,
+    "phase": "prefill",
+    "q_heads": 128,
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 0,
+        "query_tokens": 64
+      }
+    ]
+  }
+}

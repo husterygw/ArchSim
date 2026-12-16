@@ -1,0 +1,152 @@
+{
+  "alloc_free.1": {
+    "axis": "rounds",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        5585.0
+      ],
+      [
+        48,
+        14225.0
+      ],
+      [
+        96,
+        27226.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, alloc_free.1; matched probe only",
+    "sources": [
+      "transport/control.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "alloc_free.148": {
+    "axis": "rounds",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        6013.0
+      ],
+      [
+        48,
+        14694.0
+      ],
+      [
+        96,
+        27747.0
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, alloc_free.148; matched probe only",
+    "sources": [
+      "transport/control.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "epilogue.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        13956.0000971
+      ],
+      [
+        48,
+        30608.000233799998
+      ],
+      [
+        96,
+        55686.0007346
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, epilogue.1; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "epilogue.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        17028.000205800003
+      ],
+      [
+        48,
+        39133.9994967
+      ],
+      [
+        96,
+        73352.0016074
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, epilogue.148; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "store.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        86861.99784279999
+      ],
+      [
+        48,
+        249660.000205
+      ],
+      [
+        96,
+        493939.995766
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, store.1; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "store.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        264708.01234200003
+      ],
+      [
+        48,
+        778512.001038
+      ],
+      [
+        96,
+        1549507.97558
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, store.148; matched probe only; CTAs overlap one output allocation; not a general store service",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "diagnostic",
+    "unit": "ns"
+  }
+}

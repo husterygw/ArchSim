@@ -1,0 +1,15 @@
+{
+  "device_id": "synthetic",
+  "architecture_id": "hand_calculation",
+  "sm_count": 2,
+  "pools": {
+    "sm.cta": {"unit": "slot", "capacity": 1},
+    "device.credit": {"unit": "credit", "capacity": 2}
+  },
+  "domains": {
+    "device.l2": {"policy": "processor_share", "primitive_id": "l2", "unit": "byte", "rate": 2.048},
+    "sm.mma": {"policy": "fixed_slots", "primitive_id": "mma", "unit": "event", "duration_ns": 4000},
+    "device.copy": {"policy": "fixed_slots", "primitive_id": "copy", "unit": "event", "duration_ns": 3000, "slots": 2}
+  },
+  "evidence": ["synthetic only, sections 3.3 and 3.5"]
+}

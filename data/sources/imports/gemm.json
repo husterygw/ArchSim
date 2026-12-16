@@ -1,0 +1,165 @@
+{
+  "commit": "ee974c3f0c87e58142f8e96a6f4684f8f6e40d57",
+  "content_id": "0bb673ec95ecee1504bf3b95ec704259880a7e8f36400a9c070db6e8fd4737e5",
+  "files": {
+    "data/profiles/b200/v1/device.json": {
+      "canonical_sha256": "b59ee7ceab1d89860824c6332f9facac1bedecae67f94abf0f1687fc300f0f9e",
+      "keys": [
+        "compute",
+        "hbm",
+        "inventory",
+        "name",
+        "on_chip",
+        "sku",
+        "sources"
+      ],
+      "sha256": "31bd35602d4031b10e3bdb0766b4d9c606793fb9204d1bbd8930635b9fb13a02"
+    },
+    "data/profiles/b200/v1/operators/gemm/bf16_fixed.json": {
+      "canonical_sha256": "ad4c424715d298a3942257cf487e33a71009f707dadc08f4e7bafb220d3d373b",
+      "keys": [
+        "axes",
+        "cache_residency_by_stage",
+        "kernel_resources_by_stage",
+        "mma_us_per_step_by_stage",
+        "pipeline_ring",
+        "scope",
+        "service_curves_us",
+        "sources"
+      ],
+      "sha256": "ee57697981043c00337f19be89debca55c0c4a5eb427527ebe33ab3f9c612a47"
+    },
+    "data/profiles/b200/v1/primitives/memory.json": {
+      "canonical_sha256": "4c6d647e0d0e075de891ae2a3c6eddab0f82745b098b4936f4348be5e2e150dd",
+      "keys": [
+        "axes",
+        "bandwidth",
+        "cache_miss",
+        "l2_packet_bandwidth",
+        "scope",
+        "sources",
+        "tma_ready_us"
+      ],
+      "sha256": "369898d791e59385e759f375430b753cf13ea8cfc0c722a67b48b90a6211510c"
+    },
+    "data/profiles/b200/v1/primitives/tensor_bf16.json": {
+      "canonical_sha256": "af2d480d73b0c51f3319d3d7d388b12c594df95373f8f6522d1c18a14bad9dbc",
+      "keys": [
+        "axes",
+        "by_cta_group",
+        "scope",
+        "sources",
+        "tmem_us"
+      ],
+      "sha256": "713c9eb5c5b5d496a6dad8fc3b3c2aa1d8ff51cc6427b61145bceee446a27729"
+    },
+    "data/raw/b200/calibration/packet_transfer.json": {
+      "sha256": "cdf20f61c59ceaaf438f4884645ff692ac757652e31099df8daa966ccebfefce"
+    },
+    "data/raw/b200/calibration/panel_rotation.json": {
+      "sha256": "ee6e7583d284d6f2ec8a8bdf2509659394767473ab636ea9edc5daf5af0cabef"
+    },
+    "data/raw/b200/calibration/service_samples.json": {
+      "sha256": "d309ad99ce9925e95414b824b18553a390ef9c0522f910d43eef655e2802f77c"
+    }
+  },
+  "footprints": {
+    "2": {
+      "registers_per_thread": 40,
+      "resident_ctas": 1,
+      "smem_bytes": 49280,
+      "threads": 128,
+      "tmem_columns": 64
+    },
+    "3": {
+      "registers_per_thread": 40,
+      "resident_ctas": 1,
+      "smem_bytes": 73856,
+      "threads": 128,
+      "tmem_columns": 64
+    }
+  },
+  "kind": "imported",
+  "memory": {
+    "axes": "Bandwidth is bytes/us vs CTA blocks by memory tier. L2 packet keys are bytes. Cache ratios are working-set bytes / L2 bytes, fractions are measured DRAM-fill fractions.",
+    "bandwidth": {
+      "hbm": {
+        "blocks": [
+          0,
+          1,
+          32,
+          148,
+          444
+        ],
+        "bytes_per_us": [
+          0,
+          52910.41915719158,
+          1698356.6330920686,
+          6513948.499515972,
+          7423774.051191527
+        ]
+      },
+      "l2": {
+        "blocks": [
+          0,
+          1,
+          32,
+          148,
+          444
+        ],
+        "bytes_per_us": [
+          0,
+          56545.29767040553,
+          1847711.013215859,
+          8508182.456140352,
+          18209001.251564458
+        ]
+      }
+    },
+    "cache_miss": {
+      "fractions": [
+        0,
+        0.0,
+        0.000617741536940944,
+        0.5598752470355731,
+        0.9779991817957268,
+        0.9786447524458939,
+        1,
+        1
+      ],
+      "ratios": [
+        0,
+        0.2501235177865613,
+        0.4998764822134387,
+        0.75,
+        1.0001235177865613,
+        1.2498764822134387,
+        1.9998764822134387,
+        3.0
+      ]
+    },
+    "l2_packet_bandwidth": {
+      "bytes_per_us_per_cta": {
+        "16384": 57732.4915577742,
+        "32768": 115261.90825150227,
+        "65536": 202819.34235976794,
+        "8192": 28760.678759508486
+      },
+      "saturation_bytes_per_us": 20037058.961925805
+    },
+    "scope": "B200 library GEMM. FP8 consumers use the final HBM rate and the six-weight rotation curve.",
+    "sources": {
+      "bandwidth_and_tma_ready": "data/raw/b200/calibration/service_samples.json",
+      "cache_miss": "data/raw/b200/calibration/panel_rotation.json",
+      "l2_packet_bandwidth": "data/raw/b200/calibration/packet_transfer.json"
+    },
+    "tma_ready_us": {
+      "hbm": 0.8008517450556025,
+      "l2": 0.385625
+    }
+  },
+  "protocol": "GEMM TMA, probe_blocks, bytes/us",
+  "source": "gemm",
+  "tensor_axes": "Instruction N width in elements; aggregate FLOP/us and dimensionless measured overlap.",
+  "usage": "comparison_only"
+}

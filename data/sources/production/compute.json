@@ -1,0 +1,14 @@
+{
+  "dense_flops_per_s": {
+    "bf16": 2250000000000000,
+    "fp8": 4500000000000000,
+    "nvfp4": 9000000000000000
+  },
+  "limits": {
+    "compute_major": 10,
+    "compute_minor": 0,
+    "max_blocks_per_sm": 32,
+    "max_threads_per_sm": 2048
+  },
+  "sm_count": 148
+}

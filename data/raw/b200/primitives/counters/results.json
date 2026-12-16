@@ -1,0 +1,146 @@
+[
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 3840,
+    "dram__bytes_write.sum": 868096,
+    "lts__t_sectors_op_read.sum": 1103186,
+    "lts__t_sectors_op_write.sum": 877,
+    "mib": 32,
+    "mode": "read"
+  },
+  {
+    "banks": 2,
+    "dram__bytes_read.sum": 0,
+    "dram__bytes_write.sum": 240896,
+    "lts__t_sectors_op_read.sum": 1048660,
+    "lts__t_sectors_op_write.sum": 878,
+    "mib": 32,
+    "mode": "read"
+  },
+  {
+    "banks": 4,
+    "dram__bytes_read.sum": 32809472,
+    "dram__bytes_write.sum": 4096,
+    "lts__t_sectors_op_read.sum": 1561498,
+    "lts__t_sectors_op_write.sum": 881,
+    "mib": 32,
+    "mode": "read"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 16384,
+    "dram__bytes_write.sum": 10240,
+    "lts__t_sectors_op_read.sum": 2097876,
+    "lts__t_sectors_op_write.sum": 884,
+    "mib": 64,
+    "mode": "read"
+  },
+  {
+    "banks": 2,
+    "dram__bytes_read.sum": 65630720,
+    "dram__bytes_write.sum": 5888,
+    "lts__t_sectors_op_read.sum": 3122458,
+    "lts__t_sectors_op_write.sum": 1009,
+    "mib": 64,
+    "mode": "read"
+  },
+  {
+    "banks": 4,
+    "dram__bytes_read.sum": 67109120,
+    "dram__bytes_write.sum": 3840,
+    "lts__t_sectors_op_read.sum": 3145814,
+    "lts__t_sectors_op_write.sum": 883,
+    "mib": 64,
+    "mode": "read"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 20562432,
+    "dram__bytes_write.sum": 95744,
+    "lts__t_sectors_op_read.sum": 3533550,
+    "lts__t_sectors_op_write.sum": 891,
+    "mib": 96,
+    "mode": "read"
+  },
+  {
+    "banks": 2,
+    "dram__bytes_read.sum": 99614976,
+    "dram__bytes_write.sum": 141056,
+    "lts__t_sectors_op_read.sum": 4702378,
+    "lts__t_sectors_op_write.sum": 892,
+    "mib": 96,
+    "mode": "read"
+  },
+  {
+    "banks": 4,
+    "dram__bytes_read.sum": 100663808,
+    "dram__bytes_write.sum": 189952,
+    "lts__t_sectors_op_read.sum": 4718683,
+    "lts__t_sectors_op_write.sum": 895,
+    "mib": 96,
+    "mode": "read"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 131248384,
+    "dram__bytes_write.sum": 481792,
+    "lts__t_sectors_op_read.sum": 6244118,
+    "lts__t_sectors_op_write.sum": 924,
+    "mib": 128,
+    "mode": "read"
+  },
+  {
+    "banks": 2,
+    "dram__bytes_read.sum": 134219264,
+    "dram__bytes_write.sum": 143872,
+    "lts__t_sectors_op_read.sum": 6291546,
+    "lts__t_sectors_op_write.sum": 896,
+    "mib": 128,
+    "mode": "read"
+  },
+  {
+    "banks": 4,
+    "dram__bytes_read.sum": 134223360,
+    "dram__bytes_write.sum": 656640,
+    "lts__t_sectors_op_read.sum": 6291670,
+    "lts__t_sectors_op_write.sum": 922,
+    "mib": 128,
+    "mode": "read"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 0,
+    "dram__bytes_write.sum": 0,
+    "lts__t_sectors_op_read.sum": 90,
+    "lts__t_sectors_op_write.sum": 1572871,
+    "mib": 32,
+    "mode": "store"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 23296,
+    "dram__bytes_write.sum": 266977792,
+    "lts__t_sectors_op_read.sum": 790,
+    "lts__t_sectors_op_write.sum": 12583139,
+    "mib": 256,
+    "mode": "store"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 67111680,
+    "dram__bytes_write.sum": 45824,
+    "lts__t_sectors_op_read.sum": 3146610,
+    "lts__t_sectors_op_write.sum": 28551,
+    "mib": 64,
+    "mode": "unique"
+  },
+  {
+    "banks": 1,
+    "dram__bytes_read.sum": 33556224,
+    "dram__bytes_write.sum": 0,
+    "lts__t_sectors_op_read.sum": 1573998,
+    "lts__t_sectors_op_write.sum": 28551,
+    "mib": 64,
+    "mode": "shared"
+  }
+]

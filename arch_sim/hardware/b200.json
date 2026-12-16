@@ -1,0 +1,16 @@
+{
+  "device_id": "b200",
+  "architecture_id": "sm100",
+  "sm_count": 148,
+  "l2_bytes": 132644864,
+  "capabilities": ["sm100.fixed", "tma", "tmem", "tcgen05"],
+  "pools": {
+    "sm.cta": {"unit": "slot", "capacity": 32},
+    "sm.threads": {"unit": "thread", "capacity": 2048},
+    "sm.rf": {"unit": "register", "capacity": 65536},
+    "sm.smem": {"unit": "byte", "capacity": 233472, "per_group": 232448},
+    "sm.tmem": {"unit": "column", "capacity": 512}
+  },
+  "domains": {},
+  "evidence": ["gemm@ee974c3/data/profiles/b200/v1/device.json", "attention@5254f7a/data/profiles/b200/resource_profile.json", "moe@ff0792b/configs/devices/b200.json"]
+}

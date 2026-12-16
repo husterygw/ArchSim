@@ -1,0 +1,10 @@
+{
+  "cold": "empty session",
+  "eviction": "fully associative LRU",
+  "granule_bytes": 32,
+  "hot": "prime actual regions",
+  "rotating": "change bank allocation ID",
+  "streaming": "lookup without allocation",
+  "warm": "replay same session",
+  "write_policy": "write-back, partial RFO"
+}

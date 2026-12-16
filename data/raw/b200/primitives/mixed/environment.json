@@ -1,0 +1,57 @@
+{
+  "calibration_blocks": [
+    80
+  ],
+  "mixed": {
+    "device": {
+      "clocks.mem": "3996",
+      "clocks.sm": "1965",
+      "driver_version": "595.71.05",
+      "index": "0",
+      "memory.used": "0",
+      "name": "NVIDIA B200",
+      "power.draw": "208.47",
+      "temperature.gpu": "30",
+      "utilization.gpu": "0",
+      "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+    },
+    "sass_sha256": "9c60003220a908ccd9da778c03e4c11dbf017b06162956b74c4ac23d089f481f",
+    "sha256": "31e048952d0dbf374c32ef0420d206f90e6daa312544574c3188f4573918a3c2"
+  },
+  "neighborhood": {
+    "device": {
+      "clocks.mem": "3996",
+      "clocks.sm": "1965",
+      "driver_version": "595.71.05",
+      "index": "0",
+      "memory.used": "0",
+      "name": "NVIDIA B200",
+      "power.draw": "221.74",
+      "temperature.gpu": "30",
+      "utilization.gpu": "0",
+      "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+    },
+    "sass_sha256": "a482eda394ab0d163bebfe00f092531471e6215c997008bdac09501d48298b7f",
+    "sha256": "33b77efa3cfada24de1f4d0f9cd36f080b6a9dcb1cad2fa20da333664fc56246"
+  },
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+  "start": {
+    "clocks.mem": "3996",
+    "clocks.sm": "1965",
+    "driver_version": "595.71.05",
+    "index": "0",
+    "memory.used": "0",
+    "name": "NVIDIA B200",
+    "power.draw": "200.30",
+    "temperature.gpu": "30",
+    "utilization.gpu": "0",
+    "uuid": "GPU-4a3203b0-b530-45d3-4f3d-2d9e91471a7f"
+  },
+  "validation_blocks": [
+    48,
+    56,
+    72,
+    96,
+    112
+  ]
+}

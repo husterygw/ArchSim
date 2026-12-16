@@ -1,0 +1,137 @@
+{
+  "id": "6b7fc220dd6ec52330c705001609466c8d18f3d641a1c3d67c6b4feeebdea248",
+  "services": {
+    "auxiliary": {
+      "protocol": "SM100 MoE, MX has distinct overlap",
+      "scaling": "scalar per SM and retained protocol",
+      "scope": "rank-local",
+      "source": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+      "units": {
+        "overlap,stream_factor": "ratio",
+        "per_sm_us": "us",
+        "rates_per_sm": "op/us/SM",
+        "setup_us": "us"
+      },
+      "values": {
+        "overlap": 0.06587874974029984,
+        "per_sm_us": {
+          "group_quant": 0.00015864651779118794,
+          "scores": 0.11640506487025866
+        },
+        "rates_per_sm": {
+          "atomic": 7256.836021620599,
+          "convert": 83255.55773183239,
+          "exp2": 1119.7969601006082,
+          "fma": 142139.94936980036,
+          "reduce": 75322.9652004246
+        },
+        "scope": "sm100_auxiliary",
+        "setup_us": {
+          "collective": 6.044722917916707,
+          "elementwise": 2.4231562539370373
+        },
+        "stream_factor": 1.3282739521505498
+      }
+    },
+    "expert_hbm": {
+      "protocol": "Block FP8 and NVFP4 matched 1x/3x pressure",
+      "scaling": "HBM ratio",
+      "scope": "device",
+      "source": [
+        "8b8eab01ddc7b77410c8c8858fce6024a967a1337e493c3afebafbe86ae93ef4",
+        "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec"
+      ],
+      "units": "B/us",
+      "values": {
+        "pair": [
+          6172815.871522585,
+          7034994.257814244
+        ]
+      }
+    },
+    "linear": {
+      "protocol": "production BF16 B/ns converted once",
+      "scaling": "HBM ratio or SM ratio for L2",
+      "scope": "device",
+      "source": "73d1705cc73d567754aadf439e41e4afe3595dc0f11160a3cbc16d36121bff3b",
+      "units": "B/us",
+      "values": {
+        "hbm": 6994602.52,
+        "l2_bw": 16914359.1
+      }
+    },
+    "packets": {
+      "protocol": "bytes/packet and active SM count",
+      "scaling": "HBM ratio or conditional scalar proxy for L2",
+      "scope": "device",
+      "source": [
+        "b8d1cb07bf68c8c6253276465683d456a68f745d5617e01ee750b9ff56c0aeae",
+        "8984a7fe97cc80e0efcf5e5cb0a800397ed4d999202bdf352c3d810300583926"
+      ],
+      "units": "B/us",
+      "values": {
+        "hbm": {
+          "16384": {
+            "1": 65997.9878,
+            "148": 6417552.44,
+            "32": 2083867.44,
+            "8": 526657.946
+          },
+          "32768": {
+            "1": 107436.063,
+            "148": 6997441.23,
+            "32": 3229492.87,
+            "8": 867757.128
+          }
+        },
+        "l2": {
+          "16384": {
+            "1": 67930.5525,
+            "148": 9840789.66,
+            "32": 2160898.52,
+            "8": 540155.031
+          },
+          "32768": {
+            "1": 193179.072,
+            "148": 17115833.0,
+            "32": 6116374.7,
+            "8": 1531326.85
+          }
+        }
+      }
+    },
+    "projection": {
+      "protocol": "worker projections, separate kernel dispatch",
+      "scaling": "device peaks, per-SM cadence, protocol-specific fill",
+      "scope": "device and active CTA",
+      "source": "3944e90f2bd9455fb756316c646c20c51bfb24a082664656b7f261db9c17cbca",
+      "units": {
+        "*_peak,*_one": "B/us",
+        "*_step": "us/K",
+        "bf16,fp8_block,nvfp4,mxfp8,scalar": "FLOP/us",
+        "other": "us"
+      },
+      "values": {
+        "bf16": 1587274785.4292185,
+        "bf16_fill": 1.9901720706814081,
+        "bf16_step": 0.0010403225612100613,
+        "fp8_block": 3454918325.9941278,
+        "fp8_block_fill": 3.05905381357798,
+        "fp8_block_step": 0.0006844758548052802,
+        "hbm_one": 107436.063,
+        "hbm_peak": 6997441.23,
+        "join": 1.8972500110976398,
+        "l2_one": 193179.072,
+        "l2_peak": 17115833.0,
+        "launch": 0.895500008482486,
+        "mxfp8": 2859974953.9353538,
+        "nvfp4": 5602240896.358542,
+        "nvfp4_fill": 2.5190476190476185,
+        "nvfp4_step": 0.0004660400390625,
+        "scalar": 67778173.3665522,
+        "split_k": 3.216316840079549,
+        "vector": 1.152499986346811
+      }
+    }
+  }
+}

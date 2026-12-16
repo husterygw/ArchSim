@@ -1,0 +1,1514 @@
+[
+  {
+    "blocks": "48",
+    "bytes_per_us": "9331043.29",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "9320675.39",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "9348374.75",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "9374492.16",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "9365769.88",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "9348374.75",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "9303446.39",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4562331.9",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4554488.25",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4533157.65",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4581018.5",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4571448.8",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4565228.61",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "4560678.4",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10894296.4",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10908463.1",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10906437.2",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10953228",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10896317.8",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10341714.7",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "10884199.5",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5048599.28",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5071709.76",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5045128.99",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5089733.68",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5080046.36",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5072586.36",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "5092381.87",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12815731.6",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12868155.9",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12763731.6",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12817906.2",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12800520.3",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12848446.7",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "12697186.5",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5970539.74",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5952181.64",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5929275.7",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5932537.56",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5926948.7",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5932537.56",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "5909319.96",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "14032466.4",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "13950786.6",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "14063047.4",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "13946148.3",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "13967046.2",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "14146051",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "14055978.7",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6287840.23",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6234565.62",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6285955.66",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6241988.63",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6228084.86",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6248963.15",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "6306275.73",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15231245.3",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15171558.8",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15130511.1",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15080644.2",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15110071",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15231245.3",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "15296049",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6587049.63",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6636556.87",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6632621.45",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6612145.04",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6623456.79",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6589637.07",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6618231.15",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15934940.8",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15943593.4",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15855342",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15825429.4",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15926297.6",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15804132.5",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "15956591",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "0",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6792788.19",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "0"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6784547.41",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "1"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6794752.91",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "2"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6768125.68",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "3"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6782196.36",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "4"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6781021.44",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "5"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6801442.67",
+    "outstanding": "3",
+    "packet_bytes": "32768",
+    "streaming": "1",
+    "transport": "tma",
+    "window": "6"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3287930.9",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3288360.7",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3292663.04",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3269987.48",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3269562.68",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3296113.06",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3287072.04",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3153217.1",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3138274.58",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3159550.98",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3153612.02",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3158757.87",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3157964.98",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "48",
+    "bytes_per_us": "3154007.23",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3809540.53",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3816969.36",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3802140.32",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3818955.39",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3812508.4",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3808552.26",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3802632.96",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3692168.95",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3651757.23",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3675989.49",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3660407.47",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3665891.95",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3673689.64",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "56",
+    "bytes_per_us": "3687068.78",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4900523.91",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4886567.83",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4890366.2",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4903706.97",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4915200.11",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4904344.01",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4910723.9",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4715055.96",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4693365.59",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4720952.31",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4717412.73",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4733977.72",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4712112.47",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "72",
+    "bytes_per_us": "4712700.99",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5445026.56",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5426709.73",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5433740.22",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5469166.67",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5469166.67",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5450687.34",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5450687.34",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5243535.39",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5244846.99",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5206435.11",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5253386.64",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5201269.76",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5227198.92",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "80",
+    "bytes_per_us": "5238951.07",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6520488.26",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6512894.27",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6509524.8",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6507000.28",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6534880.17",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6491892.99",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6518799.36",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6209950.75",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6202298.14",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6164316.99",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6209184.35",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6176420.05",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6162052.72",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "96",
+    "bytes_per_us": "6204591.36",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7613154.07",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7612166.75",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7593464.05",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7605265.92",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7554387.98",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7547590.54",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "7576807.23",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "0",
+    "transport": "cp_async",
+    "window": "6"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6395844.84",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "0"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6386802.32",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "1"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6388191.2",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "2"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6358446.36",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "3"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6341964.69",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "4"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6377784.01",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "5"
+  },
+  {
+    "blocks": "112",
+    "bytes_per_us": "6376398.99",
+    "outstanding": "8",
+    "packet_bytes": "16384",
+    "streaming": "1",
+    "transport": "cp_async",
+    "window": "6"
+  }
+]

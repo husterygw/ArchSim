@@ -1,0 +1,18 @@
+{
+  "boundary": "module",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "draft_tokens": 3,
+    "execution": "vllm_worker",
+    "family": "gdn",
+    "phase": "speculative",
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 112,
+        "query_tokens": 4
+      }
+    ]
+  }
+}

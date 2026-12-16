@@ -1,0 +1,44 @@
+{
+  "Flash": {
+    "config": {
+      "n_routed_experts": 256,
+      "num_experts_per_tok": 6,
+      "hidden_size": 4096,
+      "moe_intermediate_size": 2048,
+      "quantization_config": {
+        "activation_scheme": "dynamic",
+        "fmt": "e4m3",
+        "quant_method": "fp8",
+        "scale_fmt": "ue8m0",
+        "weight_block_size": [
+          128,
+          128
+        ]
+      },
+      "n_shared_experts": 1,
+      "swiglu_limit": 10.0
+    },
+    "source_sha256": "1821e692ca68149e482538400dfb4fc5a0b4dc5da9d6659952c8a4934d5763f4"
+  },
+  "Pro": {
+    "config": {
+      "n_routed_experts": 384,
+      "num_experts_per_tok": 6,
+      "hidden_size": 7168,
+      "moe_intermediate_size": 3072,
+      "quantization_config": {
+        "activation_scheme": "dynamic",
+        "fmt": "e4m3",
+        "quant_method": "fp8",
+        "scale_fmt": "ue8m0",
+        "weight_block_size": [
+          128,
+          128
+        ]
+      },
+      "n_shared_experts": 1,
+      "swiglu_limit": 10.0
+    },
+    "source_sha256": "6fccb45a06b59a94033d0c74ec23bf860e67bc0f4ebc18ea1e33d357fac3336c"
+  }
+}

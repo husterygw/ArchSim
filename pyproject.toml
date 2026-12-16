@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arch-sim"
+readme = "README.md"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Single-device microarchitecture execution contracts and reference engine"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+native = ["pybind11>=2.11"]
+
+[project.scripts]
+archsim = "arch_sim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["arch_sim*"]
+
+[tool.setuptools.package-data]
+"arch_sim.transfer" = ["targets.json", "b300_148.json"]
+"arch_sim.hardware" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 108
+
+[tool.ruff.lint.per-file-ignores]
+# Preserve the public exception import.
+"arch_sim/resources/service.py" = ["PLC0414"]

@@ -1,0 +1,302 @@
+{
+  "independent.batch1.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        11753.9996281
+      ],
+      [
+        48,
+        23924.0005612
+      ],
+      [
+        96,
+        42238.0007803
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, independent.batch1.1; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "independent.batch1.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        12401.9999057
+      ],
+      [
+        48,
+        24647.9995549
+      ],
+      [
+        96,
+        43005.999177699996
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, independent.batch1.148; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "independent.batch16.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        10701.9999996
+      ],
+      [
+        48,
+        20721.9999284
+      ],
+      [
+        96,
+        35735.9983027
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, independent.batch16.1; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "independent.batch16.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        11376.0000095
+      ],
+      [
+        48,
+        21463.9995247
+      ],
+      [
+        96,
+        36563.9999509
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, independent.batch16.148; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "independent.batch8.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        10751.999914600001
+      ],
+      [
+        48,
+        20958.000794099997
+      ],
+      [
+        96,
+        36214.0014768
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, independent.batch8.1; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "independent.batch8.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        11512.0001137
+      ],
+      [
+        48,
+        21640.0008649
+      ],
+      [
+        96,
+        37009.999156
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, independent.batch8.148; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "mma.batch1.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        11501.9995719
+      ],
+      [
+        48,
+        23261.9997114
+      ],
+      [
+        96,
+        40851.9990742
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, mma.batch1.1; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "mma.batch1.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        12140.000239
+      ],
+      [
+        48,
+        23871.999234
+      ],
+      [
+        96,
+        41604.001075
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, mma.batch1.148; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "mma.batch16.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        10420.0001806
+      ],
+      [
+        48,
+        19972.0002711
+      ],
+      [
+        96,
+        34418.001771
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, mma.batch16.1; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "mma.batch16.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        11130.0004646
+      ],
+      [
+        48,
+        20727.9995084
+      ],
+      [
+        96,
+        35176.001489199996
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, mma.batch16.148; matched probe only",
+    "sources": [
+      "axes/batch.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "mma.batch8.1": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        10494.000278399999
+      ],
+      [
+        48,
+        20225.9998769
+      ],
+      [
+        96,
+        34825.999289800005
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, mma.batch8.1; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  },
+  "mma.batch8.148": {
+    "axis": "steps",
+    "evidence": "inferred_composite",
+    "interpolation": "linear within sampled range",
+    "points": [
+      [
+        16,
+        11157.9997465
+      ],
+      [
+        48,
+        20981.9991142
+      ],
+      [
+        96,
+        35599.999129799995
+      ]
+    ],
+    "scope": "CUDA Graph event ns/launch, mma.batch8.148; matched probe only",
+    "sources": [
+      "transport/fixed.json"
+    ],
+    "status": "validated",
+    "unit": "ns"
+  }
+}

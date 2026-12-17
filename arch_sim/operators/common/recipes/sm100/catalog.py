@@ -5,7 +5,7 @@ from arch_sim.operators.attention.recipes.sm100 import fixed as dense
 from arch_sim.operators.attention.recipes.sm100 import runtime as attention
 from arch_sim.operators.gemm.recipes.sm100 import fixed as matrix
 from arch_sim.operators.gemm.recipes.sm100 import runtime as linear
-from arch_sim.operators.gemm.recipes.sm100.dispatch import select
+from arch_sim.operators.gemm.recipes.sm100.dispatch import inventory, select
 from arch_sim.operators.moe.recipes.sm100 import fixed as grouped
 from arch_sim.operators.moe.recipes.sm100 import runtime as experts
 
@@ -25,7 +25,17 @@ RUNNERS = {
     experts.MOE_LOW: experts.run,
     linear.SCHEMA: linear.run,
 }
-__all__ = ["FIXED", "RUNNERS", "coefficients", "production", "program", "select", "stream_ns", "workers"]
+__all__ = [
+    "FIXED",
+    "RUNNERS",
+    "coefficients",
+    "inventory",
+    "production",
+    "program",
+    "select",
+    "stream_ns",
+    "workers",
+]
 
 
 def stage_recipe(p):

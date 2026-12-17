@@ -68,7 +68,7 @@ def seed(p, path, physical_rows=None):
         plan = lower(compact, profile=path)
         args = plan.provider.parameters
         args["geometry"]["selection"] = "explicit"
-        return replace(plan, workload_hash=digest(vars(p)))
+        return replace(plan, workload_hash=digest(vars(p))) if plan.workload_hash else plan
     return lower(p, profile=path)
 
 

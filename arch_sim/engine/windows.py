@@ -382,13 +382,16 @@ class Windows:
         period = len(seq) if cfg["reuse_activation"] else repeats
         # Reuse only an exact recurrence of all ordered regions and dirty bits.
         stable = None
+        cycles = repeats // period
         for epoch in range(cfg["warmup_cycles"] + 1):
             measured = epoch == cfg["warmup_cycles"]
             if measured:
                 self.engine.starts[c.id] = self.clock
-            for cycle in range(repeats // period):
+            for cycle in range(cycles):
                 if stable is None:
-                    before = self.store.signature() if repeats * (epoch + 1) > 1 else None
+                    # No later cycle can benefit from comparing the final snapshot.
+                    reusable = not measured or cycle + 1 < cycles
+                    before = self.store.signature() if reusable and repeats * (epoch + 1) > 1 else None
                     batch = []
                     for j in range(period):
                         start = self.clock
@@ -417,7 +420,7 @@ class Windows:
         self.clock = self.timers[0][0]
         return True
 
-    def run(self):
+    def run(self, *, latency_only=False):
         capacity = self.store.capacity
         if self.services.pipeline and any(
             c.sequence.cache == "hot" and not c.sequence.config["warmup_cycles"]
@@ -459,6 +462,9 @@ class Windows:
             != traffic["merged_bytes"] + traffic["hit_bytes"] + traffic["dram_fill_bytes"]
         ):
             raise RuntimeError("unbalanced memory traffic")
+        if latency_only:
+            (call,) = self.calls.values()
+            return mean(call.calls)
         calls = {
             k: {
                 "start_ns": self.engine.starts[k],

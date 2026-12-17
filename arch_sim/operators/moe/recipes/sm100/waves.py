@@ -147,7 +147,7 @@ def projection(work, dt, p, s, pressure, used):
     return dict(work, setup=setup, drain=turn, waves=waves, us=total, hbm_bytes=hbm, slots=slots)
 
 
-def schedule(inputs, p, s):
+def schedule(inputs, p, s, *, detail=True):
     c, histograms, stages, _, _ = inputs
     dt = c["precision"]
     size = footprint(c, histograms)
@@ -177,14 +177,14 @@ def schedule(inputs, p, s):
         routes.append({"us": end, "stages": rows})
     return {
         "routes": routes,
-        "parameters": sorted(used),
+        "parameters": sorted(used) if detail else None,
         "working_set": size,
         "miss_fraction": pressure,
         "us": sum(r["us"] for r in routes) / len(routes),
     }
 
 
-def events(stages):
+def events(stages, *, compact=False):
     """Topological service DAG. Repeated full waves reuse the first wave's exact period."""
     nodes = []
 
@@ -203,6 +203,11 @@ def events(stages):
                 emit(name, t, cursor)
             continue
         for j, w in enumerate(row["waves"]):
+            if compact:
+                # pipeline() already solved the uniform K-step ring exactly. Keep
+                # the same dependency on the previous wave and the final drain.
+                cursor = emit(f"w{j}.pipeline", w["duration"], cursor)
+                continue
             producer = consumer = cursor
             ring = [cursor] * row["depth"]
             for k in range(row["steps"]):

@@ -19,6 +19,7 @@ from arch_sim.operators.attention.recipes.sm100.families.compile import FAMILIES
 from arch_sim.operators.common import Unsupported
 
 from .critical import compile_work
+from .families.compile import components
 
 POLICY = "native.attention.family"
 
@@ -34,7 +35,7 @@ def inputs(q):
     return {k: v for k, v in q.workload.items() if k != "state_versions"}
 
 
-def prepare(q, p, d):
+def prepare(q, p, d, *, source=None, prepared=None):
     w = inputs(q)
     b = q.boundary
     if not matches(q) or q.device_scope != "device0" or q.precision != "bf16":
@@ -46,7 +47,7 @@ def prepare(q, p, d):
     if not isinstance(w.get("requests"), list) or any(not isinstance(r, dict) for r in w["requests"]):
         raise ValueError("expected requests")
     try:
-        r, raw = compile_work(w, b, p, source_spec(), d)
+        r, raw = compile_work(w, b, p, source or source_spec(), d, prepared=prepared)
     except (IndexError, AttributeError, StopIteration) as e:
         raise ValueError("invalid request geometry") from e
     tensors, initial, nodes, ops, epochs = bind(w, b, r, raw)
@@ -67,6 +68,27 @@ def prepare(q, p, d):
     if sum(t.storage_bytes for t in tensors) > d["memory_capacity_bytes"]:
         raise Unsupported("state and weights exceed capacity")
     return r, raw, tensors, initial, nodes, ops, epochs
+
+
+def prepare_services(profile, source, device):
+    return {
+        key: components(profile, key, source, device)
+        for key in FAMILIES
+        if key != "deepseek_v41" or "v41_mxfp8_nvfp4" not in device.get("unverified_protocols", ())
+    }
+
+
+def latency_us(q, profile, source, device, prepared):
+    _, _, ts, initial, nodes, ops, _ = prepare(
+        q, profile, device, source=source, prepared=prepared.get(q.workload["family"])
+    )
+    if sum(t.storage_bytes for t in ts) > source["memory_capacity_bytes"]:
+        raise Unsupported("state and weights exceed source capacity")
+    if ops:
+        replay = State(initial)
+        for key, (action, ref) in ops.items():
+            replay.apply(EventSpec(key, action, state=ref))
+    return max(fast(nodes)[1]) / 1000
 
 
 def build(q, hw, p, recipe=None, mode="native"):

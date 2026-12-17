@@ -178,8 +178,10 @@ def flatten(plans, b, result):
     return nodes or [("reuse", 0.0, ())]
 
 
-def compile_work(w, b, p, source, d):
-    hw, env = components(p, w["family"], source, d)
+def compile_work(w, b, p, source, d, *, prepared=None):
+    hw, template = prepared or components(p, w["family"], source, d)
+    # Per-invocation streams and projections must never leak between layers.
+    env = Environment(template.profiles, template.targets)
     token = environment.set(env)
     try:
         result = dispatch(w, b, hw, target(d) != target(source))

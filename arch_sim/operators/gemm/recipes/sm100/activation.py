@@ -2,8 +2,6 @@
 
 from math import ceil
 
-from arch_sim.hardware.registry import source_spec
-
 
 def activation(profile, g, supply, used):
     m, k = g["m"], g["k"]
@@ -20,7 +18,7 @@ def activation(profile, g, supply, used):
     def emit(role, blocks, threads, traffic, base, extra):
         bounds = {
             "issue": (base + extra) / c,
-            "l2": traffic / (profile["l2_bw"] * (sm / source_spec()["num_sms"]) * c),
+            "l2": traffic / (profile["l2_bw"] * (sm / profile["sms"]) * c),
             "hbm": traffic / (supply["aux_hbm"] * supply["hbm"])
             if 3 * elements + 4 * groups > supply["l2"]
             else 0.0,

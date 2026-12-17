@@ -57,13 +57,14 @@ class Compiled(Windows):
         self.store.core.capacity(self.store.capacity)
         self.store.core.reset()
 
-    def run(self):
+    def run(self, *, latency_only=False):
+        self.latency_only = latency_only
         if any(
             c.sequence.cache == "hot" and not c.sequence.config["warmup_cycles"]
             for c in self.calls.values()
         ):
             self.store.core.capacity(int(min(self.store.capacity, self.services["warm_window_bytes"])))
-        return super().run()
+        return super().run(latency_only=latency_only)
 
     def admit(self):
         if not self.ready:
@@ -80,7 +81,9 @@ class Compiled(Windows):
             req = [pool.demand(x) for x in claims]
             self.reservations[k.template] = (
                 [x for x, _ in req],
-                [
+                None
+                if self.latency_only
+                else [
                     [(instances(x.resource, [i])[0], amt, cap) for x, (amt, cap) in zip(claims, req)]
                     for i in range(sms)
                 ],
@@ -106,19 +109,23 @@ class Compiled(Windows):
             s[k.template + "_first_miss"]
         if self.audit:
             self.retirement.extend((k.label, i) for i in order)
-        for i, live in enumerate(used):
-            if live:
-                for (name, n, cap), area in zip(labels[i], areas[i]):
-                    pool.limits[name] = cap
-                    pool.peak[name] = max(pool.peak[name], n)
-                    pool.area[name] += area
+        if labels is not None:
+            for i, live in enumerate(used):
+                if live:
+                    for (name, n, cap), area in zip(labels[i], areas[i]):
+                        pool.limits[name] = cap
+                        pool.peak[name] = max(pool.peak[name], n)
+                        pool.area[name] += area
         c.active_peak = max(c.active_peak, peak)
         c.retired = len(k.tasks)
         service, queues, volume, parts, count = self.store.core.flush()
+        self.volume.update(volume)
+        if self.latency_only:
+            self.finish_stage(c)
+            return
         self.events += count
         self.accelerated += count
         self.service.update(service)
-        self.volume.update(volume)
         self.queue_ns.update(queues)
         for name, ns in service.items():
             c.phase_ns[k.label, name] += ns

@@ -23,7 +23,7 @@ from arch_sim.hardware.registry import hardware, source_spec, verify_source
 from arch_sim.isolated import fast, reference
 from arch_sim.operators.common import Unsupported
 
-from .worker import SCHEMA, lower
+from .worker import SCHEMA, lower, supply
 
 REQUIRES = ("tma", "tmem", "tcgen05")
 
@@ -65,7 +65,7 @@ def allocations(q, g):
         "HND" if dense else "latent_p32",
         int(not writing),
     )
-    add("pages", (b, len(info["pages"][0])), "int32")
+    add("pages", (b, g.pages_per_request), "int32")
     if q.boundary == "module":
         add("hidden", (b * t, 7168))
         add("output", (b * t, 7168))
@@ -148,8 +148,7 @@ def build(q, hw, p, recipe=None, mode="native"):
     return validate(plan), g
 
 
-def graph(plan, g):
-    (kv,) = plan.initial_state
+def graph(boundary, kv, g):
     raw = g.nodes()
     nodes = []
     ops = {}
@@ -174,10 +173,25 @@ def graph(plan, g):
             published = replace(kv, version=1)
             state("publish", published)
             state("commit", published)
-            if plan.boundary == "module" and g.phase == "decode":
+            if boundary == "module" and g.phase == "decode":
                 state("read", published)
         remap[i] = len(nodes) - 1
     return nodes, ops
+
+
+def prepare_services(profile, device):
+    if not profile or profile["schema"] != SCHEMA:
+        raise MissingEvidence("requires attention worker profile")
+    return supply(profile, device)
+
+
+def latency_us(q, profile, device, rates, capacity):
+    g = lower(q, profile, device, compact=True, rates=rates)
+    ts, kv = allocations(q, g)
+    if sum(t.storage_bytes for t in ts) > capacity:
+        raise Unsupported("allocation exceeds capacity")
+    nodes, _ = graph(q.boundary, kv, g)
+    return max(fast(nodes)[1]) / 1000
 
 
 def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
@@ -186,7 +200,7 @@ def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
     hw = hardware(device, plan.required_capabilities)
     if sum(plan.accounting.tensor_bytes.values()) > device["memory_capacity_bytes"]:
         raise Unsupported("allocation exceeds capacity")
-    nodes, ops = graph(plan, g)
+    nodes, ops = graph(plan.boundary, plan.initial_state[0], g)
     if solver == "reference" or trace == "full":
         result = reference(nodes, hw, plan, trace, call, "attention", ops)
         us = result["latency_us"]

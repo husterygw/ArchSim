@@ -136,11 +136,11 @@ def v4_demands(w, m, p, env, clock, params):
     }
 
 
-def apply_batch(w, b, p, source, d):
-    result, raw = baseline(w, b, p, source, d)
+def apply_batch(w, b, p, source, d, *, prepared=None):
+    result, raw = baseline(w, b, p, source, d, prepared=prepared)
     if b != "module" or w["family"] != "deepseek_v4" or "v4" not in p.get("batch", {}):
         return result, raw
-    _, env = components(p, w["family"], source, d)
+    _, env = prepared or components(p, w["family"], source, d)
     clock = DeviceScaling.between(d, source).clock
     m = result["graph_batch"]
     demands, detail = v4_demands(w, m, result, env, clock, p["batch"]["v4"])

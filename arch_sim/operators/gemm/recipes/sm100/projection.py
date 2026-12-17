@@ -4,7 +4,6 @@ from math import ceil
 
 from arch_sim.core.physical import bandwidth, tensor_time
 from arch_sim.core.quantization import quantization
-from arch_sim.hardware.registry import source_spec
 
 from .tiling import projection_work
 
@@ -22,7 +21,7 @@ def projection(plan, role, m, n, k, dtype="bf16", groups=1, quantize=True):
     def rate(tier, count):
         one = r[tier + "_one"] * plan.ratio[tier]
         if tier == "l2":
-            one *= source_spec()["num_sms"] / sm
+            one *= plan.source["num_sms"] / sm
         return bandwidth(count, one, r[tier + "_peak"] * plan.ratio[tier])
 
     custom = role == "output_proj" and dtype == "fp8_block" and plan.phase == "decode"
@@ -50,7 +49,7 @@ def projection(plan, role, m, n, k, dtype="bf16", groups=1, quantize=True):
         fill = min(x, p["output_launch"])
         spill = (
             p["output"]["extra_cold_us"]
-            if plan.capacity < min(source_spec()["l2_capacity_bytes"], p["output"]["working_set_bytes"])
+            if plan.capacity < min(plan.source["l2_capacity_bytes"], p["output"]["working_set_bytes"])
             else 0
         )
         lanes = {

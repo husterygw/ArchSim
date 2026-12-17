@@ -46,6 +46,8 @@ def lower(spec, *, device=DEFAULT_DEVICE, recipe=None, mode="native", profile=No
         if p.kind == "moe":
             return stage.build(p, hw, profile, config, recipe, mode)[0]
         return stage.build(p, hw, config, recipe, mode)[0]
+    from .native import BoundProfile
+
     production = catalog.production
     partial = production.matches(p)
     rid, builder = catalog.FIXED[p.kind]
@@ -68,7 +70,7 @@ def lower(spec, *, device=DEFAULT_DEVICE, recipe=None, mode="native", profile=No
         accounting=work,
         provider=program,
         tensors=tensors,
-        workload_hash=digest(asdict(p)),
+        workload_hash="" if isinstance(profile, BoundProfile) else digest(asdict(p)),
         precision=precision,
         required_capabilities=builder.REQUIRES,
         primitive_requirements=(rid + ".physical_events",),

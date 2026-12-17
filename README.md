@@ -8,9 +8,25 @@ ArchSim 在 CPU 上预测一次 GEMM、Attention 或单个 rank 的 MoE 调用�
 
 架构与设备分开管理。以 B200 为例，[SM100 架构](arch_sim/hardware/arch/sm100)定义合法的指令与资源分配，[设备规格](configs/devices/b200/device.json)提供 SM 数、容量和峰值，[算子配方](arch_sim/operators/common/recipes/sm100/catalog.py)选择执行模板，[校准配置](profiles/sm100/b200)提供实际服务速率。B300 和 DV 情景在这些源配方的适用条件下重新计算目标资源供给。
 
-## 运行示例
+## 只取耗时
 
-在工程根目录执行，Python 需要 3.10 或更新版本。日常预测仅需要 NumPy、运行包和所选配置。安装包内含设备规格和共享服务，算子配置保留在工程的 `profiles` 目录。工程外调用时传入配置文件的绝对路径，并保留完整的配置目录。发布配置和离线重建目录都自带 `services.json`。优先读取配置目录内的共享服务，旧目录缺少该文件时可使用包内副本。
+在每个模拟 worker 初始化时创建一个 `ArchSim` 实例，后续传入单个 rank 的实际形状，返回 GPU 预测耗时，单位为秒。配置与路由表随安装包发布。
+
+```python
+from arch_sim import ArchSim
+
+sim = ArchSim("b200")
+latency_s = sim.gemm(128, 4096, 7168, dtype="fp8")
+
+target = ArchSim("dv105", scenario=True)
+target_s = target.gemm(128, 4096, 7168, dtype="fp8")
+```
+
+参见[轻量接口与接入示例](docs/latency.md)和[五种设备配置的 CPU 调用开销](reports/latency.md)。
+
+## 完整诊断示例
+
+在工程根目录执行，Python 需要 3.10 或更新版本。日常预测仅需要 NumPy 和运行包。完整诊断接口使用显式的配置路径，在工程外调用时可提供配置文件的绝对路径，并保留完整的配置目录。发布配置和离线重建目录都自带 `services.json`。优先读取配置目录内的共享服务，旧目录缺少该文件时可使用包内副本。
 
 ```bash
 python -m pip install -e '.[test]'
@@ -48,9 +64,10 @@ python -m harness.calibrate
 python -m pytest -q
 python -m harness.validate --workers 4
 python -m harness.benchmark --repeat 1
+python -m harness.benchmark.latency --target b200 --repeat 5
 ```
 
-`harness.validate` 会在 `outputs/audit` 生成逐例报告。基准测试打印 CPU 求解时间，单位为毫秒。可选 C++ 加速需要支持协程的 C++20 编译器和 pybind11。本机默认 GCC 10 无法直接编译，已用 GCC 11 验证。未安装扩展时 `exact_fast` 自动使用 Python。
+`harness.validate` 会在 `outputs/audit` 生成逐例报告。`harness.benchmark` 以毫秒报告完整调用开销，`harness.benchmark.latency` 以微秒报告轻量调用开销。可选 C++ 加速需要支持协程的 C++20 编译器和 pybind11。本机默认 GCC 10 无法直接编译，已用 GCC 11 验证。未安装扩展时 `exact_fast` 自动使用 Python。
 
 ```bash
 python -m pip install pybind11

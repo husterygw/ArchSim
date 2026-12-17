@@ -104,8 +104,7 @@ def tensors(dt, g):
     )
 
 
-def lower(p, hw, profile, recipe=None, mode="native"):
-    verify_source(hw, REQUIRES)
+def _shape(p, recipe=None, mode="native"):
     dt = p.precision
     rid = "gemm.sm100.library." + dt
     if (
@@ -129,6 +128,25 @@ def lower(p, hw, profile, recipe=None, mode="native"):
     m, n, k = (integer(q[x]) for x in "mnk")
     if max(m, n, k) >= 2**31:
         raise Unsupported("dimension exceeds signed int32")
+    return m, n, k
+
+
+def latency_us(q, profile, rates, capacity):
+    shape = _shape(q)
+    g = geometry(q.precision, *shape)
+    ts, _ = tensors(q.precision, g)
+    if sum(t.storage_bytes for t in ts) > capacity:
+        raise Unsupported("weights and scratch exceed capacity")
+    _, stages = schedule(profile, shape, rates, prepared=g, detail=False)
+    _validate_services(stages)
+    return _barriers(stages)[1] / 1000
+
+
+def lower(p, hw, profile, recipe=None, mode="native"):
+    verify_source(hw, REQUIRES)
+    m, n, k = _shape(p, recipe, mode)
+    dt = p.precision
+    rid = "gemm.sm100.library." + dt
     g = geometry(dt, m, n, k)
     profile_check(profile, dt)
     ts, precision = tensors(dt, g)
@@ -193,29 +211,38 @@ def graph(plan, stages, hw, trace, call):
     ).run()
 
 
+def _validate_services(stages):
+    if any(not isfinite(t) or t < 0 for stage in stages.values() for t in stage.values()):
+        raise ValueError("invalid cohort service")
+
+
+def _barriers(stages):
+    rows = [[v * 1000 for v in row.values()] for row in stages.values()]
+    backend = "python"
+    if os.getenv("ARCHSIM_DISABLE_NATIVE") != "1":
+        try:
+            from arch_sim.fast._native import isolated
+        except (ImportError, OSError):
+            pass
+        else:
+            backend = "cpp"
+            ns = isolated(rows)
+    if backend == "python":
+        ns = 0.0
+        for row in rows:
+            ns += max(row)
+    return backend, ns
+
+
 def solve(stages, plan, hw, solver, trace, call):
     if solver not in ("reference", "exact_fast"):
         raise Unsupported("unknown solver")
-    if any(not isfinite(t) or t < 0 for stage in stages.values() for t in stage.values()):
-        raise ValueError("invalid cohort service")
+    _validate_services(stages)
     if trace == "full" or solver == "reference":
         result = graph(plan, stages, hw, trace, call)
         backend = "reference"
     else:
-        rows = [[v * 1000 for v in row.values()] for row in stages.values()]
-        backend = "python"
-        if os.getenv("ARCHSIM_DISABLE_NATIVE") != "1":
-            try:
-                from arch_sim.fast._native import isolated
-            except (ImportError, OSError):
-                pass
-            else:
-                backend = "cpp"
-                ns = isolated(rows)
-        if backend == "python":
-            ns = 0.0
-            for row in rows:
-                ns += max(row)
+        backend, ns = _barriers(stages)
         result = {
             "status": "estimated",
             "latency_us": ns / 1000,

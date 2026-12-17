@@ -25,12 +25,13 @@ def inventory(path, identity):
     return {(n, k): (frozenset(ms), frozenset(yes)) for n, k, ms, yes in rows["groups"]}
 
 
-def select(q, doc, profile):
+def select(q, doc, profile, *, index=None):
     if q.get("leaf"):
         return "observed"
     m, n, k = (q[key] for key in "mnk")
     if doc.get("catalog"):
-        index = inventory(Path(profile).with_name("routes.json"), doc["catalog"])
+        if index is None:
+            index = inventory(Path(profile).with_name("routes.json"), doc["catalog"])
         seen, yes = index.get((n, k), ((), ()))
         if m in seen:
             if m not in yes:

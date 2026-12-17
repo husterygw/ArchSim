@@ -162,6 +162,7 @@ def supply(p, d, factor=1.0):
     target = scale.peak(rates)
     return {
         "sm": d["num_sms"],
+        "source_sms": p["sms"],
         "l2": d["l2_capacity_bytes"],
         "tensor": target / base * factor,
         "local": scale.sms * factor,
@@ -185,7 +186,7 @@ def multigroup(g, params, l2_bw, supply):
     times = {
         "reduction": ceil(groups / sm) * 128 / per_sm,
         "conversion": ceil(work.elements / sm) / per_sm,
-        "l2": volume / (l2_bw * (sm / source_spec()["num_sms"]) * clock),
+        "l2": volume / (l2_bw * (sm / supply["source_sms"]) * clock),
         "hbm": volume / (supply["aux_hbm"] * supply["hbm"]) if volume > supply["l2"] else 0.0,
     }
     launch_us = launches * params["launch_us"] / clock
@@ -193,10 +194,10 @@ def multigroup(g, params, l2_bw, supply):
     return launch_us + max(times.values())
 
 
-def schedule(p, shape, s, weights=6):
+def schedule(p, shape, s, weights=6, *, prepared=None, detail=True):
     dt = p["precision"]
     m, n, k = shape
-    g = geometry(dt, m, n, k)
+    g = prepared if prepared is not None else geometry(dt, m, n, k)
     f, pn, pk = g["family"], g["pn"], g["pk"]
     l2, sm, hbm, tc, local = s["l2"], s["sm"], s["hbm"], s["tensor"], s["local"]
     per_sm = tc * p["sms"] / sm
@@ -288,6 +289,8 @@ def schedule(p, shape, s, weights=6):
             if dt == "fp8"
             else dot("copy", c["copy"], [1 / s["clock"], m * n / 1e6 / local])
         }
+    if not detail:
+        return g, stages
     g.update(
         miss_fraction=miss,
         core_bytes=a + w + out,

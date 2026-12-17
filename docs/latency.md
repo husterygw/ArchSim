@@ -1,0 +1,68 @@
+# 推理仿真中的单算子耗时
+
+每个 worker 在初始化时为目标设备创建一个实例。一次调用只估算一个 rank 的一个算子，返回 Python `float`，单位为秒，可直接赋给 `latency_s`。硬件规格、校准服务、路由表和目标速率在实例内复用。更换设备或更新配置后应创建新实例。
+
+## 选择芯片
+
+```python
+from arch_sim import ArchSim
+
+sim = ArchSim("b200")
+b300 = ArchSim("b300", scenario=True)
+b300_148 = ArchSim("b300_148", scenario=True)
+dv100p = ArchSim("dv100p", scenario=True)
+dv105 = ArchSim("dv105", scenario=True)
+```
+
+`b300` 和 `b300_160` 都采用 160 SM。迁移设备必须显式启用 `scenario=True`。它们沿用已验证的 B200 模板和校准依据，按目标设备重算资源供给、工作量与分波，只求解中心情景。配置假设和未覆盖路径见[迁移说明](transfer.md)。B200 的预测对应 `predict`，迁移的预测对应 `predict_target` 的 `scenario_us["center"]`，从微秒转换为秒。
+
+## 按 Shape 调用
+
+```python
+from arch_sim import ArchSim
+
+sim = ArchSim("dv105", scenario=True)
+
+gemm_s = sim.gemm(m=128, n=4096, k=7168, dtype="fp8")
+attn_s = sim.attention(
+    family="dense", phase="decode", boundary="core",
+    batch_size=8, q_len=1, past_len=4095,
+    q_heads=32, kv_heads=8, head_dim=128, kv_dtype="bf16",
+)
+moe_s = sim.moe(
+    num_tokens=512, hidden_size=4608, intermediate_size=2048,
+    global_num_experts=6, topk=2, ep=1, rank=0,
+    dtype="fp8", distribution="balanced",
+)
+```
+
+- **GEMM** 默认使用 BF16、TN 布局和库调用边界。可指定 `fp8`、`fp8_block` 或 `nvfp4`。保留六权重 CUDA Graph 协议和输入量化。BF16 仍需要匹配的分派依据，部分 B200 推断路径缺少迁移依据。
+- **Attention** 的 `past_len` 是本次调用前的历史长度，上例可见 4096 个 token。阶段由调用者传入。边界默认为 `core`。MLA 等已包含投影和 KV 更新的 `module` 应只计一次。显式 `requests` 与等长参数二选一，Dense 和 MLA worker 目前只接受验证过的等长批次、头几何和分派。变长请求不会被平均或填充。
+- **MoE** 的 `rank` 为 EP 组内从零开始的序号。本地专家数为全局专家数除以 EP，专家按 rank 连续切分。传入本地专家的 `histogram`，或为低精度路径显式选择 `distribution="balanced"`。全局分布应按实际分片切出本地部分。BF16 生产路径需要实测签名与直方图。算子不包含跨 rank 通信。
+
+```python
+from arch_sim import ArchSim
+
+sim = ArchSim("b200")
+mla_s = sim.attention(
+    family="mla", phase="decode", boundary="module", kv_dtype="fp8",
+    projection_dtype="fp8_block",
+    requests=[{"id": str(i), "query_tokens": 1, "past_tokens": 511} for i in range(4)],
+)
+local_s = sim.moe(
+    num_tokens=64, hidden_size=4608, intermediate_size=2048,
+    global_num_experts=256, topk=2, ep=8, rank=1,
+    histogram=[2] * 32, dtype="fp8_block",
+)
+```
+
+复杂输入可以直接使用 `sim.latency(spec)`，其中 `spec` 是已有的 `ProblemSpec` 或相同字段的字典。可参考[工作负载示例](../configs/workloads)。固定模板、稀疏索引、显式状态版本、多个专家路由样本等均沿用原来定义的计费边界。每次调用独立，状态推进、KV 所有权和通信编排留给上层。
+
+## 缓存、失败和诊断
+
+每个实例默认缓存最近使用的 8192 个成功预测，只保留输入键和耗时。键覆盖算子、精度、计费边界、设备范围、形状和完整工作负载选项。逐请求列表会按内容构造不可变键。显式稀疏索引、物理页表字段 `page_table` 及超长数组等输入会绕过缓存。输入相同的各层可复用耗时，各层的权重和运行状态仍独立维护。
+
+- `sim.cache_info()` 提供命中、未命中、容量与当前条目数。绕过缓存的调用计入未命中。
+- `sim.clear_cache()` 清空结果和计数，保留设备配置。构造参数 `cache_size=0` 可禁用结果缓存。
+- 缺少校准或分派依据时抛出 `arch_sim.MissingEvidence`，超出当前建模能力时抛出 `arch_sim.Unsupported`。两者均继承 `ValueError`。调用方应保留失败原因，不能把失败当成零耗时。
+- 需要参数清单、状态发布细节、时间线、B200 对照或迁移上下界时，使用[完整诊断接口](../README.md#完整诊断示例)。轻量路径不做逐参数扰动，也不额外求解高低速率情景。

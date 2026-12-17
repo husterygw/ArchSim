@@ -61,14 +61,14 @@ def publication(w, r, env, clock, params):
     return times, {"compression": lanes, "competing_ctas": contenders, "pressure": pressure}
 
 
-def compile_work(w, b, p, source, d):
-    r, raw = apply_batch(w, b, p, source, d)
+def compile_work(w, b, p, source, d, *, prepared=None):
+    r, raw = apply_batch(w, b, p, source, d, prepared=prepared)
     if b != "module" or w["family"] != "deepseek_v4" or "v4" not in p.get("critical", {}):
         return r, raw
     if w["variant"] == "swa":
         r["critical_resources"] = {}
         return r, raw
-    _, env = components(p, w["family"], source, d)
+    _, env = prepared or components(p, w["family"], source, d)
     clock = DeviceScaling.between(d, source).clock
     changes, audit = publication(w, r, env, clock, p["critical"]["v4"])
     r["critical_resources"] = audit

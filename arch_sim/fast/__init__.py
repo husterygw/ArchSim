@@ -38,13 +38,15 @@ class FastEligibility:
         return cls(Compiled)
 
 
-def solve(engine, solver="reference"):
+def solve(engine, solver="reference", *, latency_only=False):
     if solver == "reference":
         return engine.run()
     if solver != "exact_fast":
         raise Unsupported("unknown native solver")
     choice = FastEligibility.check(engine)
     runtime = choice.implementation(engine, *engine.native, engine.speed)
+    if latency_only:
+        return runtime.run(latency_only=True)
     result = runtime.run()
     info = {
         "requested": solver,

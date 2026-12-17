@@ -24,7 +24,8 @@ from arch_sim.isolated import fast, reference
 from arch_sim.operators.common import Unsupported
 from arch_sim.operators.moe.auxiliary import demand
 
-from .precision import DTYPES, MXFP4, geometry, normalize
+from .precision import BOUNDARY, DTYPES, MXFP4, geometry, normalize
+from .signature import LOCAL_EXPERT_BOUNDARY
 from .waves import events, schedule, supply
 
 REQUIRES = ("tma", "tmem", "tcgen05")
@@ -84,6 +85,20 @@ def allocations(c, rows):
     return tuple(tensors), ComputePrecision("tcgen05.grouped." + dt, a, b, scale_contract=contract[dt])
 
 
+def production_boundary(dtype):
+    return LOCAL_EXPERT_BOUNDARY if dtype == MXFP4 else BOUNDARY
+
+
+def routes(path, profile):
+    catalog_path = Path(path).with_name(profile["precision"] + "_routes.json")
+    if not catalog_path.is_file():
+        raise MissingEvidence("automatic dispatch requires " + catalog_path.name)
+    dispatch = load(catalog_path)
+    if digest(dispatch) != profile["dispatch_hash"]:
+        raise ValueError("MoE dispatch hash mismatch")
+    return dispatch
+
+
 def build(q, hw, path, p, recipe=None, mode="native"):
     verify_source(hw, REQUIRES)
     rid = "moe.sm100.trtllm." + q.precision
@@ -100,12 +115,7 @@ def build(q, hw, path, p, recipe=None, mode="native"):
         raise TypeError("workload must be an object")
     dispatch = None
     if "kernel_names" not in q.workload:
-        catalog_path = Path(path).with_name(q.precision + "_routes.json")
-        if not catalog_path.is_file():
-            raise MissingEvidence("automatic dispatch requires " + catalog_path.name)
-        dispatch = load(catalog_path)
-        if digest(dispatch) != p["dispatch_hash"]:
-            raise ValueError("MoE dispatch hash mismatch")
+        dispatch = routes(path, p)
     inputs = normalize(q, p, dispatch)
     c, hists, signatures, selection, assumed = inputs
     ts, precision = allocations(c, max(map(sum, hists)))
@@ -162,6 +172,32 @@ def build(q, hw, path, p, recipe=None, mode="native"):
     return validate(plan), inputs
 
 
+def _check_tile(hw, stage):
+    if (
+        prod(stage["cluster"]) > resource_model(hw).cluster_limit
+        or prod(stage["tile"][:2]) > 128 * hw.pools["sm.tmem"].capacity
+    ):
+        raise Unsupported("infeasible cluster or accumulator")
+
+
+def latency_us(q, profile, rates, dispatch, hw, capacity):
+    inputs = normalize(q, profile, dispatch)
+    ts, _ = allocations(inputs[0], max(map(sum, inputs[1])))
+    if sum(t.storage_bytes for t in ts) > capacity:
+        raise Unsupported("expert allocation exceeds capacity")
+    outcome = schedule(inputs, profile, rates, detail=False)
+    times = []
+    for route in outcome["routes"]:
+        for stage in route["stages"]:
+            if "tile" in stage:
+                _check_tile(hw, stage)
+        nodes = events(route["stages"], compact=True)
+        if any(not isfinite(ns) or ns < 0 for _, ns, _ in nodes):
+            raise ValueError("invalid service")
+        times.append(max(fast(nodes)[1]) / 1000)
+    return sum(times) / len(times)
+
+
 def estimate(plan, inputs, p, device, solver, trace, sensitivity, call="call"):
     from arch_sim.hardware.registry import hardware
 
@@ -181,11 +217,7 @@ def estimate(plan, inputs, p, device, solver, trace, sensitivity, call="call"):
         for stage in route["stages"]:
             services[stage["stage"]] = services.get(stage["stage"], 0) + stage["us"]
             if "tile" in stage:
-                if (
-                    prod(stage["cluster"]) > resource_model(hw).cluster_limit
-                    or prod(stage["tile"][:2]) > 128 * hw.pools["sm.tmem"].capacity
-                ):
-                    raise Unsupported("infeasible cluster or accumulator")
+                _check_tile(hw, stage)
                 traffic["sector_read"] += stage["sector_read"]
                 traffic["hbm_weights"] += stage["hbm_bytes"]
                 traffic["output"] += stage["output"]

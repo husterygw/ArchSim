@@ -204,8 +204,13 @@ def validate_group(group, tensors):
 
 
 def validate(plan):
-    require(plan.schema_version == 1 and plan.recipe_id and plan.boundary, "invalid schema or boundary")
     encode(plan)
+    return validate_fields(plan)
+
+
+def validate_fields(plan):
+    """In-memory plans share all IR checks without a JSON serialization round trip."""
+    require(plan.schema_version == 1 and plan.recipe_id and plan.boundary, "invalid schema or boundary")
     require(
         plan.provider.policy == "static" or (not plan.workgroups and plan.primitive_requirements),
         "cannot execute a geometry provider as an event plan",

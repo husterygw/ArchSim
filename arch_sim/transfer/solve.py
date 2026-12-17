@@ -8,7 +8,7 @@ from arch_sim.memory.cache import RegionCache
 
 from ..core.codec import digest
 from ..core.errors import MissingEvidence, Unsupported
-from ..core.validate import validate
+from ..core.validate import validate, validate_fields
 from ..engine.binding import Invocation
 from ..engine.reference import Engine
 from ..fast import solve
@@ -54,7 +54,7 @@ def storage(p, tensors, geometry):
     return size
 
 
-def bind(inputs, hw, profile, spec):
+def bind(inputs, hw, profile, spec, *, detail=True):
     calls = []
     programs = {}
     info = {}
@@ -66,31 +66,33 @@ def bind(inputs, hw, profile, spec):
         partial = recipes().production.matches(p)
         if partial:
             work, geometry = production.geometry(p, seed, hw, hw == source_device())
-            tensors, precision = seed.tensors, seed.precision
+            tensors = seed.tensors
+        elif not detail and seed.provider.parameters["geometry"]["sm_count"] == hw.sm_count:
+            work, tensors = seed.accounting, seed.tensors
+            geometry = seed.provider.parameters["geometry"]
         else:
             work, task, tensors, precision = (
                 recipes(hw).FIXED[p.kind][1].geometry(p.workload, p.boundary, hw.sm_count)
             )
             geometry = task.parameters
+            if task.policy != seed.provider.policy.removeprefix("native.") or precision != seed.precision:
+                raise Unsupported("changed fixed recipe")
         total += storage(p, tensors, geometry)
         if total > spec["memory_capacity_bytes"]:
             raise Unsupported("tensor allocations exceed device memory")
-        if not partial and (
-            task.policy != seed.provider.policy.removeprefix("native.") or precision != seed.precision
-        ):
-            raise Unsupported("changed fixed recipe")
         args = {
-            "problem": seed.provider.parameters["problem"] if partial else asdict(p),
+            "problem": seed.provider.parameters["problem"] if partial else asdict(p) if detail else vars(p),
             "geometry": geometry,
             "profile_id": profile["profile_id"],
         }
-        plan = validate(
+        check = validate if detail else validate_fields
+        plan = check(
             replace(
                 seed,
                 provider=replace(seed.provider, parameters=args),
                 accounting=work,
                 tensors=tensors,
-                workload_hash=seed.workload_hash if partial else digest(asdict(p)),
+                workload_hash=seed.workload_hash if partial or not detail else digest(asdict(p)),
                 evidence=(profile["profile_id"], *hw.evidence),
             )
         )
@@ -106,6 +108,8 @@ def bind(inputs, hw, profile, spec):
             footprint = profile["footprints"][kernel.template]
             registers = check_footprint(kernel.template, footprint, spec["resources"], hw)
             limit = resource_model(hw).slots(hw.sm_count, kernel.width)
+            if not detail:
+                continue
             slots = min(limit, kernel.workers or limit)
             stages[kernel.label] = {
                 "template": kernel.template,
@@ -116,6 +120,8 @@ def bind(inputs, hw, profile, spec):
             }
         programs[name] = graph
         calls.append(Invocation(name, plan))
+        if not detail:
+            continue
         info[name] = {
             "plan_hash": plan.plan_hash,
             "boundary": p.boundary,
@@ -126,7 +132,7 @@ def bind(inputs, hw, profile, spec):
     return calls, programs, info, total
 
 
-def simulate(calls, programs, hw, profile, speed=None, solver="reference"):
+def simulate(calls, programs, hw, profile, speed=None, solver="reference", *, latency_only=False):
     # Every intervention gets a fresh graph clock, placement, FIFO and cache.
     engine = Engine(
         calls,
@@ -138,7 +144,7 @@ def simulate(calls, programs, hw, profile, speed=None, solver="reference"):
         native=(profile, programs),
         speed=speed,
     )
-    return solve(engine, solver)
+    return solve(engine, solver, latency_only=latency_only)
 
 
 def duration(r):

@@ -15,7 +15,7 @@ class BuildWithInventory(build_py):
         if self.editable_mode:
             return
         root = Path(self.build_lib) / "arch_sim/hardware/_assets"
-        for pattern in ("configs/devices/*/*.json", "profiles/*/*/services.json"):
+        for pattern in ("configs/devices/*/*.json", "profiles/*/*/**/*.json"):
             for src in Path(".").glob(pattern):
                 dst = root / src
                 self.mkpath(str(dst.parent))

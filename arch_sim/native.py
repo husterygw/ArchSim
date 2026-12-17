@@ -5,7 +5,7 @@ from dataclasses import asdict, replace
 from arch_sim.core.codec import digest
 from arch_sim.core.errors import Unsupported
 from arch_sim.core.plan import TaskProviderSpec
-from arch_sim.core.validate import validate
+from arch_sim.core.validate import validate, validate_fields
 from arch_sim.engine.reference import Engine
 from arch_sim.hardware import load_device
 from arch_sim.hardware.profile import inspect
@@ -16,11 +16,24 @@ from arch_sim.resources.service import MissingEvidence
 from .operators.recipes import recipes
 
 
+class BoundProfile:
+    """Private B200 dispatch snapshot for an in-process, single-use plan."""
+
+    def __init__(self, path):
+        from .transfer.mapping import source_profile
+
+        self.doc = source_profile(path)
+        self.routes = None
+        if self.doc.get("catalog"):
+            self.routes = recipes().inventory(path.with_name("routes.json"), self.doc["catalog"])
+
+
 def bind(plan, p, hw, profile):
-    doc = inspect(profile)
+    resident = isinstance(profile, BoundProfile)
+    doc = profile.doc if resident else inspect(profile)
     if not doc or "device" not in doc:
         raise MissingEvidence("native execution requires a fixed BF16 profile")
-    if hw != load_device() or digest(hw) != digest(doc["device"]):
+    if not resident and (hw != load_device() or digest(hw) != digest(doc["device"])):
         raise Unsupported("unverified device")
     from .hardware.profile import PRODUCTION
 
@@ -52,19 +65,22 @@ def bind(plan, p, hw, profile):
                     plan.provider,
                     parameters={
                         **plan.provider.parameters,
-                        "selection": catalog.select(p.workload, doc, profile),
+                        "selection": catalog.select(
+                            p.workload, doc, profile, index=profile.routes if resident else None
+                        ),
                     },
                 ),
             )
         else:
             catalog.workers.verify(p, doc)
-    return validate(
+    check = validate_fields if resident else validate
+    return check(
         replace(
             plan,
             provider=TaskProviderSpec(
                 "native." + plan.provider.policy,
                 {
-                    "problem": asdict(p),
+                    "problem": vars(p) if resident else asdict(p),
                     "geometry": plan.provider.parameters,
                     "profile_id": doc["profile_id"],
                 },

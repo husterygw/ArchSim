@@ -25,32 +25,39 @@ def curve(table, x):
     return table[str(keys[-1])]
 
 
+def supply(p, d, boost="", factor=1.0):
+    source = source_spec()
+    scale = DeviceScaling.between(d, source)
+    hbm_load = equivalent_load(1, scale.clock, scale.hbm)
+    scalar = scale.scalar
+    ratio = {
+        "hbm": scale.hbm,
+        "l2": scalar,
+        "scalar": scalar,
+        "clock": scale.clock,
+        "bf16": scale.tensor,
+    }
+    peaks = p["peaks"]
+    ratio.update(
+        fp8_block=scale.peak(peaks, "fp8") / peaks["b200"]["fp8"],
+        nvfp4=scale.peak(peaks, "fp4") / peaks["b200"]["fp4"],
+    )
+    for key in ratio:
+        ratio[key] *= factor * (
+            1.2 if key == boost or boost == "tensor" and key in ("bf16", "fp8_block", "nvfp4") else 1
+        )
+    return source, hbm_load, ratio
+
+
 class Program:
-    def __init__(self, p, d, phase, boost="", factor=1.0):
+    def __init__(self, p, d, phase, boost="", factor=1.0, rates=None):
         self.p = p
         self.sm = d["num_sms"]
         self.phase = phase
         self.saturated = False
         self.capacity = d["l2_capacity_bytes"]
-        scale = DeviceScaling.between(d, source_spec())
-        self.hbm_load = equivalent_load(1, scale.clock, scale.hbm)
-        scalar = scale.scalar
-        self.ratio = {
-            "hbm": scale.hbm,
-            "l2": scalar,
-            "scalar": scalar,
-            "clock": scale.clock,
-            "bf16": scale.tensor,
-        }
-        peaks = p["peaks"]
-        self.ratio.update(
-            fp8_block=scale.peak(peaks, "fp8") / peaks["b200"]["fp8"],
-            nvfp4=scale.peak(peaks, "fp4") / peaks["b200"]["fp4"],
-        )
-        for key in self.ratio:
-            self.ratio[key] *= factor * (
-                1.2 if key == boost or boost == "tensor" and key in ("bf16", "fp8_block", "nvfp4") else 1
-            )
+        self.source, self.hbm_load, self.ratio = rates or supply(p, d, boost, factor)
+        self.source_sms = self.source["num_sms"]
         self.stages = []
         self.info = {}
 
@@ -61,7 +68,7 @@ class Program:
         self.stages.append(dict(kind=kind, setup=setup, lanes=lanes, us=service_time(setup, lanes), **work))
 
     def rate(self, tier, active, size=16384):
-        load = active * self.hbm_load if tier == "hbm" else active * source_spec()["num_sms"] / self.sm
+        load = active * self.hbm_load if tier == "hbm" else active * self.source_sms / self.sm
         if self.saturated:
             r = self.p["projection"]
             return bandwidth(load, r[tier + "_one"], r[tier + "_peak"]) * self.ratio[tier]
@@ -156,7 +163,7 @@ def module(g, b, q, p, kv, dtype, compute):
             coeff = profile["fa"]["static_1" if q <= 128 else "static_2" if q <= 256 else "varlen"]
             launch = geo.schedule(b, 128, q, g.sm)
             issued = launch["causal_k_tiles"] * 128 * launch["q_stages"] * 128
-        ratio = r["bf16" if compute == "bf16" else "fp8_block"] * source_spec()["num_sms"] / g.sm
+        ratio = r["bf16" if compute == "bf16" else "fp8_block"] * g.source_sms / g.sm
         cost = sum(
             v * features[k] / (1 if k == "startup" else r["hbm"] if k.endswith("_mb") else ratio)
             for k, v in coeff.items()
@@ -173,7 +180,7 @@ def module(g, b, q, p, kv, dtype, compute):
     projection(g, "output_proj", m, 7168, 16384, dtype)
 
 
-def lower(q, p, d, boost="", factor=1.0):
+def lower(q, p, d, boost="", factor=1.0, *, compact=False, rates=None):
     w = q.workload
     if (
         q.kind != "attention"
@@ -235,7 +242,7 @@ def lower(q, p, d, boost="", factor=1.0):
     compute = w.get("prefill_compute_dtype", "bf16")
     if kv not in ("bf16", "fp8") or t + past > cap or (not layer and (compute, dtype) != ("bf16", "bf16")):
         raise Unsupported("invalid worker precision or length")
-    g = Program(p, d, phase, boost, factor)
+    g = Program(p, d, phase, boost, factor, rates)
     group = "module" if layer else "dense" if dense else "paged" if t == 1 else "expanded"
     g.saturated = group + "/" + kv in p.get("saturation", ())
     cache = w.get("cache", "after_kv_write")
@@ -246,17 +253,21 @@ def lower(q, p, d, boost="", factor=1.0):
     count = ceil((past + t) / page)
     pages = []
     explicit = any("pages" in row for row in rows)
-    for j, row in enumerate(rows):
-        seq = row["pages"] if explicit else list(range(j * count, (j + 1) * count))
-        if (
-            not isinstance(seq, list)
-            or len(seq) != count
-            or any(integer(i, 0) >= 2**31 for i in seq)
-            or len(set(seq)) != count
-        ):
-            raise ValueError("invalid physical page table")
-        pages.append(seq)
-    unique = len({i for seq in pages for i in seq})
+    if compact and not explicit:
+        # Implicit pages are consecutive and disjoint. Only the count affects service.
+        unique = b * count
+    else:
+        for j, row in enumerate(rows):
+            seq = row["pages"] if explicit else list(range(j * count, (j + 1) * count))
+            if (
+                not isinstance(seq, list)
+                or len(seq) != count
+                or any(integer(i, 0) >= 2**31 for i in seq)
+                or len(set(seq)) != count
+            ):
+                raise ValueError("invalid physical page table")
+            pages.append(seq)
+        unique = len({i for seq in pages for i in seq})
     if unique < b * count:
         if not dense:
             raise Unsupported("private MLA pages required")
@@ -264,6 +275,7 @@ def lower(q, p, d, boost="", factor=1.0):
             sum(seq[-1] in other for other in pages) != 1 for seq in pages
         ):
             raise ValueError("append requires private page")
+    g.pages_per_request = count
     g.info.update(
         kv_dtype=kv,
         page_size=page,
@@ -345,8 +357,8 @@ def decode(g, dense, b, length, kv, cache, bound, unique):
         active = min(g.sm, 8 * b * min(splits, tiles))
         pipe = 0
         if serial > 1:
-            coeff = g.p["pipeline"][str(min(source_spec()["num_sms"], 8 * b * min(splits, tiles)))]
-            ratio = g.ratio["bf16" if width == 2 else "fp8_block"] * source_spec()["num_sms"] / g.sm
+            coeff = g.p["pipeline"][str(min(g.source_sms, 8 * b * min(splits, tiles)))]
+            ratio = g.ratio["bf16" if width == 2 else "fp8_block"] * g.source_sms / g.sm
             pipe = max(
                 (serial - 1) * coeff["online"] / g.ratio["clock"],
                 ((serial - 1) * coeff["pipe"] - coeff["credit"]) / ratio,

@@ -100,6 +100,42 @@ class ArchSim:
             raise ValueError(f"invalid problem: {exc}") from exc
         return self._predict(q)
 
+    def norm(self, rows, width, *, residual=False, gemma=False):
+        """BF16 normalization with optional residual add and Gemma weight convention."""
+        if type(residual) != bool or type(gemma) != bool:
+            raise ValueError("residual and gemma must be boolean")
+        op = ("gemma_" if gemma else "") + ("add_" if residual else "") + "rmsnorm"
+        return self._predict(
+            ProblemSpec("normalization", {"rows": rows, "width": width, "op": op}, "kernel")
+        )
+
+    def qk_norm_rope(self, tokens, q_heads, kv_heads, head_dim, rope_dim, *, copy_gate=False):
+        """Fused Q/K normalization, RoPE and optional raw gate copy."""
+        w = {
+            "op": "qk_norm_rope",
+            "rows": tokens,
+            "q_heads": q_heads,
+            "kv_heads": kv_heads,
+            "head_dim": head_dim,
+            "rope_dim": rope_dim,
+            "copy_gate": copy_gate,
+        }
+        return self._predict(ProblemSpec("normalization", w, "kernel"))
+
+    def elementwise(self, kind, rows, width=None, **options):
+        """Width is the output width. RoPE uses local head geometry instead."""
+        w = dict(op=kind, rows=rows, **options)
+        if width is not None:
+            w["width"] = width
+        return self._predict(ProblemSpec("elementwise", w, "kernel"))
+
+    def embedding(self, tokens, hidden_size, vocab_size, *, unique_tokens=None):
+        """Single-rank vocabulary lookup, excluding TP collectives."""
+        w = {"op": "embedding", "rows": tokens, "width": hidden_size, "vocab_size": vocab_size}
+        if unique_tokens is not None:
+            w["unique_tokens"] = unique_tokens
+        return self._predict(ProblemSpec("embedding", w, "kernel"))
+
     def gemm(self, m, n, k, *, dtype="bf16", layout="TN", **options):
         """Six-weight library call, including the selected precision's quantization."""
         w = dict(m=m, n=n, k=k, layout=layout, **options)

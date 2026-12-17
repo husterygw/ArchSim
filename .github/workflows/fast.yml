@@ -20,4 +20,5 @@ jobs:
           python -c 'import arch_sim.fast._native'
       - run: python -m pytest -q
       - run: python -m harness.calibrate
+      - run: python -m harness.validate.vector
       - run: python -m harness.release

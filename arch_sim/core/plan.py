@@ -39,7 +39,7 @@ class ComputePrecision:
 
 @dataclass(frozen=True)
 class ProblemSpec:
-    kind: Literal["gemm", "attention", "moe"]
+    kind: Literal["gemm", "attention", "moe", "normalization", "elementwise", "embedding"]
     workload: dict
     boundary: str
     device_scope: str = "device0"

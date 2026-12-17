@@ -18,6 +18,7 @@ class Resident:
         self.capacity = min(self.source["memory_capacity_bytes"], self.device["memory_capacity_bytes"])
         catalog = self.catalog = recipes(self.hw)
         base = SERVICES.parent
+        self.vector = catalog.vector.supply(inspect(base / "common/vector.json"), self.device)
         self.windows = {}
         for production, name in ((False, "fixed"), (True, "production")):
             bound = BoundProfile(base / "common" / (name + ".json"))
@@ -47,6 +48,8 @@ class Resident:
 
     def latency_us(self, q):
         catalog = self.catalog
+        if q.kind in catalog.vector.KINDS:
+            return catalog.vector.latency_us(q, self.device, self.vector, self.capacity)
         if q.kind not in catalog.FIXED:
             raise Unsupported("unregistered operator")
         stage = catalog.stage_recipe(q)

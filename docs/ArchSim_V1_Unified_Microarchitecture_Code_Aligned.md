@@ -4,11 +4,13 @@
 
 <div class="meta-strip"><span>源码对齐版 · 2026-12-17</span><span>arch-sim 0.1.0</span><span>单 GPU / 单 rank</span></div>
 
-**文档定位。** 本文取代上传的 `ArchSim_V1_Unified_Microarchitecture_Design(1).md` 作为当前实现说明；源码以此次 `ArchSim.rar` 解包后的 `ArchSim/` 为唯一事实基线，所有文件路径均相对该根目录；算子部分为便于阅读，`operators/`、`core/`、`engine/` 等短路径省略前缀 `arch_sim/`。归档 SHA-256：`937671fbf43a5a796ea39203e26cf1605bcf4188ba778768db32120a7d3f8467`。旧独立工程的设计、公式及数据仅用于解释历史演进，不当作当前接口或实测。文中“归档实测”指仓库 `data/raw` 和 `reports` 留存的结果；本次未重新采集 GPU 数据。标为研究方向的内容不是实现承诺。
+本文说明当前 ArchSim 仓库的实现。路径相对于仓库根目录，`operators/`、`core/`、`engine/` 等短路径省略了 `arch_sim/` 前缀。实测数据和报告来自 `data/raw/` 与 `reports/`。本次在 CPU 上重建校准配置并回放已有测量，未重新采集 GPU 数据。
 
-**本次核对与验证结果（2026-12-17）。** 对解包源码进行 CPU 回归，`python -m harness.release` 校验通过（560 个文件）。在 Python 3.13.5 / NumPy 2.3.5 下执行 `ARCHSIM_DISABLE_NATIVE=1 python -m pytest -q`，214 passed、1 failed。失败项 `tests/release/test_release.py::test_offline_rebuild`：离线重建 31 个 profile/config 文件成功，但 `gemm/fp8.json` 和 `gemm/fp8_block.json` 的 core 拟合系数及相应 profile_id 与发布版存在微小数值差异；最大绝对系数差分别约为 1.01×10⁻¹⁵、7.82×10⁻¹⁴。尚未确认数值差异根因，不视为严格逐值重建通过，也未篡改原发布文件。四篇文档中 GEMM/Attention/MoE 的 17 条预测 CLI 示例及 3 个轻量 API 示例均在该 CPU 环境成功返回（含 B300 条件预测）；这是功能冒烟验证，不是 GPU 精度复测。未构建或独立复验 C++ native backend，也未重新采集 GPU 参数或完整刷新归档误差报告。
+**本地验证（2026-12-17）**　在 Python 3.13.18、NumPy 2.4.6 下，启用 C++ 扩展与设置 `ARCHSIM_DISABLE_NATIVE=1` 时各通过 251 项测试。两种环境均回放了 346 个基础用例与 6,817 个 BF16 通用算子样本。离线重建的 31 份配置及共享服务与发布版一致。发布清单覆盖 593 个文件。
 
-**核心结论。** ArchSim 已经不是三个独立模拟器的聚合 wrapper：实际运行代码位于同一个 `arch_sim` 包，源 profile、共享服务、设备规格、IR、放置检查、两个事件执行形态与快速入口已统一。但是“统一软件契约”和“每种算子均由统一动态资源竞争求解”不能画等号。当前产品定位仍是 **single-operator, single-rank**，同时保留三种建模粒度：显式 DAG 的通用资源引擎、固定 BF16/指定生产 BF16 的原生执行窗口、低精度和 worker/family 的 isolated stage DAG。后两者有明显不同的资源抽象。V1 原设计中多算子共享 Session、全路径通用 MemoryRuntime、任意目标合法配方搜索及 LLMInferSim/FabricSim 系统级调度尚不是发布能力。
+**跨环境复现记录**　此前在 Python 3.13.5、NumPy 2.3.5 下对源码归档关闭 C++ 扩展后运行测试，214 项通过，`test_offline_rebuild` 失败。`gemm/fp8.json`、`gemm/fp8_block.json` 的核心拟合系数最大绝对差分别约为 1.01×10⁻¹⁵、7.82×10⁻¹⁴，导致 `profile_id` 变化。差异原因仍待确认。本地校验沿用逐值比对，未放宽容差。原归档 SHA-256 为 `937671fbf43a5a796ea39203e26cf1605bcf4188ba778768db32120a7d3f8467`。
+
+ArchSim 预测**单个 rank 上一次算子调用**的 GPU 耗时。GEMM、Attention、MoE、归一化、逐元素操作和 Embedding 共享输入契约、设备规格和诊断入口。配方决定求解粒度。通用事件引擎处理显式资源请求，原生窗口处理固定模板和部分 BF16 生产路径，独立阶段图处理低精度算子、部分 Attention 和 BF16 通用算子。当前接口不模拟跨调用资源竞争、集合通信或请求调度。
 
 ## 1. 系统定位、实现范围与总体架构
 
@@ -26,25 +28,29 @@
 | 多架构、目标预测 | `hardware/arch/`、`transfer/`、`configs/devices` | B200 本地；B300、DV 条件迁移；A800/H200/PRO6000 仅目录 |
 | 多 invocation 共享资源 | `api.py::Session.run` | 明确拒绝 len != 1 或 deps；不能拿公开 API 模拟跨算子 overlap |
 | 完整诊断和敏感性 | `core/result.py`、各 recipe estimate、`harness/validate` | 按路径支持；未计算字段为 null/缺省，计数不是全局常数 |
+| BF16 通用算子 | `operators/common/recipes/sm100/vector.py`、`common/vector.json` | 归一化、逐元素操作和 Embedding 共用 8 项校准量，按实际执行路径取用 |
 
 <figure class="diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="100%" role="img" aria-label="图 1　当前统一软件架构（非拟议图）" style="display:block;width:100%;height:auto;max-width:960px;margin:auto" font-family="Noto Sans CJK SC, Microsoft YaHei, Arial, sans-serif">
 <title>图 1　当前统一软件架构（非拟议图）</title><defs><marker id="ar0a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="currentColor"/></marker></defs><rect x="1" y="1" width="958" height="468" rx="12" fill="currentColor" fill-opacity=".025" stroke="currentColor" stroke-opacity=".22"/><text x="24" y="31" font-size="18" font-weight="700" fill="currentColor">图 1　当前统一软件架构（非拟议图）</text>
-<path d="M170.7 115 V129.0 H480.0 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
-<path d="M480.0 115 V129.0 H480.0 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
-<path d="M789.3 115 V129.0 H480.0 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
+<path d="M132 115 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
+<path d="M364 115 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
+<path d="M596 115 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
+<path d="M828 115 V143" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
 <path d="M480.0 209 V223.0 H170.7 V237" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
 <path d="M480.0 209 V223.0 H480.0 V237" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
 <path d="M480.0 209 V223.0 H789.3 V237" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
 <path d="M170.7 303 V317.0 H480.0 V331" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
 <path d="M480.0 303 V317.0 H480.0 V331" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
 <path d="M789.3 303 V317.0 H480.0 V331" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5" marker-end="url(#ar0a)"/>
-<rect x="24.0" y="49" width="293.3" height="66" rx="8" fill="#3178b8" fill-opacity=".12" stroke="#3178b8" stroke-width="1.4"/><text x="170.7" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">GEMM</text>
-<text x="170.7" y="93" text-anchor="middle" font-size="11" fill="currentColor">固定 / NVJet / 量化</text>
-<rect x="333.3" y="49" width="293.3" height="66" rx="8" fill="#168477" fill-opacity=".12" stroke="#168477" stroke-width="1.4"/><text x="480.0" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Attention</text>
-<text x="480.0" y="93" text-anchor="middle" font-size="11" fill="currentColor">Dense / DSA / MLA / V4 / Delta</text>
-<rect x="642.7" y="49" width="293.3" height="66" rx="8" fill="#8760b1" fill-opacity=".12" stroke="#8760b1" stroke-width="1.4"/><text x="789.3" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">MoE</text>
-<text x="789.3" y="93" text-anchor="middle" font-size="11" fill="currentColor">固定 / BF16 / 低精度</text>
+<rect x="24" y="49" width="216" height="66" rx="8" fill="#3178b8" fill-opacity=".12" stroke="#3178b8" stroke-width="1.4"/><text x="132" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">GEMM</text>
+<text x="132" y="93" text-anchor="middle" font-size="11" fill="currentColor">固定 / NVJet / 量化</text>
+<rect x="256" y="49" width="216" height="66" rx="8" fill="#168477" fill-opacity=".12" stroke="#168477" stroke-width="1.4"/><text x="364" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Attention</text>
+<text x="364" y="93" text-anchor="middle" font-size="11" fill="currentColor">Dense / DSA / MLA / V4 / Delta</text>
+<rect x="488" y="49" width="216" height="66" rx="8" fill="#8760b1" fill-opacity=".12" stroke="#8760b1" stroke-width="1.4"/><text x="596" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">MoE</text>
+<text x="596" y="93" text-anchor="middle" font-size="11" fill="currentColor">固定 / BF16 / 低精度</text>
+<rect x="720" y="49" width="216" height="66" rx="8" fill="#b47b35" fill-opacity=".12" stroke="#b47b35" stroke-width="1.4"/><text x="828" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">BF16 通用算子</text>
+<text x="828" y="93" text-anchor="middle" font-size="11" fill="currentColor">归一化 / 逐元素 / Embedding</text>
 <rect x="24.0" y="143" width="912.0" height="66" rx="8" fill="#8760b1" fill-opacity=".12" stroke="#8760b1" stroke-width="1.4"/><text x="480.0" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">registry.lower + ExecutionPlan</text>
 <text x="480.0" y="187" text-anchor="middle" font-size="12" fill="currentColor">ProblemSpec / provider / geometry / evidence</text>
 <rect x="24.0" y="237" width="293.3" height="66" rx="8" fill="#3178b8" fill-opacity=".12" stroke="#3178b8" stroke-width="1.4"/><text x="170.7" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">显式 DAG</text>
@@ -66,12 +72,14 @@ ArchSim/
   arch_sim/
     api.py, registry.py, latency.py, native.py, isolated.py, cli.py
     core/{plan,validate,codec,physical,quantization,scaling,result,errors}.py
-    hardware/{device,profile,registry,allocation,calibration}.py
+    hardware/{device,profile,registry,allocation,calibration,capability}.py
     hardware/arch/{sm100,sm103,sm80,sm90,sm120,custom}/
     resources/{placement,service}.py
     memory/{cache,panels}.py
     engine/{binding,reference,windows}.py
     operators/{gemm,attention,moe,common}/recipes/sm100/
+    operators/{normalization,elementwise,memory}/recipes/sm100/
+    operators/common/{vector,reduction}.py
     fast/{inputs,resident,python,compiled}.py + native/
     transfer/{mapping,solve,production}.py
     calibration/sm100.py
@@ -86,13 +94,15 @@ ArchSim/
 
 `registry.py::problem/lower` 是 operator dispatcher；架构 recipe registry 为 `operators/recipes.py`、`operators/common/recipes/sm100/catalog.py`；设备注册和架构能力来自 `hardware/registry.py` 与 `hardware/arch/sm100/`。GEMM/Attention/MoE 目录中预留其它架构不是已注册 kernel。固定 GEMM 与固定 grouped MoE 直接共享 `common/recipes/sm100/matmul.py::MatmulTileProgram`；BF16 生产 GEMM/MoE 共享 `ProductionMatrix`，Attention module 共享 GEMM projection lowering；这些是代码层真实复用，而非跨算子调用旧模拟器得到 latency 再相加。
 
+通用算子的形状与访问量由 `normalization`、`elementwise` 和 `memory` 下的配方生成。`operators/memory` 负责 Embedding 查表，顶层 `arch_sim/memory` 负责缓存与面板状态。三个通用算子目录都将工作量交给同一个 SM100 阶段图求解。
+
 ### 1.3 三个层级不可混淆
 
 | 粒度 | 当前适用路径 | 求解的量 | 未表达的量 |
 |---|---|---|---|
 | 显式 `EventSpec` | 手工/诊断 plan，资源机制测试 | claim、token、剩余 work、动态 PS/FIFO、state、区域访问 | 未提供对应 primitive 的真实生产 kernel |
 | Resident tile/window | fixed GEMM/Attention/MoE；指定 BF16 NVJet/DSA/TRTLLM | workgroup retire、实际 tile 顺序、panel reuse、FIFO queue、局部 pipeline | 所有 SM warp/port 动态仲裁、任意 CTA 多驻留、跨 kernel 重叠 |
-| isolated stage graph | FP8/FP8-block/NVFP4 Linear，低精度 MoE，Dense/MLA worker、V4/V4.1/Delta | 已校准服务、工作量/容量、分叉合并、局部 overlap/关键路径 | 跨 stage/算子实时争抢 TC/L2/HBM 的细粒度事件 |
+| isolated stage graph | FP8/FP8-block/NVFP4 Linear，低精度 MoE，Dense/MLA worker、V4/V4.1/Delta、BF16 通用算子 | 已校准服务、工作量/容量、分叉合并、局部 overlap/关键路径 | 跨 stage/算子实时争抢 TC/L2/HBM 的细粒度事件 |
 
 `model_kind=native` 或 `native_partial` 由各路径返回，不能仅由名字决定精度或资源化成熟度；特别是 stage path 可能返回 native_partial，仍以组合 service 为主。`exact_fast` 表示相对于已定义模型的等价加速，不是硬件真值，也不是通用调度准确率保证。
 
@@ -114,11 +124,15 @@ r = predict(spec, profile=P/'common/production.json', solver='exact_fast')
 # 轻量入口返回秒（独立调用，不保留物理状态）
 sim = ArchSim('b200')
 latency_s = sim.gemm(128, 4096, 7168, dtype='fp8')
+norm_s = sim.norm(128, 7168, residual=True)
+qk_s = sim.qk_norm_rope(128, 32, 2, 256, 64, copy_gate=True)
+act_s = sim.elementwise('silu_mul', 128, 18432)
+lookup_s = sim.embedding(128, 7168, 129280, unique_tokens=96)
 tgt = ArchSim('dv105', scenario=True)
 latency_s_target = tgt.gemm(128, 4096, 7168, dtype='fp8')
 ```
 
-`ProblemSpec(kind, workload, boundary, device_scope='device0', precision='bf16')` 中 `workload` 是 dict，而不是旧设计的 discriminated union。`kind` 仅 GEMM、Attention、MoE。`mode` 仅 native/native_partial；对固定模板要求 native；production BF16 可用相应 native 路径；低精度路由另有模式检查。没有发布 legacy/compat 执行入口。GEMM 的 `m/n/k`、Attention 的 `requests`、MoE 的 rank-local histogram 等保留各自边界。
+`ProblemSpec(kind, workload, boundary, device_scope='device0', precision='bf16')` 的 `workload` 为字典。`kind` 可选 `gemm`、`attention`、`moe`、`normalization`、`elementwise`、`embedding`。前三类分别使用本地矩阵维度、请求或等长批次、专家直方图或指定分布。后面三类使用 `boundary="kernel"`，以 `op` 区分操作，传入 `rows` 和本地宽度或头几何。完整诊断示例见 [vector_norm.json](../configs/workloads/vector_norm.json)。`mode` 支持 `native` 和 `native_partial`，固定模板要求 `native`。
 
 ### 2.2 实际 IR（字段摘录，不是新增提案）
 
@@ -341,11 +355,17 @@ $$E_i=d_i+\max_{j\in pred(i)}E_j,\qquad T=\max_i E_i.$$
 
 这里的 duration 是配方已求出的服务量，不是全局可竞争的动态 request；`isolated.reference` 为每个服务节点构造独立 fixed-slot domain。节点名称即便包含 `tensor` 或 `hbm`，也不代表与另一个独立算子共用相同硬件实例。当前 native_partial 的价值是有明确的几何、精度、状态、因果、边界和参数迁移；尚不应宣称完全资源驱动。Stage latency 不得与它已经覆盖的 TC/TMA/epilogue 原语重复收费。
 
+**BF16 通用算子如何计时**　以连续 Add 为例，两个输入和一个输出每个元素共传输 6 字节，读写分别按 32 字节扇区取整。预热复用时，工作集不超过半个 L2 容量按驻留处理，达到整个 L2 容量按流式访问处理，区间内线性过渡。启动之后，缓存和外存的服务时间取较大值。
+
+$$T_{\mathrm{Add}}=t_{\mathrm{launch}}+\max(B_{L2}/R_{L2}, B_{HBM}/R_{HBM}).$$
+
+数据驻留时只用启动时间和 L2 吞吐，产生外存流量时再用 HBM 吞吐。归一化等按行执行的路径还会考虑首轮依赖、活跃 SM 和每行读写。配方有指令槽位估计时才引入指令吞吐。归约、特殊函数、Warp 交换和同步保留工作量统计，不单独累加时间。
+
 ### 3.5 Fast、轻量 API 与复用边界
 
 `fast/__init__.py::FastEligibility` 检查 fixed/production 协议（production 必须同时有 ring、physical）；`trace=full` 回到 reference；无 C++ 或 `ARCHSIM_DISABLE_NATIVE=1` 使用 `ExactWindows`；C++ contract=1 且 architecture 匹配才启用 `Compiled`。`fast/native/` 内 memory、SM100 matrix/attention/dispatch/stage 代码实现等价算法，不是新的校准模型。`stream_ns` 对均匀 6-slot 流可用闭式，条件不成立则逐步。`fast/resident.py::Resident` 缓存已加载 profile、dispatch、target rates；`latency.py::ArchSim` 用 OrderedDict 缓存成功结果（默认 8192），key 覆盖 kind/precision/boundary/device_scope/uniform/workload，`selected_ids`/`page_table`、长数组等绕过缓存；输入相同的两层可复用预测值，并不共享真实 L2 或 KV ownership。更换设备/profile 要创建新实例；失败抛 `MissingEvidence/Unsupported`，不能填 0。
 
-归档 `reports/latency.md`：阶段路径 B200 CPU cache-off P50 GEMM 38.94µs、Attention 114.59µs、MoE 167.90µs；cache hit P50 1.90/3.20/4.29µs。BF16 逐事件路径明显更慢，不能拿阶段路径开销宣传所有算子；CPU 仿真时间不参与 GPU latency 误差统计。归档报告声称 346 输入×5 设备，1662 有耗时、4 missing、64 unsupported，Python/C++ 等价容差 rel 1e-10、abs 1e-9µs；这是归档记录，非此次重新跑的计时。
+[CPU 调用开销报告](../reports/latency.md)覆盖 346 个基础输入和 5 种设备配置。B200 阶段模型的 GEMM、Attention、MoE 在关闭结果缓存时，单次预测 P50 分别为 38.94、114.59、167.90 µs，缓存命中时分别为 1.90、3.20、4.29 µs。BF16 逐事件路径另行统计。通用算子的调用开销见[独立计时表](../reports/vector.md#cpu-调用开销)。CPU 仿真开销与预测的 GPU 执行耗时分别报告。
 
 ## 4. 参数校准、精度路径和跨设备迁移
 
@@ -369,13 +389,25 @@ $$E_i=d_i+\max_{j\in pred(i)}E_j,\qquad T=\max_i E_i.$$
 <text x="480.0" y="281" text-anchor="middle" font-size="12" fill="currentColor">common / gemm / attention / moe + services.json</text>
 <rect x="24.0" y="331" width="912.0" height="66" rx="8" fill="#168477" fill-opacity=".12" stroke="#168477" stroke-width="1.4"/><text x="480.0" y="356" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">predict / predict_target</text>
 <text x="480.0" y="375" text-anchor="middle" font-size="12" fill="currentColor">profile digest 校验；device scaling；重新几何与求解</text>
-<rect x="24.0" y="425" width="912.0" height="66" rx="8" fill="#78879a" fill-opacity=".12" stroke="#78879a" stroke-width="1.4"/><text x="480.0" y="450" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">harness.validate.accuracy</text>
+<rect x="24.0" y="425" width="912.0" height="66" rx="8" fill="#78879a" fill-opacity=".12" stroke="#78879a" stroke-width="1.4"/><text x="480.0" y="450" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">harness.validate.accuracy / harness.validate.vector</text>
 <text x="480.0" y="469" text-anchor="middle" font-size="12" fill="currentColor">独立完整 kernel 归档 / 分组 APE</text>
 <text x="480" y="547" text-anchor="middle" font-size="12" fill="currentColor">校准不读整算子 validation 或 paired archive；部分组件不是 raw 重采集</text></svg>
 <figcaption>图 7　可复现的参数生产与在线预测。校准不读整算子 validation 或 paired archive；部分组件不是 raw 重采集</figcaption>
 </figure>
 
-`data/raw/b200/{primitives,fixed,production,gemm,attention,moe}` 保存采集输入；`data/sources` 保留已校准导入组件。`harness/calibrate/sm100` 及 `arch_sim/calibration/sm100.py` 提取服务参数并编译 route catalog（不使用完整 kernel latency 作为 dispatch 表）。共享服务在 `services.json` 中提取 Linear bandwidth/projection/访存包/expert HBM/aux reference rate；profile loader 校验引用摘要和展开后的 profile_id，`inspect_profile`/`lookup_primitive` 还校验 component digest、轴、单位和适用范围。归档 docs 描述校准重建 30 份 profile/config 加一份 shared services。完整模块误差来自 `data/raw/b200/validation`，跨卡来自 `data/raw/paired`；不要混用校准和独立验证。这里的“microbenchmark-driven”包括原语、组合探针、stage 计时和既有组件导入，不表示所有参数均为独立硬件原语。
+`data/raw/b200/{primitives,fixed,production,gemm,attention,moe,vector}` 保存采集输入，`data/sources` 保存已有校准组件。`harness/calibrate/sm100` 和 `arch_sim/calibration/sm100.py` 提取服务参数并编译路由表。B200 发布目录包含 31 份配置和一份 `services.json`，共 32 份 JSON。加载时检查共享服务摘要和展开后的配置标识。校准依据包括原语、组合探针、阶段计时和已校准组件。实测验证数据与校准输入分开保存。
+
+BF16 通用算子使用 `common/vector.json`。8 项共享参数均由独立微基准提取。编译调度的 60 条记录共用 8 组布局，只保存工作跨度、线程数和寄存器数量。每次预测使用 2～7 项校准量，具体取决于执行路径和工作集大小。
+
+| 参数 | 描述 | 同架构迁移规则 |
+|---|---|---|
+| `launch_us` | 图内一次启动的固定开销 | 软件协议相同时沿用源值 |
+| `dependent_us`、`row_us` | 依赖读间隔、单块 32 KiB 读写时间 | 除以单 SM 标量吞吐比 |
+| `cta_per_sm`、`alu` | 单 SM 的 CTA 发射率和等效指令吞吐 | 乘以单 SM 标量吞吐比 |
+| `l2` | 聚合 L2 吞吐 | 乘以整芯片标量吞吐比，按目标容量重算外存流量 |
+| `hbm`、`strided` | 连续和跨步访问的外存吞吐 | 按访问模式选一项，乘以外存带宽比 |
+
+详细校准与复现步骤见[校准说明](calibration.md)和[通用算子建模](vector.md)。
 
 ```bash
 python -m harness.release
@@ -383,11 +415,14 @@ python -m harness.calibrate
 python -m harness.calibrate --device b200 --out outputs/b200
 python -m pytest -q
 python -m harness.validate --workers 4
+python -m harness.validate.vector
 python -m harness.validate.accuracy --workers 4
 python -m harness.benchmark.latency --target b200 --repeat 5
 ```
 
-GPU 探针入口 `microbench/primitives/sm100/{build.sh,collect.py,verify.py,counters.py}`、`fixed/build.sh`、`microbench/recipes/{gemm,attention,moe}`；重采集需匹配 CUDA、CUTLASS/FlashMLA、vLLM/后端版本及图协议，原采集不自动覆盖发布 profile。详细入口见仓库 `docs/calibration.md`。`reports/parameters.csv` 保存逐字段来源、单位及缩放规则；`parameter_count` 因路径、shape、实际引用参数而变，非全 profile 参数数。Family diagnostics 的 active 参数通过微小扰动检查服务变化（不是简单数 JSON key）。
+基础算子探针位于 `microbench/primitives/sm100/` 和 `microbench/recipes/`。通用算子以 `vector.cu` 测量供给，通过 `vector_trace.py` 采集启动布局，使用 `vector.py` 采集独立验证样本。`vector_fusion.py` 记录融合入口的启动边界。重新采集时应核对 CUDA、vLLM、后端和 CUDA Graph 协议，并将输出写到独立目录。
+
+[基础用例参数表](../reports/parameters.csv)记录字段来源、单位与缩放规则。诊断输出 `parameter_count` 随形状和路径变化。通用算子按实际读取的不同校准项计数，部分 Attention 家族还通过微小扰动检查服务时间是否变化。
 
 ### 4.2 当前覆盖矩阵
 
@@ -399,8 +434,9 @@ GPU 探针入口 `microbench/primitives/sm100/{build.sh,collect.py,verify.py,cou
 | Dense/MLA vLLM worker | `attention/production.json` | setup + lane DAG |
 | DeepSeek V4/V4.1、GDN/KDA | `attention/layer.json` + `families.json` | 专有 stage DAG + state events |
 | MoE fp8/fp8_block/nvfp4/mxfp4_mxfp8 | `moe/<dtype>.json` + `<dtype>_routes.json` | homogeneous waves + K-step DAG |
+| BF16 归一化、逐元素和 Embedding | `common/vector.json` | 启动、首轮依赖和稳态服务组成的阶段图 |
 
-详细数学、支持域及例子见同批 `GEMM_Sim_Modeling_V5_Code_Aligned.md`、`Attention_Sim_V3_Resource_Architecture_Code_Aligned.md`、`MoE_Sim_V2_Resource_Microarchitecture_Code_Aligned.md`。
+各路径的公式、支持范围和示例见 [GEMM](gemm.md)、[Attention](attention.md)、[MoE](moe.md) 和[通用算子](vector.md)。
 
 ### 4.3 跨芯片：资源供给重算，而非整 latency 统一比例
 
@@ -415,18 +451,19 @@ GPU 探针入口 `microbench/primitives/sm100/{build.sh,collect.py,verify.py,cou
 | dv105 | 80 / 64 MiB | 64 GB、614.4 GB/s、BF16 300 TFLOP/s，归档假设 |
 | A800/H200/RTX PRO 6000 | 预留 | 尚无可用预测注册；目录不等于可预测 |
 
-这里特别保留源码中的 DV100P/DV105 数字，不将它们替换成另一次讨论的 DV100/X7105 规格。若实际自研芯片设计已改变，应先更新设备规格、证据与合法模板，然后重新计算。B300 148 与 160 均属情景。DV 未验证 V4.1 MXFP8/NVFP4 cache 和 MXFP4×MXFP8 MoE。
+迁移使用 `configs/devices/` 中的设备规格。B300 的两种 SM 配置都属于情景预测。DV 尚未验证 V4.1 的 MXFP8/NVFP4 缓存和 MXFP4×MXFP8 MoE。
 
-归档 CPU suite 可运行性（不是准确度）：B200 346/0/0，B300 两配置各 345/1/0，DV 两配置各 313/1/32（estimated/missing/unsupported）。一条 BF16 推断 route 只允许源；DV 的 32 项包括 V4.1 18、MX MoE 14。完整 API `predict_target(spec,source_profile=...,target='b300_148',scenario=True,solver='exact_fast')`；返回 `scenario_us['center']`，`source_us`、speedup 等视路径；`ArchSim(target,scenario=True)` 仅中心情景，返回秒。
+346 个基础用例在五种配置下共检查 1,730 项，其中 1,662 项返回耗时，4 项缺少证据，64 项超出支持范围。B200 全部返回耗时，B300 两种配置各返回 345 项，两个 DV 配置各返回 313 项。未返回耗时的项目保留原因，不参与精度统计。`predict_target` 在 `scenario=True` 时提供中心情景及上下界。轻量接口 `ArchSim(target, scenario=True)` 仅返回中心情景的秒数。
 
 ## 5. 验证、诊断与后续发展边界
 
 ### 5.1 归档准确度摘要
 
-APE=$100|T_{pred}/T_{obs}-1|$，P50/P90 按分组统计。仓库目标 P50<15%、P90<30%，不是所有路径统一通过。以下仅摘录归档 `reports/accuracy.md`，完整逐组数据在原仓库。
+绝对百分比误差为 $100\lvert T_{pred}/T_{obs}-1\rvert$，按执行路径分别统计 P50 和 P90。[通用算子验证](../reports/vector.md)覆盖 6,817 个 B200 样本，包括 1,628 个采用 11 种新行数的验证样本。20 条路径在四组数据上均达到 P50 ≤ 15%、P90 ≤ 30%。下表单列新增验证集。其余行摘自[基础算子精度报告](../reports/accuracy.md)，其中仍有部分路径超出目标。
 
 | 分组 | 样本 | P50 APE | P90 APE |
 |---|---:|---:|---:|
+| BF16 通用算子新增验证集 | 1,628 | 7.32% | 21.05% |
 | fixed.attention | 96 | 7.46% | 13.41% |
 | fixed.gemm | 96 | 4.14% | 12.73% |
 | fixed.moe | 48 | 6.96% | 12.04% |
@@ -449,11 +486,15 @@ APE=$100|T_{pred}/T_{obs}-1|$，P50/P90 按分组统计。仓库目标 P50<15%�
 
 跨设备必须同时报告绝对误差与比例误差。Block FP8 paired B300 148 的绝对 P50/P90=88.81/94.99%，B200 同归档=88.37/94.78%，比值误差仅 4.25/10.87%；不能以比例好替代绝对可信度。MLA 837 对 B300 148 为 38.80/51.05%，GDN 21 对为 50.06/118.52%。BF16 GEMM 70 对、MoE 4 对缺 kernel/graph/protocol 一致性证明。DV 无 GPU 真值。
 
+通用算子在 B300、DV100P 和 DV105 上沿用 B200 的启动布局，按目标规格重算资源供给。上述通用算子误差仅适用于 B200，其他设备的结果属于迁移情景预测。
+
 ### 5.2 输出如何读
 
 先看 `status`（estimated 才可用；missing_evidence、unsupported、invalid 保留 reason，显式无进展另有 wait_graph）；再看 `boundary`,`selection`,`model_kind`,`profile_hash`,`coverage`,`assumptions`,`opaque`；随后查看 `latency_us`、`work`、`traffic`、`resources`、`timeline`、`state_delta`。不同路径的 `service_us` 可能是阶段 wall time、lane duration 或 worker 累计，不能直接求和解释 makespan。对 `sensitivity=True` 的 +20% 局部资源干预，native 路径重新跑 fresh runtime；其它路径按 recipe 重新生成阶段供给，指标可能为降幅百分数或 speedup 对象。不是对真实 GPU 因果瓶颈的证明；比较前核对参数种类、作用域和初态。
 
 ### 5.3 与 LLMInferSim / FabricSim 的边界
+
+上层按实际执行边界选择调用。残差已并入归一化时只计一次 `norm(residual=True)`。Qwen3.5 的 `qk_norm_rope(copy_gate=True)` 只复制原始 Gate，Attention 后的 Sigmoid 乘法按实际编译图另计。低精度 `gemm` 已包含激活量化，若前序算子已完成量化，现有接口还不能直接组合这两段耗时。融合量化、KV 写入及 TP 通信的适用条件见 [vLLM 融合边界](fusion.md)。
 
 <figure class="diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="100%" role="img" aria-label="图 8　当前可接入的层次与未来扩展（区分实线契约与建议）" style="display:block;width:100%;height:auto;max-width:960px;margin:auto" font-family="Noto Sans CJK SC, Microsoft YaHei, Arial, sans-serif">

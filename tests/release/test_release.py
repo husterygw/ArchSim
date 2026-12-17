@@ -16,7 +16,7 @@ from harness.validate.routes import TARGETS, path
 
 
 def test_offline_rebuild():
-    assert verify() == 30
+    assert verify() == 31
 
 
 def test_one_invocation_only():
@@ -80,7 +80,7 @@ def test_calibration_uses_only_measurement_inputs(tmp_path, monkeypatch):
     monkeypatch.setattr(builder, "PUBLISHED", tmp_path / "no-release")
     candidate = tmp_path / "candidate"
     hashes = builder.rebuild(candidate)
-    assert len(hashes) == 31
+    assert len(hashes) == 32
     assert inspect(candidate / "attention/layer.json")["schema"] == "b200.attention.families.1"
     with pytest.raises(ValueError, match="empty output"):
         builder.rebuild(candidate)

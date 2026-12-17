@@ -5,13 +5,14 @@ from arch_sim.core.codec import digest, load, save
 from arch_sim.hardware.profile import inspect
 
 from ..common import publish
-from . import attention, components, dispatch, fixed, gemm, moe, production, projection, services
+from . import attention, components, dispatch, fixed, gemm, moe, production, projection, services, vector
 
 
 def rebuild(out):
     if out.exists() and any(out.iterdir()):
         raise ValueError("Choose an empty output directory")
     common = out / "common"
+    save(common / "vector.json", vector.build())
     save(common / "routes.json", dispatch.linear())
     routes = dispatch.experts()
     for dt, table in routes.items():

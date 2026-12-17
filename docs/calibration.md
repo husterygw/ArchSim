@@ -10,9 +10,9 @@ python -m harness.calibrate --device b200 --out outputs/b200
 python -m arch_sim.cli predict --problem configs/workloads/fp8.json --profile outputs/b200/gemm/fp8.json
 ```
 
-第一条在临时目录中生成 30 份配置及共享服务，再按 JSON 内容与发布版逐项比对。第二条要求输出目录为空或尚不存在。它只读取本仓库的校准输入，可在没有 `profiles` 和内置共享服务文件的环境运行。生成的目录包含 31 份 JSON，请连同根目录下的 `services.json` 一起保存。发布目录 [services.json](../profiles/sm100/b200/services.json) 和重建目录使用相同格式。辅助阶段原有的 7.7 TB/s 参考带宽由校准协议提供，写入共享服务的 `auxiliary.reference_hbm_bytes_us`，单位为 B/µs。共享服务的内容摘要和展开后的配置摘要均须通过校验。
+第一条在临时目录中生成 31 份配置及共享服务，再按 JSON 内容与发布版逐项比对。第二条要求输出目录为空或尚不存在。它只读取本仓库的校准输入，可在没有 `profiles` 和内置共享服务文件的环境运行。生成的目录包含 32 份 JSON，请连同根目录下的 `services.json` 一起保存。发布目录 [services.json](../profiles/sm100/b200/services.json) 和重建目录使用相同格式。辅助阶段原有的 7.7 TB/s 参考带宽由校准协议提供，写入共享服务的 `auxiliary.reference_hbm_bytes_us`，单位为 B/µs。共享服务的内容摘要和展开后的配置摘要均须通过校验。
 
-[公共采集工具](../microbench/common)负责设备信息、样本检查和进程调用。[SM100 探针](../microbench/primitives/sm100)包含 CUDA 编译目标及 B200 采样网格。原语重建在 [SM100 原语校准](../arch_sim/calibration/sm100.py) 中实现。三个算子的[离线校准](../harness/calibrate/sm100)共用[发布与绑定检查](../harness/calibrate/common)。当前只注册了 B200 校准协议，其他设备需要单独的探针、采样和验证证据。
+[公共采集工具](../microbench/common)负责设备信息、样本检查和进程调用。[SM100 探针](../microbench/primitives/sm100)包含 CUDA 编译目标及 B200 采样网格。原语重建在 [SM100 原语校准](../arch_sim/calibration/sm100.py) 中实现。各算子的[离线校准](../harness/calibrate/sm100)共用[发布与绑定检查](../harness/calibrate/common)。当前只注册了 B200 校准协议，其他设备需要单独的探针、采样和验证证据。
 
 ## 参数怎样生成
 
@@ -101,3 +101,5 @@ CUDA_VISIBLE_DEVICES=0 build/native/moe/moe_auxiliary > outputs/probes/moe/servi
 ```
 
 探针写入指定的输出目录。重建默认读取 `data/raw/b200` 和 `data/sources`。新采集结果需要先核对设备、软件栈、图、路由和计时边界，按相应输入格式整理后再替换校准输入。保留必要的 SHA-256 和采样协议。单独运行探针不会覆盖现行配置。
+
+归一化、逐元素和 Embedding 的共用微基准与独立验证流程见[通用算子](vector.md)。

@@ -14,6 +14,7 @@ FAMILIES = "b200.attention.families.1"
 ATTENTION = "b200.attention.worker.1"
 MOE_LOW = "b200.moe.low.1"
 PIPELINE = "b200.fixed.native.2"
+VECTOR = "b200.vector.bf16.2"
 
 
 def inspect(path, *, family_base=None):
@@ -49,12 +50,12 @@ def inspect(path, *, family_base=None):
             ):
                 raise ValueError("invalid layer service")
         return dict(base, batch=batch, critical=critical, profile_id=identity)
-    if doc.get("schema") not in (PIPELINE, PRODUCTION, LOW, MOE_LOW, ATTENTION, FAMILIES):
+    if doc.get("schema") not in (PIPELINE, PRODUCTION, LOW, MOE_LOW, ATTENTION, FAMILIES, VECTOR):
         return None
     identity = doc.pop("profile_id")
     if digest(doc) != identity:
         raise ValueError("native profile hash mismatch")
-    if doc["schema"] in (LOW, MOE_LOW, ATTENTION, FAMILIES):
+    if doc["schema"] in (LOW, MOE_LOW, ATTENTION, FAMILIES, VECTOR):
         doc["profile_id"] = identity
         return doc
     if not all(type(x) in (int, float) and isfinite(x) and x >= 0 for x in doc["params"].values()):

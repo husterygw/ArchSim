@@ -58,6 +58,17 @@ local_s = sim.moe(
 
 复杂输入可以直接使用 `sim.latency(spec)`，其中 `spec` 是已有的 `ProblemSpec` 或相同字段的字典。可参考[工作负载示例](../configs/workloads)。固定模板、稀疏索引、显式状态版本、多个专家路由样本等均沿用原来定义的计费边界。每次调用独立，状态推进、KV 所有权和通信编排留给上层。
 
+## 通用算子
+
+```python
+norm_s = sim.norm(rows=128, width=7168, residual=True)
+gate_s = sim.qk_norm_rope(128, 32, 2, 256, 64, copy_gate=True)
+act_s = sim.elementwise("silu_mul", rows=128, width=18432)
+lookup_s = sim.embedding(tokens=128, hidden_size=7168, vocab_size=129280)
+```
+
+以上调用均返回秒。编译与显式 CUDA 路径的选择、RoPE 的本地头数和去重规则见[通用算子](vector.md)。完整诊断使用 `common/vector.json`。按 [vLLM 融合边界](fusion.md)决定是否单独调用，常驻接口不自动合并相邻调用。
+
 ## 缓存、失败和诊断
 
 每个实例默认缓存最近使用的 8192 个成功预测，只保留输入键和耗时。键覆盖算子、精度、计费边界、设备范围、形状和完整工作负载选项。逐请求列表会按内容构造不可变键。显式稀疏索引、物理页表字段 `page_table` 及超长数组等输入会绕过缓存。输入相同的各层可复用耗时，各层的权重和运行状态仍独立维护。

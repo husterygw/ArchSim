@@ -1,0 +1,5684 @@
+{
+  "base": [
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 17
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1,
+        "width": 128
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 17
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 16,
+        "width": 128
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 17
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 128
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 17
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1024,
+        "width": 128
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 20
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 20
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 16,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 20
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 20
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1024,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 24
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 24
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 16,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 24
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 24
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1024,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 16,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1024,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 16,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1024,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 16,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "rmsnorm",
+      "shape": {
+        "rows": 1024,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 144
+        }
+      ],
+      "op": "add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 128
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 22
+        }
+      ],
+      "op": "add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 40
+        }
+      ],
+      "op": "add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 40
+        }
+      ],
+      "op": "add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 40
+        }
+      ],
+      "op": "add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 24
+        }
+      ],
+      "op": "gemma_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "gemma_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 30
+        }
+      ],
+      "op": "gemma_add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "registers": 40
+        }
+      ],
+      "op": "gemma_add_rmsnorm",
+      "shape": {
+        "rows": 32,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            34,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            34,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            34,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            34,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            17,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            17,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            17,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            17,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            9,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            9,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            9,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            9,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            5,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 4,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            5,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 4,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            5,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 4,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            5,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 4,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            28,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 4,
+        "q_heads": 24,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            28,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 4,
+        "q_heads": 24,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            28,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 4,
+        "q_heads": 24,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            28,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 4,
+        "q_heads": 24,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            14,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 12,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            14,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 12,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            14,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 12,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            14,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 2,
+        "q_heads": 12,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            7,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 6,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            7,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 6,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            7,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 6,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            7,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 6,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1,
+            4,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 3,
+        "rope_dim": 64,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            4,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 3,
+        "rope_dim": 64,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            4,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 3,
+        "rope_dim": 64,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            4,
+            1
+          ],
+          "name": "_fused_qk_rmsnorm_rope_gate_kernel",
+          "registers": 30
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": true,
+        "head_dim": 256,
+        "kv_heads": 1,
+        "q_heads": 3,
+        "rope_dim": 64,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            9,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 4,
+        "q_heads": 64,
+        "rope_dim": 128,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            136,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 4,
+        "q_heads": 64,
+        "rope_dim": 128,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            272,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 4,
+        "q_heads": 64,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            8704,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 4,
+        "q_heads": 64,
+        "rope_dim": 128,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            5,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 128,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            68,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 128,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            136,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            4352,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 2,
+        "q_heads": 32,
+        "rope_dim": 128,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            3,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 128,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            34,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 128,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            68,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            2176,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 16,
+        "rope_dim": 128,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            2,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 128,
+        "rows": 1
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            18,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 128,
+        "rows": 16
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            36,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            1152,
+            1,
+            1
+          ],
+          "name": "void tensorrt_llm::kernels::fusedQKNormRopeKernel<c10::BFloat16, c10::BFloat16, 128, false>(void*, int, int, int, float, void const*, void const*, void const*, long const*, int, int)",
+          "registers": 32
+        }
+      ],
+      "op": "qk_norm_rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 128,
+        "rows": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, int, int, int, long, bool)",
+          "registers": 31
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 8,
+        "q_heads": 64,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, int, int, int, long, bool)",
+          "registers": 31
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 4,
+        "q_heads": 32,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, int, int, int, long, bool)",
+          "registers": 31
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 2,
+        "q_heads": 16,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::rotary_embedding_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, int, int, int, long, bool)",
+          "registers": 31
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            24,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 192
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            32,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            48,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 512
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            96,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            192,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            208,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1664
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            272,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2176
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            288,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2304
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            400,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3200
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            416,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3328
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            544,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4352
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            576,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4608
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            800,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 6400
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            832,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 6656
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 8704
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 9216
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 12800
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 13312
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 17408
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 18432
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, false, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 25600
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            32,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            48,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            64,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 512
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            96,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            192,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            384,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::act_and_mul_kernel<c10::BFloat16, __nv_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__nv_bfloat162 vllm::packed_silu_kernel<__nv_bfloat162>(__nv_bfloat162 const&, float)), true, true, true, false>(c10::BFloat16*, c10::BFloat16 const*, int, float, float, float)",
+          "registers": 27
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            384,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::swigluoai_and_mul_kernel<c10::BFloat16, &(c10::BFloat16 vllm::swigluoai_and_mul<c10::BFloat16>(c10::BFloat16 const&, c10::BFloat16 const&, float, float))>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            768,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::swigluoai_and_mul_kernel<c10::BFloat16, &(c10::BFloat16 vllm::swigluoai_and_mul<c10::BFloat16>(c10::BFloat16 const&, c10::BFloat16 const&, float, float))>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::swigluoai_and_mul_kernel<c10::BFloat16, &(c10::BFloat16 vllm::swigluoai_and_mul<c10::BFloat16>(c10::BFloat16 const&, c10::BFloat16 const&, float, float))>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::swigluoai_and_mul_kernel<c10::BFloat16, &(c10::BFloat16 vllm::swigluoai_and_mul<c10::BFloat16>(c10::BFloat16 const&, c10::BFloat16 const&, float, float))>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            384,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            768,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4224
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 8448
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 16896
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            1024,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void vllm::situ_and_mul_kernel<c10::BFloat16>(c10::BFloat16*, c10::BFloat16 const*, int, float, float)",
+          "registers": 32
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 33792
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            6,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            48,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            3072,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            8,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            64,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            4096,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            6,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            192,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            6144,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            8,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            8192,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            12,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            384,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            768,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            24576,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            512,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16384,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            24,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            768,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1536,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            49152,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1,
+        "width": 8192
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            512,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 16,
+        "width": 8192
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 32,
+        "width": 8192
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32768,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_mul",
+      "shape": {
+        "rows": 1024,
+        "width": 8192
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            512,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_broadcast_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            640,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_broadcast_mul",
+      "shape": {
+        "rows": 32,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            768,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_broadcast_mul",
+      "shape": {
+        "rows": 32,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1792,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_sigmoid_0",
+          "registers": 16
+        }
+      ],
+      "op": "sigmoid_broadcast_mul",
+      "shape": {
+        "rows": 32,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          "registers": 40
+        }
+      ],
+      "op": "add",
+      "shape": {
+        "rows": 32,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            160,
+            1,
+            1
+          ],
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          "registers": 40
+        }
+      ],
+      "op": "add",
+      "shape": {
+        "rows": 32,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            192,
+            1,
+            1
+          ],
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          "registers": 40
+        }
+      ],
+      "op": "add",
+      "shape": {
+        "rows": 32,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            224,
+            1,
+            1
+          ],
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          "registers": 40
+        }
+      ],
+      "op": "add",
+      "shape": {
+        "rows": 32,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            56,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1,
+        "vocab_size": 129280,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            56,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 16,
+        "vocab_size": 129280,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            4,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 32,
+        "vocab_size": 129280,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            4,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1024,
+        "vocab_size": 129280,
+        "width": 7168
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1,
+        "vocab_size": 129280,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 16,
+        "vocab_size": 129280,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            2,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 32,
+        "vocab_size": 129280,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            2,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1024,
+        "vocab_size": 129280,
+        "width": 4096
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            48,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1,
+        "vocab_size": 200064,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            48,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 16,
+        "vocab_size": 200064,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            3,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 32,
+        "vocab_size": 200064,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            3,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1024,
+        "vocab_size": 200064,
+        "width": 6144
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            40,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1,
+        "vocab_size": 248320,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            40,
+            1,
+            1
+          ],
+          "name": "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::BFloat16, unsigned int>, at::cuda::detail::TensorInfo<c10::BFloat16 const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+          "registers": 28
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 16,
+        "vocab_size": 248320,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            3,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 32,
+        "vocab_size": 248320,
+        "width": 5120
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            3,
+            1
+          ],
+          "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          "registers": 24
+        }
+      ],
+      "op": "embedding",
+      "shape": {
+        "rows": 1024,
+        "vocab_size": 248320,
+        "width": 5120
+      }
+    }
+  ],
+  "compiled": [
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            48,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 192
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            64,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            48,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 512
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            192,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            208,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1664
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            272,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2176
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            288,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 2304
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            400,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3200
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            416,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3328
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1088,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4352
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1152,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4608
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            800,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 6400
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            832,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 6656
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            2176,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 8704
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            2304,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 9216
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            3200,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 12800
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1664,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 13312
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1088,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 21
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 17408
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            2304,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 18432
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            3200,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_mul_silu_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul",
+      "shape": {
+        "rows": 32,
+        "width": 25600
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 256
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            64,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 512
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 1024
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            192,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 2048
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            768,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "silu_mul_clamp",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 16
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 18
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            384,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 16
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            384,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 18
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            528,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 18
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 4224
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1056,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 18
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 8448
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            2112,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 18
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 16896
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            256,
+            1,
+            1
+          ],
+          "grid": [
+            2112,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused__to_copy_mul_sigmoid_slice_tanh_0",
+          "registers": 18
+        }
+      ],
+      "op": "situ_mul",
+      "shape": {
+        "rows": 32,
+        "width": 33792
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 384
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            96,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 768
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            192,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 1536
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            384,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_clamp_mul_sigmoid_slice_0",
+          "registers": 16
+        }
+      ],
+      "op": "swiglu_oai",
+      "shape": {
+        "rows": 32,
+        "width": 3072
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            2048,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_0",
+          "registers": 30
+        },
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_1",
+          "registers": 34
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 8,
+        "q_heads": 64,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            1024,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_0",
+          "registers": 30
+        },
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            128,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_1",
+          "registers": 30
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 4,
+        "q_heads": 32,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_0",
+          "registers": 34
+        },
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_1",
+          "registers": 34
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 2,
+        "q_heads": 16,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    },
+    {
+      "kernels": [
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_0",
+          "registers": 30
+        },
+        {
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "grid": [
+            16,
+            1,
+            1
+          ],
+          "name": "triton_poi_fused_add_cat_index_select_mul_split_sub_unsqueeze_view_1",
+          "registers": 34
+        }
+      ],
+      "op": "rope",
+      "shape": {
+        "copy_gate": false,
+        "head_dim": 128,
+        "kv_heads": 1,
+        "q_heads": 8,
+        "rope_dim": 128,
+        "rows": 32
+      }
+    }
+  ]
+}

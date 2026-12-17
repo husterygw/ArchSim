@@ -1,0 +1,9 @@
+{
+  "kind": "normalization",
+  "boundary": "kernel",
+  "workload": {
+    "op": "add_rmsnorm",
+    "rows": 128,
+    "width": 7168
+  }
+}

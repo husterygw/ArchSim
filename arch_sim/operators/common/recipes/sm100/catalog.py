@@ -9,7 +9,7 @@ from arch_sim.operators.gemm.recipes.sm100.dispatch import inventory, select
 from arch_sim.operators.moe.recipes.sm100 import fixed as grouped
 from arch_sim.operators.moe.recipes.sm100 import runtime as experts
 
-from . import production, workers
+from . import production, vector, workers
 from .compiled import coefficients
 from .matmul import stream_ns
 from .program import program
@@ -20,6 +20,7 @@ FIXED = {
     "moe": ("moe.sm100.grouped_fixed_bf16", grouped),
 }
 RUNNERS = {
+    vector.SCHEMA: vector.run,
     families.SCHEMA: families.run,
     attention.SCHEMA: attention.run,
     experts.MOE_LOW: experts.run,
@@ -39,6 +40,8 @@ __all__ = [
 
 
 def stage_recipe(p):
+    if p.kind in vector.KINDS:
+        return vector
     if p.kind == "gemm" and p.precision in linear.KINDS:
         return linear
     if p.kind == "moe" and p.precision in experts.DTYPES:

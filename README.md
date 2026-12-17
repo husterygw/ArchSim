@@ -1,6 +1,6 @@
 # ArchSim
 
-ArchSim 在 CPU 上预测一次 GEMM、Attention 或单个 rank 的 MoE 调用。B200 使用预先校准的参数。B300、DV100P 和 DV105 通过目标硬件规格重新计算资源供给与任务分配。输入应描述实际调用边界和精度。
+ArchSim 在 CPU 上预测单个 rank 上一次 GEMM、Attention、MoE、归一化、逐元素或 Embedding 调用。B200 使用预先校准的参数。B300、DV100P 和 DV105 通过目标硬件规格重新计算资源供给与任务分配。输入应描述实际调用边界和精度。
 
 校准和 GPU 探针均在本仓库内运行，无需把三个原算子工程放在相邻目录。用 `python -m harness.calibrate --out outputs/b200` 可从留存的测量和组件数据生成独立配置。只做预测时无需校准或 GPU。详见[校准与复现](docs/calibration.md)。
 
@@ -17,6 +17,7 @@ from arch_sim import ArchSim
 
 sim = ArchSim("b200")
 latency_s = sim.gemm(128, 4096, 7168, dtype="fp8")
+norm_s = sim.norm(128, 7168, residual=True)
 
 target = ArchSim("dv105", scenario=True)
 target_s = target.gemm(128, 4096, 7168, dtype="fp8")
@@ -41,6 +42,7 @@ archsim predict-target --problem configs/workloads/fp8_block.json --source-profi
 
 | 调用 | 输入示例，位于 configs/workloads | 配置，位于 profiles/sm100/b200 |
 |---|---|---|
+| BF16 通用算子 | vector_norm.json | common/vector.json |
 | 固定 BF16 模板 | gemm.json、attention.json、moe.json | common/fixed.json |
 | BF16 库、稀疏 DSA、专家 | production_gemm.json、production_dsa.json、production_moe.json | common/production.json |
 | 低精度 Linear | fp8.json、fp8_block.json、nvfp4.json | gemm/同名文件 |
@@ -52,6 +54,7 @@ archsim predict-target --problem configs/workloads/fp8_block.json --source-profi
 
 先读[执行架构](docs/architecture.md)，再按需查看 [GEMM](docs/gemm.md)、[Attention](docs/attention.md)、[MoE](docs/moe.md)、[校准与复现](docs/calibration.md)和[跨芯片迁移](docs/transfer.md)。
 
+- [通用算子原理与接口](docs/vector.md)和[实测对照](reports/vector.md)覆盖归一化、旋转编码、激活、门控、加法和查表。接入前请核对 [vLLM 融合边界](docs/fusion.md)。
 - [本地 B200 实测对照](reports/accuracy.md)按边界、精度和执行分支分别计算 P50 与 P90。
 - [参数报告](reports/parameters.md)区分全局存储量、单次调用和敏感性，附有单次 MoE 内部的重叠观测。
 - [跨芯片对照](reports/transfer.md)使用独立归档，保留两种 B300 情景及其误差。DV 暂无实测。

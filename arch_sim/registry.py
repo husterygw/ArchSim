@@ -12,7 +12,14 @@ from .hardware.registry import DEFAULT_DEVICE, verify_source
 from .operators import moe
 from .operators.recipes import recipes
 
-BOUNDARIES = {"gemm": "fixed", "attention": "core", "moe": moe.LOCAL}
+BOUNDARIES = {
+    "gemm": "fixed",
+    "attention": "core",
+    "moe": moe.LOCAL,
+    "normalization": "kernel",
+    "elementwise": "kernel",
+    "embedding": "kernel",
+}
 
 
 def problem(spec):
@@ -41,7 +48,7 @@ def lower(spec, *, device=DEFAULT_DEVICE, recipe=None, mode="native", profile=No
         from .hardware.profile import inspect
 
         config = inspect(profile) if profile else None
-        if p.kind == "gemm":
+        if p.kind == "gemm" or stage is catalog.vector:
             return stage.lower(p, hw, config, recipe, mode)
         if p.kind == "moe":
             return stage.build(p, hw, profile, config, recipe, mode)[0]

@@ -110,6 +110,11 @@ def bind(inputs, hw, profile, spec, *, detail=True):
             limit = resource_model(hw).slots(hw.sm_count, kernel.width)
             if not detail:
                 continue
+            if p.kind == "attention":
+                from ..operators.attention.selection import fixed_stage
+
+                stages[kernel.label] = fixed_stage(kernel, limit, registers)
+                continue
             slots = min(limit, kernel.workers or limit)
             stages[kernel.label] = {
                 "template": kernel.template,
@@ -152,7 +157,13 @@ def duration(r):
 
 
 def compute(inputs, source, spec, factor=1.0, sensitivity=False, solver="reference"):
-    hw, doc, rules = map_profile(source, spec, factor, required=inputs[0][1].required_capabilities)
+    hw, doc, rules = map_profile(
+        source,
+        spec,
+        factor,
+        required=inputs[0][1].required_capabilities,
+        attention=inputs[0][0].kind == "attention",
+    )
     calls, programs, plans, allocated = bind(inputs, hw, doc, spec)
     r = simulate(calls, programs, hw, doc, solver=solver)
     r.update(
@@ -167,6 +178,10 @@ def compute(inputs, source, spec, factor=1.0, sensitivity=False, solver="referen
         r.update(
             plan_hash=calls[0].plan.plan_hash, work=plans["call"]["work"], boundary=calls[0].plan.boundary
         )
+    if inputs[0][0].kind == "attention":
+        from ..operators.attention.selection import fixed
+
+        r["recipe_selection"] = fixed(plans["call"]["recipe"], plans["call"]["stages"])
     if recipes().production.matches(inputs[0][0]):
         production.annotate(r, *inputs[0], hw, hw == source_device())
     if sensitivity:

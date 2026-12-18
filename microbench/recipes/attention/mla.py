@@ -273,3 +273,19 @@ def collect(rows, out, repeats, pages, cache_bytes=None):
                 [round(r["busy_us"], 3) for r in results],
                 flush=True,
             )
+
+
+if __name__ == "__main__":
+    import argparse
+
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("cohort", choices=("holdout", "attribution"))
+    cli.add_argument("group", nargs=3, metavar="DTYPE", help="projection, KV and attention compute types")
+    cli.add_argument("out", type=Path)
+    args = cli.parse_args()
+    with gzip.open(f"data/raw/b200/validation/mla_{args.cohort}.json.gz") as f:
+        cases = [row["case"] for row in json.load(f)]
+    rows = [c for c in cases if [c["gemm"], c["cache"], c["compute"]] == args.group]
+    if not rows:
+        cli.error("no cases for this precision group")
+    collect(rows, args.out, 3, 32, 2 << 30)

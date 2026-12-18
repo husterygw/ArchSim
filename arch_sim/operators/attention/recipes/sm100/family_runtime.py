@@ -19,7 +19,7 @@ from arch_sim.operators.attention.recipes.sm100.families.compile import FAMILIES
 from arch_sim.operators.common import Unsupported
 
 from .critical import compile_work
-from .families.compile import components
+from .families.compile import resident_components
 
 POLICY = "native.attention.family"
 
@@ -50,7 +50,7 @@ def prepare(q, p, d, *, source=None, prepared=None):
         r, raw = compile_work(w, b, p, source or source_spec(), d, prepared=prepared)
     except (IndexError, AttributeError, StopIteration) as e:
         raise ValueError("invalid request geometry") from e
-    tensors, initial, nodes, ops, epochs = bind(w, b, r, raw)
+    tensors, initial, nodes, ops, epochs, storage = bind(w, b, r, raw, compact=prepared is not None)
     if "state_versions" in q.workload:
         snapshots = q.workload["state_versions"]
         required = {item["id"]: {} for item in w["requests"]}
@@ -65,29 +65,31 @@ def prepare(q, p, d, *, source=None, prepared=None):
                 type(actual.get(k)) is not int or actual[k] != v for k, v in expected.items()
             ):
                 raise ValueError("missing or stale state version for " + rid)
-    if sum(t.storage_bytes for t in tensors) > d["memory_capacity_bytes"]:
+    if prepared is not None and storage > source["memory_capacity_bytes"]:
+        raise Unsupported("state and weights exceed source capacity")
+    storage += r["recipe_selection"].get("workspace_bytes", 0)
+    r["recipe_selection"]["storage_bytes"] = storage
+    if storage > d["memory_capacity_bytes"]:
         raise Unsupported("state and weights exceed capacity")
     return r, raw, tensors, initial, nodes, ops, epochs
 
 
 def prepare_services(profile, source, device):
     return {
-        key: components(profile, key, source, device)
+        key: resident_components(profile, key, source, device)
         for key in FAMILIES
         if key != "deepseek_v41" or "v41_mxfp8_nvfp4" not in device.get("unverified_protocols", ())
     }
 
 
 def latency_us(q, profile, source, device, prepared):
-    _, _, ts, initial, nodes, ops, _ = prepare(
+    _, _, _, initial, nodes, ops, _ = prepare(
         q, profile, device, source=source, prepared=prepared.get(q.workload["family"])
     )
-    if sum(t.storage_bytes for t in ts) > source["memory_capacity_bytes"]:
-        raise Unsupported("state and weights exceed source capacity")
     if ops:
         replay = State(initial)
-        for key, (action, ref) in ops.items():
-            replay.apply(EventSpec(key, action, state=ref))
+        for action, ref in ops.values():
+            replay.transition(action, ref, record=False)
     return max(fast(nodes)[1]) / 1000
 
 
@@ -151,6 +153,8 @@ def coefficients(p, w, b):
             elif isinstance(v, (dict, list)):
                 yield from walk(v, key)
 
+    if group in ("v4", "v41"):
+        yield from walk(p["tile_rates"], "tile_rates")
     if b == "module" and group in p.get("batch", {}):
         yield from walk(p["batch"][group], group + ".batch")
         if group in p.get("critical", {}):
@@ -199,6 +203,8 @@ def scale(d, ratio, axis="all"):
     ):
         if axis in ("all", kind):
             scaled[key] *= ratio
+    if axis in ("tensor", "all"):
+        scaled["tensor_factor"] = ratio
     return scaled
 
 
@@ -320,6 +326,10 @@ def transfer(q, path, d, notes, solver, sensitivity):
     result = estimate(q, p, plan, compiled, d, solver, "summary", sensitivity)
     us = result["latency_us"]
     src = base[0]["latency_us"]
+    selection = result["recipe_selection"]
+    selection["source_recipe"] = base[0]["recipe_selection"]["target_recipe"]
+    if selection["target_recipe"] != selection["source_recipe"]:
+        selection["reason"] = "prefill backend or value partition changed with target SM budget"
     scenarios = {"center": us}
     if other:
         for key, rate in (("low", 0.8), ("high", 1.2)):
@@ -327,11 +337,11 @@ def transfer(q, path, d, notes, solver, sensitivity):
                 "latency_us"
             ]
         result["assumptions"] += [
-            "retained B200 kernel, indexer and graph overheads",
-            "target rates and capacity, fixed B200 layout",
+            "B200 family, target resource admission and scheduling",
+            "target rates and capacity, fixed state layout",
             *notes[1:],
         ]
-        if q.boundary not in ("module", "core"):
+        if q.boundary not in ("module", "core") and "tile_pipelines" not in result:
             result["assumptions"].append(
                 "standalone stage service coefficients retained, only mapped geometry and memory rates vary"
             )

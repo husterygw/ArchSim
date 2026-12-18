@@ -2,6 +2,7 @@
   "bindings": {
     "hardware.memory": "packets",
     "projection.parameters": "projection",
+    "tile_rates": "attention_tile",
     "v41.v41_resources.parameters.aux.vector": "projection.vector",
     "v41.v41_resources.parameters.graph.join": "projection.join",
     "v41.v41_resources.parameters.graph.launch": "projection.launch",
@@ -220,7 +221,33 @@
     },
     "launch_us": 3.3039999
   },
-  "profile_id": "cfd164a7c90358da99e3d0def5236c314c914215b6214f998db836b1992e8428",
+  "peaks": {
+    "b200": {
+      "fp4": 9000000000000000.0,
+      "fp8": 4500000000000000.0,
+      "sha256": "f7a8662cecdca77522fda5c8acdd1931db959a719e1d3f4f78fb4f78fa2d0c02",
+      "source": "b200.json"
+    },
+    "b300": {
+      "fp4": 1.4e+16,
+      "fp8": 4500000000000000.0,
+      "sha256": "0822f2d16aae23029018fd5727945a61431567e7c2669d83a10133fa8d35555c",
+      "source": "b300.json"
+    },
+    "dv100p": {
+      "fp4": 2400000000000000.0,
+      "fp8": 1200000000000000.0,
+      "sha256": "ed5eff289133c8a105cc96e952a9060c7f162cd4348492a79193b7dbcaeae4cc",
+      "source": "dv100p.json"
+    },
+    "dv105": {
+      "fp4": 1200000000000000.0,
+      "fp8": 600000000000000.0,
+      "sha256": "7974b2ac2c3b8a1c21923479d6c1c7b1f1d531c17fd673be0fa3f0c72e5e2791",
+      "source": "dv105.json"
+    }
+  },
+  "profile_id": "aa157c9dc19fcf0a5b49d885d71f23365f4b43ff292f5db1159b7c8eef68e149",
   "projection": {
     "id": "3944e90f2bd9455fb756316c646c20c51bfb24a082664656b7f261db9c17cbca",
     "l2_bytes": 132644864,

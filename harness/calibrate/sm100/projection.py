@@ -3,6 +3,7 @@
 import gzip
 import json
 from hashlib import sha256
+from math import isfinite
 from statistics import median
 
 from arch_sim.core.codec import load as read
@@ -101,3 +102,36 @@ def build():
         },
     }
     return dict(doc, id=digest(doc))
+
+
+def packed_rates():
+    """Residual-free slopes for the two fused quantizers. Units are elements/us/SM."""
+    with gzip.open(RAW / "worker.json.gz") as src:
+        rows = json.load(src)
+    rates = {}
+    for dtype, signature in (
+        ("fp8_block", "per_token_group_quant_8bit_packed_register_kernel"),
+        ("nvfp4", "vllm::cvt_fp16_to_fp4"),
+    ):
+        times = {}
+        for obs in rows[dtype]:
+            m, _, k = obs["mnk"]
+            q = obs["quant"]
+            if (
+                obs["dtype"] != dtype
+                or signature not in q["kernel"]
+                or q["sm_mhz"] != [1965, 1965]
+                or len(q["samples_us"]) != 5
+                or not all(isfinite(v) and v > 0 for v in q["samples_us"])
+                or (m, k) in times
+            ):
+                raise ValueError("invalid packed quantization probe")
+            times[m, k] = median(q["samples_us"])
+        if len(times) != 76 or not all((m, k) in times for m in (768, 3072) for k in (7168, 16384)):
+            raise ValueError("incomplete packed quantization grid")
+        # Wide reductions saturate the grid. Differencing cancels graph launch and fill.
+        slopes = [(times[3072, k] - times[768, k]) / ((3072 - 768) * k) for k in (7168, 16384)]
+        if min(slopes) <= 0:
+            raise ValueError("unresolved quantizer service")
+        rates[dtype] = 1 / (gemm.SMS * median(slopes))
+    return rates, digest(rows)

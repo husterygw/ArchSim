@@ -29,7 +29,8 @@ def weights(w):
             yield name, "bf16", n, k, 1
 
 
-def bind(w, b, result, raw):
+def bind(w, b, result, raw, *, compact=False):
+    storage = 0
     nodes = []
     operations = {}
     tensors = []
@@ -43,7 +44,11 @@ def bind(w, b, result, raw):
     ratio = w.get("compress_ratio", {"csa": 4, "hca": 128}.get(w.get("variant"), 0))
     mode = w.get("mode", "full" if ratio else "swa")
 
-    def tensor(key, size, fmt="uint8", version=0, shape=None, scales=()):
+    def tensor(key, size, fmt="uint8", version=0, shape=None, scales=(), *, weight=False):
+        nonlocal storage
+        storage += size
+        if compact:
+            return None if weight else TensorRef(key, key, version=version)
         ref = TensorRef(key, key, version=version)
         shape = shape or (size,)
         tensors.append(TensorDesc(ref, shape, shape, size, fmt, scale_refs=scales))
@@ -54,28 +59,36 @@ def bind(w, b, result, raw):
             refs = ()
             if fmt != "bf16":
                 size = g * n * k // 32 if fmt == "mxfp8" else g * ceil(n / 128) * ceil(k / 128)
-                refs = (tensor(key + ".scale", size, "ue8m0"),)
+                refs = (tensor(key + ".scale", size, "ue8m0", weight=True),)
             tensor(
                 key + ".weight",
                 g * n * k * (2 if fmt == "bf16" else 1),
                 "bf16" if fmt == "bf16" else "e4m3",
                 shape=(g, n, k),
                 scales=refs,
+                weight=True,
             )
 
     def action(what, ref, deps):
+        if compact:
+            # The transition takes zero time. Keep its validation and forward
+            # all predecessors, including the barriers between chunk steps.
+            operations[len(operations)] = (what, ref)
+            return deps
         key = f"state.{len(operations)}.{ref.tensor_id}.{what}"
         operations[key] = (what, ref)
         nodes.append((key, 0.0, deps))
         return (len(nodes) - 1,)
 
     def write(ref, ver, deps, decision="commit"):
-        updated = replace(ref, version=ver)
+        updated = TensorRef(ref.tensor_id, ref.allocation_id, ref.generation, ver)
         return action(decision, updated, action("publish", updated, deps))
 
     def join(name, parents):
         if not parents:
             return ()
+        if compact:
+            return tuple(dict.fromkeys(parents))
         nodes.append((name, 0.0, tuple(dict.fromkeys(parents))))
         return (len(nodes) - 1,)
 
@@ -88,7 +101,8 @@ def bind(w, b, result, raw):
         rid = r["id"]
         p = r.get("past_tokens", 0)
         q = r.get("query_tokens", result.get("query_tokens", 1))
-        epochs[rid] = {}
+        if not compact:
+            epochs[rid] = {}
 
         def state(
             key,
@@ -105,7 +119,8 @@ def bind(w, b, result, raw):
             ref = tensor(f"r{i}.{key}", amount, fmt, ver, shape)
             initial.append(ref)
             before.extend(action("read", ref, ()))
-            epochs[rid][key] = ver if after is None else after
+            if not compact:
+                epochs[rid][key] = ver if after is None else after
             if after is not None and after > ver:
                 writes.setdefault(stage, []).append((ref, after, read_after))
             return ref
@@ -216,6 +231,12 @@ def bind(w, b, result, raw):
     step = 0
     barrier = ()
     for i, (key, ns, parents) in enumerate(raw):
+        if compact and not split:
+            # With no inter-step barrier there is no change to the raw DAG.
+            nodes.append((key, round(ns * 2**24) / 2**24, parents))
+            if key in writes:
+                publish(key, ())
+            continue
         leaves.difference_update(parents)
         deps = tuple(j for p in parents for j in remap[p]) if parents else start
         if split:
@@ -228,7 +249,7 @@ def bind(w, b, result, raw):
             deps = tuple(dict.fromkeys(deps + barrier))
         nodes.append((key, round(ns * 2**24) / 2**24, deps))
         remap[i] = publish(key, (len(nodes) - 1,))
-    tail = join("completed", [j for i in sorted(leaves) for j in remap[i]])
+    tail = () if compact else join("completed", [j for i in sorted(leaves) for j in remap[i]])
     if reads:
         slots = []
         for ref, (ver, j, take) in reads.items():
@@ -238,4 +259,4 @@ def bind(w, b, result, raw):
     publish("finish", tail)
     if writes:
         raise ValueError("unbound state publication " + str(list(writes)))
-    return tuple(tensors), tuple(initial), nodes, operations, epochs
+    return tuple(tensors), tuple(initial), nodes, operations, epochs, storage

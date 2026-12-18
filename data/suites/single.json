@@ -31,15 +31,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 19.176843328461505,
+        "latency_us": 19.46977264468564,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 21.22209852285532,
+        "latency_us": 22.167446950405818,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 24.934224426398156,
+        "latency_us": 25.4275936912449,
         "status": "estimated"
       }
     }
@@ -76,15 +76,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 24.740025097918277,
+        "latency_us": 24.780552969968422,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 25.11848484799093,
+        "latency_us": 25.23269976013229,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 26.877550235959554,
+        "latency_us": 26.991765148100914,
         "status": "estimated"
       }
     }
@@ -121,15 +121,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 19.875605179070618,
+        "latency_us": 19.905720625268273,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 20.72707214708734,
+        "latency_us": 20.72801873125576,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 31.229024120263208,
+        "latency_us": 31.22997070443162,
         "status": "estimated"
       }
     }
@@ -166,15 +166,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 21.782432913152665,
+        "latency_us": 21.813556013465064,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 22.16089266322532,
+        "latency_us": 22.24860321865119,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 26.05115805119393,
+        "latency_us": 26.138868606619805,
         "status": "estimated"
       }
     }
@@ -398,7 +398,7 @@
     "recipe": "attention.sm100.mla.chunk.forward_mha",
     "targets": {
       "b200": {
-        "latency_us": 44.85830604526917,
+        "latency_us": 44.858306045269174,
         "status": "estimated"
       },
       "b300_148": {
@@ -420,7 +420,7 @@
     }
   },
   "attention_dense_bf16_core": {
-    "api": 5,
+    "api": 8,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -456,15 +456,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 7.347795936663194,
+        "latency_us": 7.420073862246981,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 7.380816891726895,
+        "latency_us": 7.664378979913417,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 7.46387798886501,
+        "latency_us": 7.950186371733313,
         "status": "estimated"
       }
     }
@@ -520,7 +520,7 @@
     }
   },
   "attention_dense_fp8_core": {
-    "api": 5,
+    "api": 11,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -548,23 +548,23 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 6.513670411652589,
+        "latency_us": 6.513670411652587,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 6.513670411652589,
+        "latency_us": 6.513670411652587,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 6.535647283614058,
+        "latency_us": 6.576034466881642,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 6.57563722609134,
+        "latency_us": 6.726149788028342,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 6.57563722609134,
+        "latency_us": 6.819296441877238,
         "status": "estimated"
       }
     }
@@ -663,23 +663,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 80.3149685137781,
+        "latency_us": 80.63945157155761,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 80.12587812423122,
+        "latency_us": 80.45200065627877,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 87.83277848085197,
+        "latency_us": 88.33505355775871,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 228.6167076276829,
+        "latency_us": 229.6094165909615,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 583.6390324494358,
+        "latency_us": 586.2152345281457,
         "status": "estimated"
       }
     }
@@ -735,7 +735,7 @@
     }
   },
   "attention_mla_paged_bf16_core": {
-    "api": 5,
+    "api": 8,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -769,15 +769,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 19.739296710248944,
+        "latency_us": 19.934100272800677,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 19.745521238249122,
+        "latency_us": 20.813666487277057,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 19.8287027170286,
+        "latency_us": 22.2146988814881,
         "status": "estimated"
       }
     }
@@ -869,7 +869,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 13.445274940953766,
+        "latency_us": 13.445274940953768,
         "status": "estimated"
       },
       "dv105": {
@@ -921,7 +921,7 @@
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 34.35035696988282,
+        "latency_us": 34.350356969882824,
         "status": "estimated"
       }
     }
@@ -1013,7 +1013,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 13.445274940953766,
+        "latency_us": 13.445274940953768,
         "status": "estimated"
       },
       "dv105": {
@@ -1065,7 +1065,7 @@
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 34.35035696988282,
+        "latency_us": 34.350356969882824,
         "status": "estimated"
       }
     }
@@ -1117,7 +1117,7 @@
   },
   "core/prepared/gdn_decode": {
     "api": 5,
-    "end": 2,
+    "end": 4,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -1139,23 +1139,23 @@
     "recipe": "attention.sm100.gdn.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 4.140864850044251,
+        "latency_us": 3.9829823699593545,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 4.140864850044251,
+        "latency_us": 3.9829823699593545,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 4.098799987733364,
+        "latency_us": 4.302986838400364,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 4.617599956691265,
+        "latency_us": 5.5517889729738235,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 4.617599956691265,
+        "latency_us": 5.5517889729738235,
         "status": "estimated"
       }
     }
@@ -1574,7 +1574,7 @@
   },
   "core/prepared/kda_decode": {
     "api": 4,
-    "end": 3,
+    "end": 4,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -1596,23 +1596,23 @@
     "recipe": "attention.sm100.kda.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 6.378887550890446,
+        "latency_us": 5.594887576699257,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 6.378887550890446,
+        "latency_us": 5.594887576699257,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 6.3731929893493655,
+        "latency_us": 6.042370827019215,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 6.796418660998344,
+        "latency_us": 7.386263742566109,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 6.796418660998344,
+        "latency_us": 7.386263742566109,
         "status": "estimated"
       }
     }
@@ -2031,7 +2031,7 @@
   },
   "core/vllm_worker/gdn_decode": {
     "api": 8,
-    "end": 4,
+    "end": 7,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -2053,23 +2053,23 @@
     "recipe": "attention.sm100.gdn.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 5.359688508868217,
+        "latency_us": 5.762670860111713,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 5.358936767458916,
+        "latency_us": 5.761919118702411,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 5.409632659733296,
+        "latency_us": 6.132619479358196,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 7.48338466745615,
+        "latency_us": 7.92744530659914,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 13.129994108200073,
+        "latency_us": 13.50841706430912,
         "status": "estimated"
       }
     }
@@ -2488,7 +2488,7 @@
   },
   "core/vllm_worker/kda_decode": {
     "api": 7,
-    "end": 4,
+    "end": 7,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -2510,23 +2510,23 @@
     "recipe": "attention.sm100.kda.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 9.310764048457147,
+        "latency_us": 9.556207933425902,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 9.30701656484604,
+        "latency_us": 9.552460449695587,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 9.496922231018543,
+        "latency_us": 10.109459086835384,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 15.292151378512383,
+        "latency_us": 16.09626087343693,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 32.82752054017782,
+        "latency_us": 32.851500877022744,
         "status": "estimated"
       }
     }
@@ -7976,7 +7976,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 11.1724314994812,
+        "latency_us": 11.209077616751195,
         "status": "estimated"
       },
       "dv100p": {
@@ -8159,15 +8159,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 16.972503284811975,
+        "latency_us": 17.071378667116164,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 23.274927179157736,
+        "latency_us": 24.19253400349617,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 23.274927179157736,
+        "latency_us": 25.814504360973835,
         "status": "estimated"
       }
     }
@@ -8197,23 +8197,23 @@
     "recipe": "attention.sm100.deepseek_v4.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 90.89514342772961,
+        "latency_us": 90.4723232511282,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 90.84785368287564,
+        "latency_us": 90.42503350627422,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 95.36636285233497,
+        "latency_us": 95.00813534098863,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 152.164426553905,
+        "latency_us": 152.22496545273066,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 260.74277351731064,
+        "latency_us": 261.5682148479223,
         "status": "estimated"
       }
     }
@@ -8252,7 +8252,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 144.20564798003434,
+        "latency_us": 143.01518711960315,
         "status": "estimated"
       },
       "dv100p": {
@@ -8546,15 +8546,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 12.811039964437485,
+        "latency_us": 12.90991534680128,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 18.161324532628058,
+        "latency_us": 19.0789313570261,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 23.308791713237763,
+        "latency_us": 25.848368895053863,
         "status": "estimated"
       }
     }
@@ -9066,7 +9066,7 @@
   },
   "group/gdn_decode": {
     "api": 13,
-    "end": 9,
+    "end": 12,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -9088,23 +9088,23 @@
     "recipe": "attention.sm100.gdn.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 51.07336669772863,
+        "latency_us": 51.47634904897213,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 50.93752004402876,
+        "latency_us": 51.34050239527225,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 52.48867301845551,
+        "latency_us": 53.21165983808041,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 127.8454374024272,
+        "latency_us": 128.2894980415702,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 314.40429194933176,
+        "latency_us": 314.7827149054408,
         "status": "estimated"
       }
     }
@@ -9371,15 +9371,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 11.162800815045834,
+        "latency_us": 11.26167619740963,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 16.08514464765787,
+        "latency_us": 17.002751472055913,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 21.232611828267576,
+        "latency_us": 23.772189010083675,
         "status": "estimated"
       }
     }
@@ -9465,7 +9465,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 48.98366148924828,
+        "latency_us": 49.020307606518266,
         "status": "estimated"
       },
       "dv100p": {
@@ -9512,7 +9512,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 6.00500775796175,
+        "latency_us": 6.041653875231743,
         "status": "estimated"
       },
       "dv100p": {
@@ -9527,7 +9527,7 @@
   },
   "group/kda_decode": {
     "api": 10,
-    "end": 7,
+    "end": 10,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -9549,23 +9549,23 @@
     "recipe": "attention.sm100.kda.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 161.74466194480658,
+        "latency_us": 161.99010582977533,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 160.8490451192856,
+        "latency_us": 161.09448900413514,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 162.9364809294343,
+        "latency_us": 163.54901778525115,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 637.971029866457,
+        "latency_us": 638.7751393613815,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 1849.8525240198373,
+        "latency_us": 1849.8765043566823,
         "status": "estimated"
       }
     }
@@ -9878,7 +9878,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 9.8538464179039,
+        "latency_us": 9.951217524468898,
         "status": "estimated"
       },
       "dv100p": {
@@ -9924,7 +9924,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 19.15924533390999,
+        "latency_us": 19.253225850701334,
         "status": "estimated"
       },
       "dv100p": {
@@ -9970,7 +9970,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 17.232064565479757,
+        "latency_us": 17.327135523200035,
         "status": "estimated"
       },
       "dv100p": {
@@ -10473,15 +10473,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 7.935542204618454,
+        "latency_us": 8.03441758698225,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 9.84235296523571,
+        "latency_us": 10.75995978963375,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 9.84235296523571,
+        "latency_us": 12.381930147051811,
         "status": "estimated"
       }
     }
@@ -10511,23 +10511,23 @@
     "recipe": "attention.sm100.deepseek_v4.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 77.59052132856846,
+        "latency_us": 77.16770115196705,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 77.54327862119675,
+        "latency_us": 77.12045844459534,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 81.12481231045723,
+        "latency_us": 80.76658479917049,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 129.10120771753787,
+        "latency_us": 129.16174661630393,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 219.60783655685185,
+        "latency_us": 220.43327788740396,
         "status": "estimated"
       }
     }
@@ -10565,15 +10565,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 60.99743056631088,
+        "latency_us": 61.096305948674676,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 103.81377100545168,
+        "latency_us": 104.73137782984972,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 183.13179409098626,
+        "latency_us": 185.67137127280236,
         "status": "estimated"
       }
     }
@@ -10612,7 +10612,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 144.33868917930127,
+        "latency_us": 143.1476123904586,
         "status": "estimated"
       },
       "dv100p": {
@@ -10659,7 +10659,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 95.967317140162,
+        "latency_us": 94.77624035131932,
         "status": "estimated"
       },
       "dv100p": {
@@ -10706,7 +10706,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 76.61051890295744,
+        "latency_us": 75.41944211411476,
         "status": "estimated"
       },
       "dv100p": {
@@ -10753,7 +10753,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 95.85944374144077,
+        "latency_us": 94.66947243607044,
         "status": "estimated"
       },
       "dv100p": {
@@ -10800,7 +10800,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 74.47513157045842,
+        "latency_us": 73.28516026508808,
         "status": "estimated"
       },
       "dv100p": {
@@ -10847,7 +10847,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 66.2790047032237,
+        "latency_us": 65.09177983343601,
         "status": "estimated"
       },
       "dv100p": {
@@ -12609,15 +12609,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 13.008511725391568,
+        "latency_us": 13.043418993564828,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 20.317512619835114,
+        "latency_us": 21.084519196806667,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 25.12631206593014,
+        "latency_us": 25.943977902267367,
         "status": "estimated"
       }
     }
@@ -12709,15 +12709,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 12.293322440375984,
+        "latency_us": 12.328229708549246,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 12.421805370310492,
+        "latency_us": 12.574367672274597,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 14.826205093358006,
+        "latency_us": 15.004097025004947,
         "status": "estimated"
       }
     }
@@ -12988,7 +12988,7 @@
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 2139.6602603887923,
+        "latency_us": 2139.660260388793,
         "status": "estimated"
       }
     }
@@ -13032,7 +13032,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 168.0637749542236,
+        "latency_us": 168.06377495422362,
         "status": "estimated"
       },
       "dv105": {
@@ -13128,7 +13128,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 403.64333525941663,
+        "latency_us": 403.6433352594167,
         "status": "estimated"
       },
       "dv105": {
@@ -13276,7 +13276,7 @@
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 2139.6602603887923,
+        "latency_us": 2139.660260388793,
         "status": "estimated"
       }
     }
@@ -13320,7 +13320,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 168.0637749542236,
+        "latency_us": 168.06377495422362,
         "status": "estimated"
       },
       "dv105": {
@@ -13368,11 +13368,11 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 1988.650496481605,
+        "latency_us": 1988.6504964816052,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 3695.3063975129057,
+        "latency_us": 3695.306397512906,
         "status": "estimated"
       }
     }
@@ -13416,7 +13416,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 403.23237896682394,
+        "latency_us": 403.232378966824,
         "status": "estimated"
       },
       "dv105": {
@@ -13426,7 +13426,7 @@
     }
   },
   "worker/dense_bf16/b1/long/after_kv_write": {
-    "api": 6,
+    "api": 10,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -13455,29 +13455,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 9.602228180514631,
+        "latency_us": 9.602228180514635,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 9.586703006847316,
+        "latency_us": 9.586703006847317,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 9.602228180514631,
+        "latency_us": 9.674506106098418,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 17.697409370793686,
+        "latency_us": 17.980971458980207,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 38.48793342991677,
+        "latency_us": 38.97424181278507,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b1/long/cold": {
-    "api": 5,
+    "api": 9,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -13506,29 +13506,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 10.354813537342272,
+        "latency_us": 10.354813537342276,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 10.339284587179295,
+        "latency_us": 10.339284587179298,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 10.354813537342272,
+        "latency_us": 10.427091462926063,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 18.45197391330252,
+        "latency_us": 18.73553600148904,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 39.24755526361002,
+        "latency_us": 39.73386364647832,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b1/long/warm": {
-    "api": 2,
+    "api": 6,
     "end": 2,
     "problem": {
       "boundary": "core",
@@ -13557,29 +13557,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 8.426216203505257,
+        "latency_us": 8.42621620350526,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 8.426216203505257,
+        "latency_us": 8.42621620350526,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 8.426216203505257,
+        "latency_us": 8.498494129089046,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 9.678713711620588,
+        "latency_us": 9.962275799807115,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 9.678713711620588,
+        "latency_us": 10.165022094488892,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b16/long/after_kv_write": {
-    "api": 6,
+    "api": 10,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -13683,7 +13683,7 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 44.598358583037964,
+        "latency_us": 44.59835858303797,
         "status": "estimated"
       },
       "b300_148": {
@@ -13691,21 +13691,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 44.598358583037964,
+        "latency_us": 44.670636508621755,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 174.23449513640077,
+        "latency_us": 174.51805722458738,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 505.5882135391604,
+        "latency_us": 506.07452192202857,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b16/long/cold": {
-    "api": 5,
+    "api": 9,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -13809,29 +13809,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 45.35972429228023,
+        "latency_us": 45.35972429228021,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 45.112227872562116,
+        "latency_us": 45.1122278725621,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 45.35972429228023,
+        "latency_us": 45.43200221786399,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 175.02752781654215,
+        "latency_us": 175.3110899047287,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 506.46216287825234,
+        "latency_us": 506.9484712611205,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b16/long/warm": {
-    "api": 5,
+    "api": 9,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -13935,29 +13935,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 45.35972429228023,
+        "latency_us": 45.35972429228021,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 45.112227872562116,
+        "latency_us": 45.1122278725621,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 45.35972429228023,
+        "latency_us": 45.43200221786399,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 175.02752781654215,
+        "latency_us": 175.3110899047287,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 506.46216287825234,
+        "latency_us": 506.9484712611205,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b4/long/after_kv_write": {
-    "api": 6,
+    "api": 10,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -14001,7 +14001,7 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 16.495203510629203,
+        "latency_us": 16.495203510629207,
         "status": "estimated"
       },
       "b300_148": {
@@ -14009,21 +14009,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 16.495203510629203,
+        "latency_us": 16.8736481015092,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 48.87324195885487,
+        "latency_us": 49.14302818476806,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 131.71167155954478,
+        "latency_us": 132.18420408013972,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b4/long/cold": {
-    "api": 5,
+    "api": 9,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -14067,29 +14067,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 17.249544937939763,
+        "latency_us": 17.249544937939767,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 17.187670833010237,
+        "latency_us": 17.18767083301024,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 17.249544937939763,
+        "latency_us": 17.627989528819764,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 49.635500128890214,
+        "latency_us": 49.905286354803394,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 132.49415889431776,
+        "latency_us": 132.96669141491273,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b4/long/warm": {
-    "api": 6,
+    "api": 10,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -14133,29 +14133,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 12.359601509133626,
+        "latency_us": 12.35960150913363,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 12.359601509133626,
+        "latency_us": 12.35960150913363,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 12.359601509133626,
+        "latency_us": 12.738046100013635,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 24.405851494792827,
+        "latency_us": 24.675637720706,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 57.51151174936036,
+        "latency_us": 57.98404426995531,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b8/long/after_kv_write": {
-    "api": 6,
+    "api": 10,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -14223,25 +14223,25 @@
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 25.959869660086255,
+        "latency_us": 25.95986966008626,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 26.08358765798002,
+        "latency_us": 26.155865583563795,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 90.8809921412514,
+        "latency_us": 90.48878099752089,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 256.55785134263124,
+        "latency_us": 256.3683864935824,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b8/long/cold": {
-    "api": 5,
+    "api": 9,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -14309,25 +14309,25 @@
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 26.71652230274209,
+        "latency_us": 26.716522302742096,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 26.840270512601144,
+        "latency_us": 26.91254843818492,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 91.65350848132208,
+        "latency_us": 91.26129733759156,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 257.3708260121772,
+        "latency_us": 257.1813611631284,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/b8/long/warm": {
-    "api": 5,
+    "api": 9,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -14395,25 +14395,25 @@
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 26.71652230274209,
+        "latency_us": 26.716522302742096,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 26.840270512601144,
+        "latency_us": 26.91254843818492,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 91.65350848132208,
+        "latency_us": 91.26129733759156,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 257.3708260121772,
+        "latency_us": 257.1813611631284,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/decode/core/bf16/auto/none/b16": {
-    "api": 6,
+    "api": 10,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -14516,7 +14516,7 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 6.685021545704698,
+        "latency_us": 6.685021545704699,
         "status": "estimated"
       },
       "b300_148": {
@@ -14524,21 +14524,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 6.685021545704698,
+        "latency_us": 6.757299471288485,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 8.132055868193564,
+        "latency_us": 8.415617956380089,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 11.935138838872367,
+        "latency_us": 12.42144722174067,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/decode/core/bf16/auto/none/b4": {
-    "api": 5,
+    "api": 8,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -14589,21 +14589,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 7.066317860105443,
+        "latency_us": 7.427542623143765,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 7.306307720385458,
+        "latency_us": 7.589869808571981,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 8.257078463055159,
+        "latency_us": 8.74338684592346,
         "status": "estimated"
       }
     }
   },
   "worker/dense_bf16/decode/core/bf16/auto/none/b8": {
-    "api": 6,
+    "api": 9,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -14674,15 +14674,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 7.093869584652135,
+        "latency_us": 7.166147510235922,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 7.815996644874448,
+        "latency_us": 7.437561363417294,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 9.71753813021385,
+        "latency_us": 9.541849143438476,
         "status": "estimated"
       }
     }
@@ -14963,7 +14963,7 @@
     }
   },
   "worker/dense_fp8/b1/long/after_kv_write": {
-    "api": 8,
+    "api": 14,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -14992,29 +14992,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 7.81740644210106,
+        "latency_us": 7.817406442101058,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 7.816753378733688,
+        "latency_us": 7.8167533787336865,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 7.936452919542305,
+        "latency_us": 7.9768401028098905,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 12.039142299454578,
+        "latency_us": 12.189654861391581,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 23.373718183700475,
+        "latency_us": 23.617377399486372,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b1/long/cold": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -15043,29 +15043,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 8.49026761812165,
+        "latency_us": 8.490267618121653,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 8.489373867843414,
+        "latency_us": 8.489373867843415,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 8.609083125594568,
+        "latency_us": 8.649470308862153,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 12.71304043649009,
+        "latency_us": 12.863552998427092,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 24.050373454251982,
+        "latency_us": 24.29403267003788,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b1/long/warm": {
-    "api": 3,
+    "api": 9,
     "end": 3,
     "problem": {
       "boundary": "core",
@@ -15094,29 +15094,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 7.488267466475528,
+        "latency_us": 7.488267466475527,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 7.488267466475528,
+        "latency_us": 7.488267466475527,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 7.568020656515618,
+        "latency_us": 7.608407839783202,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 8.444487486090022,
+        "latency_us": 8.595000048027025,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 8.444487486090022,
+        "latency_us": 8.688146701875924,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b16/long/after_kv_write": {
-    "api": 8,
+    "api": 14,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -15220,29 +15220,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 28.941771600546687,
+        "latency_us": 28.941771600546684,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 28.9313782287094,
+        "latency_us": 28.931378228709406,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 30.839118165211403,
+        "latency_us": 30.879505348478972,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 96.84398983457747,
+        "latency_us": 96.99450239651443,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 277.49137780241773,
+        "latency_us": 277.73503701820357,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b16/long/cold": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -15346,29 +15346,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 29.620050416876126,
+        "latency_us": 29.620050416876115,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 29.605806054465013,
+        "latency_us": 29.60580605446502,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 31.5137014620476,
+        "latency_us": 31.55408864531519,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 97.53886002714566,
+        "latency_us": 97.68937258908267,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 278.23036213124175,
+        "latency_us": 278.47402134702764,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b16/long/warm": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -15472,29 +15472,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 29.620050416876126,
+        "latency_us": 29.620050416876115,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 29.605806054465013,
+        "latency_us": 29.60580605446502,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 31.5137014620476,
+        "latency_us": 31.55408864531519,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 97.53886002714566,
+        "latency_us": 97.68937258908267,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 278.23036213124175,
+        "latency_us": 278.47402134702764,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b4/long/after_kv_write": {
-    "api": 8,
+    "api": 14,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -15542,25 +15542,25 @@
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 11.862444745989134,
+        "latency_us": 11.862444745989135,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 12.339379730114633,
+        "latency_us": 11.61777822434331,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 28.809601957341123,
+        "latency_us": 28.946573879926092,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 73.97144894930119,
+        "latency_us": 74.20156752573506,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b4/long/cold": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -15604,29 +15604,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 12.538987793030813,
+        "latency_us": 12.538987793030815,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 12.535426702428039,
+        "latency_us": 12.53542670242804,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 13.012400554323683,
+        "latency_us": 12.291554723456732,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 29.487694505483166,
+        "latency_us": 29.62466642806813,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 74.6605700315072,
+        "latency_us": 74.89068860794106,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b4/long/warm": {
-    "api": 3,
+    "api": 9,
     "end": 3,
     "problem": {
       "boundary": "core",
@@ -15670,29 +15670,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 10.055677946505226,
+        "latency_us": 10.055677946505227,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 10.055677946505226,
+        "latency_us": 10.055677946505227,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 10.373449411878969,
+        "latency_us": 9.949868966093012,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 13.865675223101498,
+        "latency_us": 15.943369179340907,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 13.865675223101498,
+        "latency_us": 16.036515833189807,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b8/long/after_kv_write": {
-    "api": 8,
+    "api": 14,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -15756,29 +15756,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 17.781587245326396,
+        "latency_us": 17.7815872453264,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 17.77639055940775,
+        "latency_us": 17.77639055940776,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 18.730260527658753,
+        "latency_us": 18.770647710926333,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 51.71203256893177,
+        "latency_us": 51.176335756902446,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 142.0357265528519,
+        "latency_us": 141.5931763946715,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b8/long/cold": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -15846,25 +15846,25 @@
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 18.44985447228556,
+        "latency_us": 18.449854472285566,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 19.403802176076855,
+        "latency_us": 19.444189359344435,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 52.39571766521586,
+        "latency_us": 51.860020853186555,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 142.74146871726393,
+        "latency_us": 142.29891855908355,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/b8/long/warm": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -15928,29 +15928,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 14.886042645954781,
+        "latency_us": 14.88604264595478,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 14.886042645954781,
+        "latency_us": 14.88604264595478,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.552583838012277,
+        "latency_us": 15.59297102127986,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 22.836370708553936,
+        "latency_us": 26.34256069115527,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 22.836370708553936,
+        "latency_us": 26.435707345004168,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/decode/core/fp8/auto/none/b16": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -16053,29 +16053,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 5.550905950991386,
+        "latency_us": 5.550905950991385,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 5.550905950991386,
+        "latency_us": 5.550905950991385,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 5.5731086292184076,
+        "latency_us": 5.6134958124859935,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 6.285710781259172,
+        "latency_us": 6.436223343196175,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 8.359075185285667,
+        "latency_us": 8.60273440107157,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/decode/core/fp8/auto/none/b4": {
-    "api": 5,
+    "api": 11,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -16118,29 +16118,29 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 6.137112035180284,
+        "latency_us": 6.137112035180283,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 6.137112035180284,
+        "latency_us": 6.137112035180283,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 6.159107781422548,
+        "latency_us": 6.583487149129647,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 6.2021222222575645,
+        "latency_us": 6.352634784194567,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 6.647062158997405,
+        "latency_us": 6.890721374783304,
         "status": "estimated"
       }
     }
   },
   "worker/dense_fp8/decode/core/fp8/auto/none/b8": {
-    "api": 7,
+    "api": 13,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -16203,23 +16203,23 @@
     "recipe": "attention.sm100.dense.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 6.167345570560052,
+        "latency_us": 6.167345570560051,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 6.167345570560052,
+        "latency_us": 6.167345570560051,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 6.189320531205001,
+        "latency_us": 6.229707714472586,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 6.41912269303649,
+        "latency_us": 5.896731297437906,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 7.455804895049738,
+        "latency_us": 7.026560153300049,
         "status": "estimated"
       }
     }
@@ -16500,8 +16500,8 @@
     }
   },
   "worker/mla_paged_bf16/b1/long/after_kv_write": {
-    "api": 6,
-    "end": 6,
+    "api": 12,
+    "end": 9,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -16527,30 +16527,30 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 21.661529913823063,
+        "latency_us": 23.410174406620392,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 21.661529913823063,
+        "latency_us": 23.410174406620392,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 22.055867751660898,
+        "latency_us": 24.21797789228032,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 34.72251516040868,
+        "latency_us": 38.475700952270344,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 34.72251516040868,
+        "latency_us": 47.05944787935761,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b1/long/cold": {
-    "api": 5,
-    "end": 5,
+    "api": 11,
+    "end": 8,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -16576,30 +16576,30 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 22.23852991382306,
+        "latency_us": 23.987174406620394,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 22.23852991382306,
+        "latency_us": 23.987174406620394,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 22.6328677516609,
+        "latency_us": 24.79497789228032,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 35.29951516040869,
+        "latency_us": 39.05270095227034,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 35.29951516040869,
+        "latency_us": 47.63644787935761,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b1/long/warm": {
-    "api": 3,
-    "end": 3,
+    "api": 9,
+    "end": 6,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -16625,29 +16625,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 15.103529913823065,
+        "latency_us": 16.852174406620396,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 15.103529913823065,
+        "latency_us": 16.852174406620396,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.497867751660902,
+        "latency_us": 17.659977892280324,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 28.16451516040869,
+        "latency_us": 31.917700952270344,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 28.16451516040869,
+        "latency_us": 40.50144787935761,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b16/long/after_kv_write": {
-    "api": 8,
+    "api": 12,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -16757,21 +16757,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.550865747267402,
+        "latency_us": 15.787241671910481,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 21.401067000362794,
+        "latency_us": 23.923107385162687,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 33.03030807892118,
+        "latency_us": 38.50093121325322,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b16/long/cold": {
-    "api": 8,
+    "api": 12,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -16881,21 +16881,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 16.04949985299179,
+        "latency_us": 16.285875777634867,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 21.90860744165255,
+        "latency_us": 24.424877605807566,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 33.56060633054079,
+        "latency_us": 39.03122946487283,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b16/long/warm": {
-    "api": 10,
+    "api": 13,
     "end": 10,
     "problem": {
       "boundary": "core",
@@ -16997,30 +16997,30 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 14.583290800409655,
+        "latency_us": 14.583290800409657,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 14.583290800409655,
+        "latency_us": 14.583290800409657,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 14.432647974326294,
+        "latency_us": 14.669023898969371,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 16.99535566517912,
+        "latency_us": 21.49638543966224,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 16.99535566517912,
+        "latency_us": 28.38975945884271,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b2/long/after_kv_write": {
-    "api": 6,
-    "end": 6,
+    "api": 12,
+    "end": 9,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -17051,30 +17051,30 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 30.560059827646135,
+        "latency_us": 33.4066425471191,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 30.560059827646135,
+        "latency_us": 33.4066425471191,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 31.102330097916404,
+        "latency_us": 34.515891634171204,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 48.520784620571675,
+        "latency_us": 23.065744673960303,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 48.520784620571675,
+        "latency_us": 37.66853052915372,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b2/long/cold": {
-    "api": 5,
-    "end": 5,
+    "api": 11,
+    "end": 8,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -17105,30 +17105,30 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 31.040059827646132,
+        "latency_us": 33.886642547119095,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 31.040059827646132,
+        "latency_us": 33.886642547119095,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 31.5823300979164,
+        "latency_us": 34.995891634171194,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 49.00078462057168,
+        "latency_us": 23.562465951540915,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 49.00078462057168,
+        "latency_us": 38.16881781060618,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b2/long/warm": {
-    "api": 3,
-    "end": 3,
+    "api": 9,
+    "end": 6,
     "problem": {
       "boundary": "core",
       "kind": "attention",
@@ -17159,29 +17159,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 19.680059827646133,
+        "latency_us": 22.526642547119096,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 19.680059827646133,
+        "latency_us": 22.526642547119096,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 20.2223300979164,
+        "latency_us": 23.635891634171212,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 37.64078462057168,
+        "latency_us": 21.16168050809146,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 37.64078462057168,
+        "latency_us": 28.055054527271928,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b32/long/after_kv_write": {
-    "api": 9,
+    "api": 13,
     "end": 9,
     "problem": {
       "boundary": "core",
@@ -17371,21 +17371,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 16.75292649641046,
+        "latency_us": 16.989302421053537,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 23.70462348875972,
+        "latency_us": 17.821304190959534,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 35.31110675698825,
+        "latency_us": 32.37059998807532,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b32/long/cold": {
-    "api": 9,
+    "api": 13,
     "end": 9,
     "problem": {
       "boundary": "core",
@@ -17575,21 +17575,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 17.254194707859227,
+        "latency_us": 17.490570632502305,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 24.223704371339227,
+        "latency_us": 18.00884463224929,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 35.875703260227475,
+        "latency_us": 32.61519649131455,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b32/long/warm": {
-    "api": 11,
+    "api": 14,
     "end": 11,
     "problem": {
       "boundary": "core",
@@ -17771,29 +17771,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 15.787985655277096,
+        "latency_us": 15.787985655277097,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 15.787985655277096,
+        "latency_us": 15.787985655277097,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.637342829193734,
+        "latency_us": 15.873718753836812,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 18.54279031300497,
+        "latency_us": 14.696521325173551,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 18.54279031300497,
+        "latency_us": 21.589895344354023,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b4/long/after_kv_write": {
-    "api": 7,
+    "api": 11,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -17835,7 +17835,7 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 15.419731761085128,
+        "latency_us": 15.419731761085124,
         "status": "estimated"
       },
       "b300_148": {
@@ -17843,21 +17843,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.419731761085128,
+        "latency_us": 15.656107685728205,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 20.449089031179916,
+        "latency_us": 22.96680175049615,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 32.0953984674857,
+        "latency_us": 37.56602160181773,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b4/long/cold": {
-    "api": 7,
+    "api": 11,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -17907,21 +17907,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.916390287516222,
+        "latency_us": 16.1527662121593,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 20.947974141502353,
+        "latency_us": 23.46424430565737,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 32.5999730303906,
+        "latency_us": 38.07059616472263,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b4/long/warm": {
-    "api": 9,
+    "api": 12,
     "end": 9,
     "problem": {
       "boundary": "core",
@@ -17963,29 +17963,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 14.450181234934089,
+        "latency_us": 14.45018123493409,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 14.450181234934089,
+        "latency_us": 14.45018123493409,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 14.299538408850728,
+        "latency_us": 14.535914333493805,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 17.090135810420655,
+        "latency_us": 21.063458862207913,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 17.090135810420655,
+        "latency_us": 27.956832881388387,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b8/long/after_kv_write": {
-    "api": 7,
+    "api": 11,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -18055,21 +18055,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.332638186276508,
+        "latency_us": 15.569014110919591,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 20.642175339698507,
+        "latency_us": 23.161330614175967,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 32.28279532342183,
+        "latency_us": 37.75341845775385,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b8/long/cold": {
-    "api": 7,
+    "api": 11,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -18139,21 +18139,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.829955239138702,
+        "latency_us": 16.06633116378178,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 21.14394556034339,
+        "latency_us": 23.660215724498403,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 32.79594444923164,
+        "latency_us": 38.26656758356366,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/b8/long/warm": {
-    "api": 9,
+    "api": 12,
     "end": 9,
     "problem": {
       "boundary": "core",
@@ -18215,29 +18215,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 14.36374618655657,
+        "latency_us": 14.363746186556572,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 14.36374618655657,
+        "latency_us": 14.363746186556572,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 14.213103360473207,
+        "latency_us": 14.449479285116286,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 17.28610722926169,
+        "latency_us": 21.25943028104895,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 17.28610722926169,
+        "latency_us": 28.152804300229423,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/decode/core/bf16/auto/none/b16": {
-    "api": 7,
+    "api": 10,
     "end": 7,
     "problem": {
       "boundary": "core",
@@ -18338,29 +18338,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 13.505341700072885,
+        "latency_us": 13.505341700072888,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 13.505341700072885,
+        "latency_us": 13.505341700072888,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 13.532729623273692,
+        "latency_us": 13.76910554791677,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 15.44506560112515,
+        "latency_us": 17.469001725866942,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 16.87880765190632,
+        "latency_us": 22.34943078623835,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/decode/core/bf16/auto/none/b2": {
-    "api": 5,
+    "api": 8,
     "end": 5,
     "problem": {
       "boundary": "core",
@@ -18391,29 +18391,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 25.742800366900262,
+        "latency_us": 25.742800366900266,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 25.742800366900262,
+        "latency_us": 25.742800366900266,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 25.749647347700467,
+        "latency_us": 25.96067061382675,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 25.762096403700834,
+        "latency_us": 15.214047261408826,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 25.928459361259787,
+        "latency_us": 18.66073427099906,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/decode/core/bf16/auto/none/b32": {
-    "api": 8,
+    "api": 11,
     "end": 8,
     "problem": {
       "boundary": "core",
@@ -18602,21 +18602,21 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 15.083164671651211,
+        "latency_us": 15.319540596294287,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 19.272992054551928,
+        "latency_us": 12.885798276048765,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 22.140476156114268,
+        "latency_us": 19.199969387201342,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/decode/core/bf16/auto/none/b4": {
-    "api": 6,
+    "api": 9,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -18657,29 +18657,29 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 13.11292698946476,
+        "latency_us": 13.112926989464762,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 13.11292698946476,
+        "latency_us": 13.112926989464762,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 13.140314912665568,
+        "latency_us": 13.376690837308644,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 13.190111136667031,
+        "latency_us": 15.214047261408826,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 13.315365503893926,
+        "latency_us": 18.78598863822596,
         "status": "estimated"
       }
     }
   },
   "worker/mla_paged_bf16/decode/core/bf16/auto/none/b8": {
-    "api": 6,
+    "api": 9,
     "end": 6,
     "problem": {
       "boundary": "core",
@@ -18740,23 +18740,23 @@
     "recipe": "attention.sm100.mla.decode.core",
     "targets": {
       "b200": {
-        "latency_us": 13.11292698946476,
+        "latency_us": 13.112926989464762,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 13.11292698946476,
+        "latency_us": 13.112926989464762,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 13.140314912665568,
+        "latency_us": 13.376690837308644,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 13.582525847275155,
+        "latency_us": 15.60646197201695,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 14.247977677510967,
+        "latency_us": 19.718600811843,
         "status": "estimated"
       }
     }
@@ -19370,15 +19370,15 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 165.64040758587464,
+        "latency_us": 165.64040758587467,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 165.6014341506407,
+        "latency_us": 165.60143415064073,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 167.73480674034346,
+        "latency_us": 167.7348067403435,
         "status": "estimated"
       },
       "dv100p": {
@@ -19392,8 +19392,8 @@
     }
   },
   "worker/module/context/module/bf16/bf16/fp8_block/long": {
-    "api": 12,
-    "end": 12,
+    "api": 17,
+    "end": 17,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19420,30 +19420,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 158.2881720996955,
+        "latency_us": 186.4216776538265,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 158.21098052836007,
+        "latency_us": 186.37956729629357,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 157.18907400477445,
+        "latency_us": 184.10002598104015,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 461.8482309406274,
+        "latency_us": 500.01757824419036,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 872.4966318781907,
+        "latency_us": 878.5405687457819,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/bf16/bf16/fp8_block/q128": {
-    "api": 10,
-    "end": 10,
+    "api": 16,
+    "end": 16,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19470,30 +19470,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 69.04601488337192,
+        "latency_us": 75.72582425687318,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 68.88558559335081,
+        "latency_us": 75.56344048768011,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 69.4438248504458,
+        "latency_us": 77.44749226358017,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 176.68780551206646,
+        "latency_us": 191.40954621235423,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 441.18628041192045,
+        "latency_us": 460.29251344894374,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/bf16/bf16/fp8_block/q256": {
-    "api": 11,
-    "end": 11,
+    "api": 18,
+    "end": 18,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19525,30 +19525,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 114.21118909585931,
+        "latency_us": 127.20181935762393,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 114.17221566062538,
+        "latency_us": 127.18055815949579,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 114.93776494950316,
+        "latency_us": 134.29127419924575,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 313.0995660499434,
+        "latency_us": 327.2560262791009,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 614.313364442114,
+        "latency_us": 608.913091198486,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/bf16/bf16/nvfp4/long": {
-    "api": 12,
-    "end": 12,
+    "api": 18,
+    "end": 18,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19575,30 +19575,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 137.5483525870206,
+        "latency_us": 156.35606154068304,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 124.57427294549913,
+        "latency_us": 144.29376810421587,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 123.46789036781769,
+        "latency_us": 146.40333196844477,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 381.6840135409005,
+        "latency_us": 392.9960911062973,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 714.8231426601975,
+        "latency_us": 684.6283555991683,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/bf16/bf16/nvfp4/q128": {
-    "api": 10,
-    "end": 10,
+    "api": 17,
+    "end": 17,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19625,30 +19625,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 57.44386021463484,
+        "latency_us": 62.90467151435404,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 57.31269419534516,
+        "latency_us": 62.772780029199474,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 57.44386021463484,
+        "latency_us": 64.00647011467835,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 135.94694575752575,
+        "latency_us": 144.77578423297538,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 324.3638131420319,
+        "latency_us": 330.1587840396207,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/bf16/bf16/nvfp4/q256": {
-    "api": 11,
-    "end": 11,
+    "api": 19,
+    "end": 19,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19680,23 +19680,23 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 98.57319991382255,
+        "latency_us": 119.84041109790513,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 87.96392594270637,
+        "latency_us": 106.73848972342348,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 88.6449991774883,
+        "latency_us": 105.44790095545831,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 255.7192391917139,
+        "latency_us": 300.05696090726644,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 468.88683837165416,
+        "latency_us": 521.9804829015726,
         "status": "estimated"
       }
     }
@@ -19835,15 +19835,15 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 165.64040758587464,
+        "latency_us": 165.64040758587467,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 165.6014341506407,
+        "latency_us": 165.60143415064073,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 167.73480674034346,
+        "latency_us": 167.7348067403435,
         "status": "estimated"
       },
       "dv100p": {
@@ -19857,8 +19857,8 @@
     }
   },
   "worker/module/context/module/fp8/bf16/fp8_block/long": {
-    "api": 12,
-    "end": 12,
+    "api": 17,
+    "end": 17,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19885,30 +19885,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 158.2881720996955,
+        "latency_us": 185.551063656425,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 158.21098052836007,
+        "latency_us": 185.51457016339148,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 157.18907400477445,
+        "latency_us": 183.22941198363867,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 461.8482309406274,
+        "latency_us": 496.20327814604593,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 871.94893167264,
+        "latency_us": 867.2044489879502,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/bf16/fp8_block/q128": {
-    "api": 10,
-    "end": 10,
+    "api": 16,
+    "end": 16,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19935,30 +19935,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 69.04601488337192,
+        "latency_us": 75.66960065234431,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 68.88558559335081,
+        "latency_us": 75.5075796160837,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 69.4438248504458,
+        "latency_us": 77.3912686590513,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 176.68780551206646,
+        "latency_us": 191.1632215484819,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 441.18628041192045,
+        "latency_us": 459.56043526497416,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/bf16/fp8_block/q256": {
-    "api": 11,
-    "end": 11,
+    "api": 18,
+    "end": 18,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -19990,30 +19990,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 114.21118909585931,
+        "latency_us": 126.76225299494374,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 114.17221566062538,
+        "latency_us": 126.74382770883287,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 114.93776494950316,
+        "latency_us": 133.85170783656554,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 313.0995660499434,
+        "latency_us": 325.33021527064443,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 614.313364442114,
+        "latency_us": 603.1895708510874,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/bf16/nvfp4/long": {
-    "api": 12,
-    "end": 12,
+    "api": 18,
+    "end": 18,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20040,30 +20040,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 137.5483525870206,
+        "latency_us": 155.48544754328157,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 124.57427294549913,
+        "latency_us": 143.42877097131378,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 123.46789036781769,
+        "latency_us": 145.53271797104327,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 381.6840135409005,
+        "latency_us": 389.1817910081528,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 714.2754424546467,
+        "latency_us": 673.2922358413368,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/bf16/nvfp4/q128": {
-    "api": 10,
-    "end": 10,
+    "api": 17,
+    "end": 17,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20090,30 +20090,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 57.44386021463484,
+        "latency_us": 62.84844790982517,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 57.31269419534516,
+        "latency_us": 62.71691915760305,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 57.44386021463484,
+        "latency_us": 63.95024651014948,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 135.94694575752575,
+        "latency_us": 144.52945956910307,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 324.3638131420319,
+        "latency_us": 329.42670585565105,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/bf16/nvfp4/q256": {
-    "api": 11,
-    "end": 11,
+    "api": 19,
+    "end": 19,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20145,23 +20145,23 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 98.57319991382255,
+        "latency_us": 119.40084473522494,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 87.96392594270637,
+        "latency_us": 106.30175927276058,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 88.6449991774883,
+        "latency_us": 105.00833459277811,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 255.7192391917139,
+        "latency_us": 298.13114989880995,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 468.88683837165416,
+        "latency_us": 516.2569625541742,
         "status": "estimated"
       }
     }
@@ -20203,15 +20203,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 253.1999239173327,
+        "latency_us": 253.19992391733277,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 751.9984412913,
+        "latency_us": 736.4685795327874,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 1413.8936127261452,
+        "latency_us": 1382.8338892091201,
         "status": "estimated"
       }
     }
@@ -20253,15 +20253,15 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 93.31152947847207,
+        "latency_us": 93.31152947847205,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 303.97498111899233,
+        "latency_us": 299.2975125314092,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 827.8347985543877,
+        "latency_us": 818.4798613792216,
         "status": "estimated"
       }
     }
@@ -20312,18 +20312,18 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 526.0786002971001,
+        "latency_us": 515.4603169638119,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 1017.8290707310803,
+        "latency_us": 996.5925040645038,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/fp8/fp8_block/long": {
-    "api": 15,
-    "end": 15,
+    "api": 20,
+    "end": 20,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20350,30 +20350,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 183.87712536189704,
+        "latency_us": 211.14001691862654,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 183.76755011962993,
+        "latency_us": 211.07113975466132,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 185.7286812234274,
+        "latency_us": 211.76901920229162,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 512.1475589878331,
+        "latency_us": 530.972744434739,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 921.5810166148171,
+        "latency_us": 885.7768104131022,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/fp8/fp8_block/q128": {
-    "api": 13,
-    "end": 13,
+    "api": 19,
+    "end": 19,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20400,30 +20400,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 75.1596680990857,
+        "latency_us": 81.78325386805813,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 74.99814204907224,
+        "latency_us": 81.62013607180512,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 75.92106804945146,
+        "latency_us": 83.86851185805698,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 188.02494549273763,
+        "latency_us": 197.82289294156996,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 462.6833273409754,
+        "latency_us": 471.7025450188629,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/fp8/fp8_block/q256": {
-    "api": 14,
-    "end": 14,
+    "api": 21,
+    "end": 21,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20455,30 +20455,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 124.5909178767373,
+        "latency_us": 137.1419817758217,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 124.52877151585946,
+        "latency_us": 137.10038356406693,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 126.11187078069737,
+        "latency_us": 145.02581366775973,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 336.58928751919956,
+        "latency_us": 338.2016534066124,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 648.1943668243457,
+        "latency_us": 615.8340065667428,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/fp8/nvfp4/long": {
-    "api": 15,
-    "end": 15,
+    "api": 21,
+    "end": 21,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20505,30 +20505,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 163.13730584922214,
+        "latency_us": 181.07440080548312,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 150.13084253676905,
+        "latency_us": 168.9853405625837,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 152.00749758647063,
+        "latency_us": 174.07232518969624,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 431.98334158810616,
+        "latency_us": 423.9512572968459,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 763.907527396824,
+        "latency_us": 691.8645972664888,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/fp8/nvfp4/q128": {
-    "api": 13,
-    "end": 13,
+    "api": 20,
+    "end": 20,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20555,30 +20555,30 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 63.55751343034863,
+        "latency_us": 68.96210112553896,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 63.425250651066584,
+        "latency_us": 68.82947561332446,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 63.92110341364052,
+        "latency_us": 70.42748970915517,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 147.28408573819686,
+        "latency_us": 151.18913096219111,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 345.8608600710868,
+        "latency_us": 341.56881560953985,
         "status": "estimated"
       }
     }
   },
   "worker/module/context/module/fp8/fp8/nvfp4/q256": {
-    "api": 14,
-    "end": 14,
+    "api": 22,
+    "end": 22,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20610,23 +20610,23 @@
     "recipe": "attention.sm100.mla.prefill.module",
     "targets": {
       "b200": {
-        "latency_us": 108.95292869470053,
+        "latency_us": 129.78057351610292,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 98.32048179794045,
+        "latency_us": 116.65831512799467,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 99.8191050086825,
+        "latency_us": 116.18244042397231,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 279.20896066097015,
+        "latency_us": 311.0025880347779,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 502.7678407538858,
+        "latency_us": 528.9013982698294,
         "status": "estimated"
       }
     }
@@ -20675,30 +20675,30 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 90.64661480847036,
+        "latency_us": 91.77020414931535,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 90.27420726959664,
+        "latency_us": 91.39800258603806,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 90.64661480847036,
+        "latency_us": 92.10013725328993,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 286.54957264781035,
+        "latency_us": 289.8544565034551,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 786.3014224239985,
+        "latency_us": 792.7771612319231,
         "status": "estimated"
       }
     }
   },
   "worker/module/generation/module/bf16/bf16/bf16/internal": {
-    "api": 9,
-    "end": 9,
+    "api": 10,
+    "end": 10,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20725,23 +20725,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 90.85063384290811,
+        "latency_us": 92.45487305910157,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 90.47821076860876,
+        "latency_us": 92.08267149582429,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 90.85063384290811,
+        "latency_us": 92.78239416230277,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 286.11213454005826,
+        "latency_us": 289.04374602846826,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 784.842200451926,
+        "latency_us": 788.7950265454692,
         "status": "estimated"
       }
     }
@@ -20790,30 +20790,30 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 80.30036762029573,
+        "latency_us": 81.4239569611407,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 80.11271072942047,
+        "latency_us": 81.23650604586187,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 87.81817758736958,
+        "latency_us": 89.27170003218914,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 227.24323037725438,
+        "latency_us": 230.5481142328991,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 580.894658610592,
+        "latency_us": 587.3703974185165,
         "status": "estimated"
       }
     }
   },
   "worker/module/generation/module/bf16/bf16/fp8_block/internal": {
-    "api": 14,
-    "end": 14,
+    "api": 15,
+    "end": 15,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20840,23 +20840,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 79.48770078985376,
+        "latency_us": 81.09194000604722,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 79.30002836355287,
+        "latency_us": 80.9044890907684,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 87.00551075692762,
+        "latency_us": 88.93727107632226,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 223.63830244795378,
+        "latency_us": 226.5699139363638,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 574.0928911058078,
+        "latency_us": 578.045717199351,
         "status": "estimated"
       }
     }
@@ -20905,30 +20905,30 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 62.12589420159593,
+        "latency_us": 63.24948354244093,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 61.974153419119844,
+        "latency_us": 63.09794873556125,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 62.12589420159593,
+        "latency_us": 63.57941664641548,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 142.38182801583525,
+        "latency_us": 145.68671187148,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 346.6279651833435,
+        "latency_us": 353.1037039912681,
         "status": "estimated"
       }
     }
   },
   "worker/module/generation/module/bf16/bf16/nvfp4/internal": {
-    "api": 10,
-    "end": 10,
+    "api": 11,
+    "end": 11,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -20955,23 +20955,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 62.32991323603368,
+        "latency_us": 63.93415245222714,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 62.17815691813195,
+        "latency_us": 63.78261764534748,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 62.32991323603368,
+        "latency_us": 64.26167355542832,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 141.94438990808317,
+        "latency_us": 144.87600139649317,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 345.168743211271,
+        "latency_us": 349.12156930481416,
         "status": "estimated"
       }
     }
@@ -21020,30 +21020,30 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 89.94557296915242,
+        "latency_us": 90.5074483413251,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 89.57326893873336,
+        "latency_us": 90.1352467780478,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 89.94557296915242,
+        "latency_us": 90.68512999859931,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 285.79428410211017,
+        "latency_us": 287.4278204982014,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 784.8587485870517,
+        "latency_us": 787.9385593065966,
         "status": "estimated"
       }
     }
   },
   "worker/module/generation/module/fp8/bf16/bf16/internal": {
-    "api": 9,
-    "end": 9,
+    "api": 10,
+    "end": 10,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -21070,23 +21070,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 87.28958242463355,
+        "latency_us": 88.0880495759185,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 86.91724654160775,
+        "latency_us": 87.7158480126412,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 87.28958242463355,
+        "latency_us": 88.25882579964193,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 282.5053879229708,
+        "latency_us": 283.9538982963355,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 781.1186917097268,
+        "latency_us": 782.9927811479226,
         "status": "estimated"
       }
     }
@@ -21135,30 +21135,30 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 79.5993257809778,
+        "latency_us": 80.16120115315046,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 79.41177239855719,
+        "latency_us": 79.97375023787161,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 87.11713574805164,
+        "latency_us": 87.85669277749852,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 226.48794183155422,
+        "latency_us": 228.12147822764544,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 579.4519847736452,
+        "latency_us": 582.5317954931902,
         "status": "estimated"
       }
     }
   },
   "worker/module/generation/module/fp8/bf16/fp8_block/internal": {
-    "api": 14,
-    "end": 14,
+    "api": 15,
+    "end": 15,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -21185,23 +21185,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 75.9266493715792,
+        "latency_us": 76.72511652286414,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 75.73906413655185,
+        "latency_us": 76.53766560758531,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 83.44445933865306,
+        "latency_us": 84.41370271366142,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 220.0315558308663,
+        "latency_us": 221.48006620423106,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 570.3693823636086,
+        "latency_us": 572.2434718018044,
         "status": "estimated"
       }
     }
@@ -21250,30 +21250,30 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 61.42485236227799,
+        "latency_us": 61.986727734450675,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 61.27321508825656,
+        "latency_us": 61.835192927571,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 61.42485236227799,
+        "latency_us": 62.16440939172488,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 141.6265394701351,
+        "latency_us": 143.26007586622634,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 345.18529134639664,
+        "latency_us": 348.2651020659417,
         "status": "estimated"
       }
     }
   },
   "worker/module/generation/module/fp8/bf16/nvfp4/internal": {
-    "api": 10,
-    "end": 10,
+    "api": 11,
+    "end": 11,
     "problem": {
       "boundary": "module",
       "kind": "attention",
@@ -21300,23 +21300,23 @@
     "recipe": "attention.sm100.mla.decode.module",
     "targets": {
       "b200": {
-        "latency_us": 58.768861817759124,
+        "latency_us": 59.56732896904407,
         "status": "estimated"
       },
       "b300_148": {
-        "latency_us": 58.61719269113094,
+        "latency_us": 59.415794162164396,
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 58.768861817759124,
+        "latency_us": 59.738105192767485,
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 138.3376432909957,
+        "latency_us": 139.7861536643604,
         "status": "estimated"
       },
       "dv105": {
-        "latency_us": 341.44523446907186,
+        "latency_us": 343.31932390726763,
         "status": "estimated"
       }
     }
@@ -21356,7 +21356,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 22.511968268590117,
+        "latency_us": 22.51196826859012,
         "status": "estimated"
       },
       "dv100p": {
@@ -21408,7 +21408,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 25.366237451819615,
+        "latency_us": 25.366237451819618,
         "status": "estimated"
       },
       "dv105": {
@@ -21504,7 +21504,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 42.14161246710893,
+        "latency_us": 42.141612467108935,
         "status": "estimated"
       },
       "dv105": {
@@ -21644,7 +21644,7 @@
         "status": "estimated"
       },
       "b300_160": {
-        "latency_us": 22.511968268590117,
+        "latency_us": 22.51196826859012,
         "status": "estimated"
       },
       "dv100p": {
@@ -21696,7 +21696,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 25.366237451819615,
+        "latency_us": 25.366237451819618,
         "status": "estimated"
       },
       "dv105": {
@@ -21792,7 +21792,7 @@
         "status": "estimated"
       },
       "dv100p": {
-        "latency_us": 42.14161246710893,
+        "latency_us": 42.141612467108935,
         "status": "estimated"
       },
       "dv105": {

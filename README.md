@@ -55,9 +55,19 @@ archsim predict-target --problem configs/workloads/fp8_block.json --source-profi
 先读[执行架构](docs/architecture.md)，再按需查看 [GEMM](docs/gemm.md)、[Attention](docs/attention.md)、[MoE](docs/moe.md)、[校准与复现](docs/calibration.md)和[跨芯片迁移](docs/transfer.md)。
 
 - [通用算子原理与接口](docs/vector.md)和[实测对照](reports/vector.md)覆盖归一化、旋转编码、激活、门控、加法和查表。接入前请核对 [vLLM 融合边界](docs/fusion.md)。
+- [GDN 和 KDA 状态解码](reports/state_decode.md)覆盖主核、整层和状态读写实测，另列 GQA 驱逐对照。
+- [Paged GQA 与 MLA 解码](reports/decode.md)覆盖逐块流水线、缓存驱逐对照与整层实测。
+- [低精度 MLA prefill 验证](reports/mla_prefill.md)列出两种投影精度的独立样本、调度核对和误差分解。
+- [B200 校准频率审计](reports/frequency.md)记录历史频率证据、独立微基准复测和同卡验证。
 - [本地 B200 实测对照](reports/accuracy.md)按边界、精度和执行分支分别计算 P50 与 P90。
+- [Attention 目标派发验证](reports/selection.md)列出跨设备配方变化、资源限制和 B200 本机复测结果。
+- [Attention 资源模型](docs/attention.md)和[分卡验证](reports/attention_resources.md)区分固定参数、独立微基准和真实 vLLM worker 的计时边界。
 - [参数报告](reports/parameters.md)区分全局存储量、单次调用和敏感性，附有单次 MoE 内部的重叠观测。
-- [跨芯片对照](reports/transfer.md)使用独立归档，保留两种 B300 情景及其误差。DV 暂无实测。
+- [跨芯片对照](reports/transfer.md)使用独立归档，保留两种 B300 情景及其误差。[采集协议核验](reports/protocols.md)区分原有配对与同期归档。DV 暂无实测。
+
+## 工程文件
+
+运行时使用 `arch_sim/`、`configs/` 和 `profiles/`。校准与验证使用 `microbench/`、`harness/` 和 `data/`。已发布的结果位于 `reports/`。本地生成的 `outputs/` 不参与预测和离线复现。新测量在核验、归档之前应保留原始文件和时钟记录，详见[频率采集与归档](docs/calibration.md#频率采集与归档)。
 
 ## 检查工程
 

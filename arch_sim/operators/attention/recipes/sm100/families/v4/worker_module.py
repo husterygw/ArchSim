@@ -101,7 +101,7 @@ def services(variant, past, m, models, params):
         traffic = v4_csa_indexer.payload(ix)
         active = max(1, ix["active_scan_ctas"])
         scan = max(
-            ix["issued_tensor_flops"] * gemm["sm"] / (active * r["bf16"]),
+            ix["issued_tensor_flops"] * gemm["sm"] / (active * r["fp8_block"]),
             sum(traffic[k] for k in ("requested_index_cache_bytes", "logits_tile_bytes", "q_weight_bytes"))
             / min(r["l2_peak"], active * r["l2_one"]),
         )
@@ -185,6 +185,11 @@ def estimate(variant, past, hw, p, models, *, trace=False):
         latency_us=rt.makespan_us,
         batch=b,
         graph_batch=m,
+        launch=core["launch"],
+        split_partial_bytes=core["traffic"].get("split_partial_bytes", 0),
+        index_geometry=v4_csa_indexer.geometry(past, hw["inventory"]["sm_count"])
+        if variant == "csa"
+        else None,
         service_us=service,
         stages_us={op.id: op.demand.quantity for op in nodes},
         new_compressed_records=sum((n + 1) % 4 == 0 for n in past) if variant == "csa" else 0,

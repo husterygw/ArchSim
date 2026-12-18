@@ -73,13 +73,13 @@ class ArchSim:
                 self._cache.move_to_end(key)
                 return hit
         self._misses += 1
-        if uniform is not None:
+        if uniform is not None and q.workload["family"] not in ("dense", "mla"):
             batch, query, past = uniform
             q.workload["requests"] = [
                 {"id": str(i), "query_tokens": query, "past_tokens": past} for i in range(batch)
             ]
         try:
-            seconds = self._runtime.latency_us(q) * 1e-6
+            seconds = self._runtime.latency_us(q, uniform) * 1e-6
         except FileNotFoundError as exc:
             raise MissingEvidence(str(exc)) from exc
         except (KeyError, TypeError) as exc:

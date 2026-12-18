@@ -18,6 +18,7 @@ from . import (
     v41_replay,
 )
 from .attention import ROOT
+from .projection import packed_rates
 from .stages import evidence
 from .writer import fit
 
@@ -92,6 +93,7 @@ def worker(proj):
         "memory": hw["memory"],
     }
     p["saturation"] = ["dense/bf16", "paged/bf16"]
+    p["module"]["packed_rates"], sources["packed_rates"] = packed_rates()
     return fit(p)
 
 

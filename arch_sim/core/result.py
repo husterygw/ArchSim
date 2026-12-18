@@ -8,6 +8,7 @@ class PredictionResult(TypedDict, total=False):
     model_kind: str
     solver_info: dict
     selection: str
+    recipe_selection: dict
     service_us: dict
     opaque: list
     parameter_count: int

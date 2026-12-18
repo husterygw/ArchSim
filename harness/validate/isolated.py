@@ -62,6 +62,8 @@ def runner(k, s, p):
             pr = deepcopy(pr)
             if mode == "moe":
                 pr["peak"]["b200"] *= factor
+            elif mode == FAM:
+                d["tensor_factor"] = factor
             elif mode == ATT:
                 # Perturb only the target peak, keeping the source denominator fixed.
                 pr["peaks"]["audit"] = {

@@ -78,6 +78,19 @@ def mechanism(model, name, kind):
         if name.startswith("ready."):
             return "fixed_endpoints_recompute_pressure"
         return "same_recipe_recompute_work"
+    if name.startswith("tile_rates.") or name.endswith(
+        (
+            "steady_tile_us",
+            "core.first",
+            "warm_shell_us",
+            "direct_setup_us",
+            "split_setup_us",
+            "swa.setup_us",
+            "compressed.setup_us",
+            "split_service_us",
+        )
+    ):
+        return "resource_envelope"
     if model == FAM:
         return "per_sm_scalar_proxy"
     if name.startswith(("memory.", "hardware.memory.")):
@@ -99,7 +112,7 @@ def mechanism(model, name, kind):
                 "hbm_peak": "hbm_ratio",
             }.get(leaf, "constant")
         if leaf in ("bf16", "fp8_block", "mxfp8", "nvfp4"):
-            return "bf16_peak_proxy"
+            return "fp8_peak_proxy" if leaf == "mxfp8" else "precision_peak_ratio"
         if leaf in ("scalar", "quant_elements_us", "l2_peak"):
             return "scalar_ratio"
         if leaf == "hbm_one" and name.startswith("projection."):
@@ -112,7 +125,7 @@ def mechanism(model, name, kind):
     if model == FAMILY and name.endswith(
         ("v4_decode_resource.main.tile_us", "core.tile", "index.scan", "kv_tile_us")
     ):
-        return "inverse_per_sm_bf16_proxy"
+        return "resource_envelope"
     if (
         model == FAMILY
         and name.startswith("v41.v41_resources.parameters.")
@@ -127,11 +140,13 @@ def mechanism(model, name, kind):
         if name.startswith("tail."):
             return "interpolated_over_scalar_clock"
         if name.startswith("pipeline."):
-            return "scalar_clock_or_per_sm_tensor"
+            return "producer_and_online_envelopes"
+        if name.startswith("module.packed_rates."):
+            return "per_sm_scalar_proxy"
         if name.startswith("module.core."):
             return "launch_plus_clock_and_hbm_features"
         if name.startswith(("module.fa.", "module.ragged.")):
-            return "startup_or_bytes_or_per_sm_tensor"
+            return "startup_or_bytes_or_resource_envelope"
         if name.startswith("module.output.quant."):
             return "constant" if name.endswith(".0") else "bytes_over_scalar_ratio"
         if name.startswith("module.output."):
@@ -150,6 +165,8 @@ def origin(model, name, kind):
         return "probe_median" if kind == "table" or name.endswith(".cold") else "probe_fit"
     if model.startswith("moe/"):
         return "bandwidth_with_flow_exposure" if name.startswith("bandwidth.") else "frozen_flow"
+    if model == ATT and name.startswith("module.packed_rates."):
+        return "isolated_packed_quantization"
     if model == ATT and (name.startswith(("module.", "expanded."))):
         return "worker_stage_coefficients"
     if model == FAMILY:

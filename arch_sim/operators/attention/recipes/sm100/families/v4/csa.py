@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 from math import ceil
 from random import Random
 
-from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile
+from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile, tile_pipeline, tile_setup
 from ..v4 import decode as core
 
 PROFILE = "v4_csa_resource.json"
@@ -117,8 +117,10 @@ def estimate(case, hardware, core_profile, profile, *, trace=False):
     payload, l2, hbm, missed = traffic(case, work, hardware, profile["layout"])
     main = core_profile["main"]
     main_stages = {
-        "pipeline_setup": main["direct_setup_us"],
-        "dependent_tile_pipeline": (work.critical_tiles - 1) * main["tile_us"],
+        "pipeline_setup": tile_setup("core", main["direct_setup_us"], core.CORE_TILE),
+        "dependent_tile_pipeline": tile_pipeline(
+            "core", main["tile_us"], work.critical_tiles - 1, core.CORE_TILE
+        ),
         "exposed_l2": l2 * main["l2_service_ratio"],
         "hbm_refill": missed * main["first_miss_us"] + hbm,
     }

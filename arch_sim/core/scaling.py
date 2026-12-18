@@ -47,6 +47,50 @@ class DeviceScaling:
         """Per-SM scalar throughput proxy. Target clocks and L2 rates remain assumptions."""
         return self.scalar / self.sms
 
+    def resources(self, target):
+        """Device-wide ratios. Optional independent supplies are relative to B200.
+
+        Without measurements, assume the same on-chip throughput per
+        scalar FLOP. Keep the override separate from a changed SM count.
+        """
+        rates = {
+            "bf16": self.tensor,
+            "scalar": self.scalar,
+            "hbm": self.hbm,
+            "clock": self.clock,
+            "l2": self.scalar,
+            "sfu": self.scalar,
+            "copy": self.scalar,
+        }
+        for key, value in target.get("service_ratios", {}).items():
+            if (
+                key not in ("sfu", "copy", "l2")
+                or type(value) not in (int, float)
+                or not isfinite(value)
+                or value <= 0
+            ):
+                raise MissingEvidence("invalid conditional service ratio " + str(key))
+            rates[key] = value
+        return rates
+
+    def attention_factor(self, target, key):
+        """Shared per-SM local services and device-wide L2 for window recipes."""
+        rates = self.resources(target)
+        if key == "l2_bytes_ns":
+            return rates["l2"]
+        if key in ("scores_ns", "exp2_ns"):
+            return rates["sfu"] / self.sms
+        if key in (
+            "cp_latency",
+            "gather_bytes_ns",
+            "packet_bytes_ns",
+            "stream_bytes_ns",
+            "write_bytes_ns",
+            "store_bytes_ns",
+        ):
+            return rates["copy"] / self.sms
+        return 1.0
+
     def peak(self, rates, kind=None):
         if self.sku not in rates:
             raise MissingEvidence("missing precision peak for " + self.sku)

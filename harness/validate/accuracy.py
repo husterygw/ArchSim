@@ -139,8 +139,9 @@ def archive(file):
 
 
 def transfer(workers):
-    groups = {}
+    from .protocols import report
 
+    groups = {}
     files = sorted(Path("data/raw/paired").glob("*.gz"))
     if {p.name.split(".")[0] for p in files} != {"fp8", "fp8_block", "nvfp4", "workers", "other"}:
         raise ValueError("Incomplete paired panel")
@@ -151,7 +152,10 @@ def transfer(workers):
 
 使用 ops_simu 与 AIConfigurator 的 B200、B300 配对归档重算。BF16 配对缺少相同 kernel、图和重放协议的证据，仅用于诊断。归档协议与本地验证有差异，特别是 vLLM 栈、量化和缓存状态。两种 SM 数均为情景假设。耗时比为 B300 / B200，偏差可能相消。表中为绝对百分比误差，DV100P、DV105 暂无实测。
 
+本表保留原始配对。MLA 的 B200 和 B300 采集协议有差异。另见[同期归档对照和其他算子核验](protocols.md)。
+
 """
+    report()
     Path("reports/transfer.md").write_text(text + table(groups) + "\n", encoding="utf-8")
 
 

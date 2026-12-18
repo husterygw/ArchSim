@@ -203,6 +203,43 @@ def timed_states(fixture, *, balanced=False):
     }
 
 
+def profile_core(fixture, state):
+    fixture.state(state)
+    torch.cuda.synchronize()
+    torch.cuda.cudart().cudaProfilerStart()
+    try:
+        fixture.run()
+        torch.cuda.synchronize()
+    finally:
+        torch.cuda.cudart().cudaProfilerStop()
+
+
+def eviction_panel(counters):
+    device = require_b200()
+    rows = []
+    for fp8, b, n in product((False, True), (1, 4, 8, 16), (159, 881, 1793, 3311, 5121, 7457)):
+        fixture = Fixture(b, n, fp8=fp8)
+        fixture.verify()
+        for mode in ("read", "write"):
+            fixture.eviction = mode
+            if counters:
+                for state in ("cold", "after_kv_write"):
+                    profile_core(fixture, state)
+            else:
+                stages, samples = timed_states(fixture)
+                rows.append(
+                    {
+                        "kv": "fp8" if fp8 else "bf16",
+                        "b": b,
+                        "length": n,
+                        "eviction": mode,
+                        "stages": stages,
+                        "samples": samples,
+                    }
+                )
+    return {"device": device, "rows": rows}
+
+
 def collect_counters(fp8=False):
     meta = require_b200()
     cases = ((1, 16), (1, 1100), (4, 3072), (8, 4608), (16, 2880), (16, 7040)) if fp8 else COUNTER_CASES
@@ -210,12 +247,7 @@ def collect_counters(fp8=False):
         fixture = Fixture(batch, k, fp8=fp8, eviction="read" if fp8 else "write")
         fixture.verify()
         for state in ("warm", "cold", "after_kv_write"):
-            fixture.state(state)
-            torch.cuda.synchronize()
-            torch.cuda.cudart().cudaProfilerStart()
-            fixture.run()
-            torch.cuda.synchronize()
-            torch.cuda.cudart().cudaProfilerStop()
+            profile_core(fixture, state)
             print(f"counter {batch} {k} {state} {meta['uuid']}", flush=True)
 
 
@@ -400,13 +432,20 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("out", type=Path, nargs="?")
     p.add_argument("--counters", action="store_true")
+    p.add_argument("--eviction-panel", action="store_true")
     p.add_argument("--survey", action="store_true")
     p.add_argument("--read-eviction", action="store_true")
     p.add_argument("--balanced", action="store_true")
     p.add_argument("--fp8", action="store_true")
     p.add_argument("--writers", action="store_true")
     a = p.parse_args()
-    if a.counters:
+    if a.eviction_panel:
+        if not a.counters and not a.out:
+            p.error("supply an output path or --counters")
+        result = eviction_panel(a.counters)
+        if not a.counters:
+            persist(a.out, result)
+    elif a.counters:
         collect_counters(a.fp8)
     elif a.survey:
         persist(a.out, survey(a.fp8))

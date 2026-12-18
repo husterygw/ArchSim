@@ -4,8 +4,18 @@ from dataclasses import dataclass
 from math import ceil
 
 from arch_sim.core.scaling import equivalent_load
+from arch_sim.operators.attention.selection import decision, placement
 
-from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile, stream_rate, target_specs
+from ..services import (
+    PhysicalOp,
+    ResourceDemand,
+    emit,
+    environment,
+    integer,
+    read_profile,
+    stream_rate,
+    target_specs,
+)
 
 
 @dataclass(frozen=True)
@@ -83,7 +93,12 @@ def parse(spec, recipe):
     return heads, cache, target, versions
 
 
-def geometry(family, b, heads, cache, inv, target):
+def admit(target, kernel, footprint):
+    cached = target.get("placements", {}).get((kernel, footprint))
+    return cached or placement(target["device"], kernel, *footprint, tmem=0)
+
+
+def geometry(family, b, heads, cache, target):
     r = RECIPES[family]
     kda = family == "kda"
     m = next(size for size in GRAPH if size >= b) if cache == "worker" else b
@@ -93,19 +108,12 @@ def geometry(family, b, heads, cache, inv, target):
     issued = (m if kda else b) * heads
     unique = streams + (heads if kda and m > b else 0)
     grid = [m, heads, 1] if kda else ([tiles, m * heads, 1] if m * heads <= 65535 else [tiles, heads, m])
-    regs = ceil(r.registers / 8) * 8 * r.threads
-    capacity = min(
-        32,
-        2048 // r.threads,
-        inv["registers_per_sm"] // regs,
-        inv["shared_bytes_per_sm"] // (ceil(r.shared / 256) * 256),
-    )
-    # A one-warp block occupies one of four SM register partitions.
-    if r.threads == 32:
-        capacity = min(capacity, 4 * (inv["registers_per_sm"] // 4 // regs))
+    admission = admit(target, r.kernel, (r.threads, r.registers, r.shared))
+    capacity = admission["resident_ctas_per_sm"]
     ctas = issued * tiles
     sm = target["sm"]
     return {
+        "registers_per_cta": admission["registers_per_cta"],
         "batch": b,
         "graph_batch": m,
         "heads": heads,
@@ -141,23 +149,46 @@ def demand(family, g, cache, target, policy):
     # Independently observed read-miss transition for repeated FP32 sweeps.
     # Worker weights and rotating pools displace the previous step's state.
     limit = target["l2_bytes"] * policy["hot_fraction"]
-    resident = cache == "hot" and footprint + vector_io <= limit
-    read = 0 if resident else footprint
-    # A clean sweep can absorb dirty lines until the writeback window
-    # fills. This credit is never applied to a steady stream of updates.
-    deferred = int(target["l2_bytes"] * policy["deferred_fraction"]) if cache == "cold" else 0
-    write = max(0, read - deferred)
+    read, write = footprint, footprint
+    # Reused query/key and gate vectors occupy capacity just once.
+    reuse = footprint + vector_io - (tiles - n) * (4 * D + 4)
+    window = target["l2_bytes"] * policy["deferred_fraction"]
+    if cache == "hot":
+        # Smooth the transition between the independent dirty eviction
+        # and read-miss scales. Bound the interval by physical capacity.
+        cap = target["l2_bytes"]
+        width = min(limit - window, cap - limit, window)
+
+        def transition(mid):
+            if width <= 0:
+                return int(reuse >= mid)
+            x = min(1.0, max(0.0, (reuse - mid + width) / (2 * width)))
+            return x * x * (3 - 2 * x)
+
+        read = round(footprint * transition(limit))
+        write = round(footprint * transition(window))
+    elif cache == "cold":
+        write = max(0, read - int(window))
+    output = n * D * 2
+    resident = read == 0
+    # The stream-rate probe reports transfer payload, not L2 lookup sectors.
+    # A 32B write sector may also require ownership and refill lookups.
     traffic = {
         "logical_read_bytes": state,
         "logical_write_bytes": state,
         "conv_read_write_bytes": 2 * g["streams"] * conv,
         "vector_bytes": vector_io,
         "state_footprint_bytes": footprint,
+        "working_set_bytes": reuse,
+        "estimated_l2_read_bytes": state_io // 2 + vector_io - output,
+        "estimated_l2_write_bytes": state_io // 2 + output,
         "estimated_l2_bytes": state_io + vector_io,
         "estimated_hbm_bytes": read + write,
         "estimated_hbm_read_bytes": read,
         "estimated_hbm_write_bytes": write,
-        "deferred_write_bytes": read - write,
+        "deferred_write_bytes": max(0, read - write),
+        "dirty_eviction_bytes": max(0, write - read),
+        "state_read_miss_fraction": read / footprint,
         "residency": "resident" if resident else "streaming",
     }
     # Algorithmic FLOPs. Separate SFU counts are not FP32 FMA equivalents.
@@ -190,24 +221,119 @@ def pipeline(services, trace):
             tuple(k for k in services if k != "fill"),
         )
     )
+    return execute(ops, trace)
+
+
+def execute(ops, trace):
     plan = tuple(ops)
     result = emit(plan)
     if trace:
         return result.makespan_us, [
             {
                 "stage": op.id,
-                "deps": op.deps,
+                "deps": tuple(ops[j].id for j in result.nodes[i][2]),
                 "start_us": result.intervals[op.id].start_us,
                 "end_us": result.intervals[op.id].end_us,
             }
-            for op in ops
+            for i, op in enumerate(ops)
         ]
     return result.makespan_us, None
 
 
+def state_pipeline(g, traffic, arithmetic, services, tile_time, sms, trace):
+    """Model one leading CTA per active SM and the remaining traffic in each residency wave.
+
+    Each leading CTA spans one or four 32-row packets. Other CTAs can stream while
+    its register dependencies resolve. A single queue per tier arbitrates
+    loads and stores, including the aggregate traffic of the other CTAs.
+    """
+    ops = []
+
+    def add(key, resource, us, *parents):
+        ops.append(PhysicalOp(key, key, "grid", ResourceDemand(resource, us, "us"), parents))
+        return key
+
+    total = g["active_ctas"]
+    capacity = sms * g["resident_ctas_per_sm"]
+    packets = g["state_tile_rows"] // 32
+    depth = min(2, packets)
+    # A sparse fill probe already contains one arithmetic iteration.
+    credit = min(services["fill"], tile_time)
+    previous = add("fill", "fill", services["fill"] - credit)
+    shares = {}
+    for level in ("hbm", "l2"):
+        size = traffic[f"estimated_{level}_bytes"]
+        for direction in ("read", "write"):
+            amount = traffic[f"estimated_{level}_{direction}_bytes"]
+            shares[level, direction] = services[level] * amount / size / total if size else 0.0
+    compute = 0.0
+    for i in range(g["waves"]):
+        n = min(capacity, total - i * capacity)
+        stripe = min(n, sms)
+        prefix = f"wave{i}."
+        tails = []
+        if "warp_issue" in services:
+            issue = services["warp_issue"] * ceil(n / sms) / ceil(total / sms)
+            tails.append(add(prefix + "warp_issue", "warp_issue", issue, previous))
+        # The SM throughput constraint includes a final, partially filled wave.
+        mix = sum(arithmetic.values())
+        work = max(tile_time, mix * n / total)
+        compute += work
+
+        def load(j, dependency, prefix=prefix, stripe=stripe):
+            key = prefix + f"packet{j}."
+            h = add(key + "hbm_read", "hbm", shares["hbm", "read"] * stripe / packets, dependency)
+            tier = add(key + "l2_read", "l2", shares["l2", "read"] * stripe / packets, h)
+            if packets > 1:
+                tier = add(key + "smem_ready", f"buffer{j % depth}", 0.0, tier)
+            return tier
+
+        ready = [load(j, previous) for j in range(depth)]
+        for j in range(packets):
+            key = prefix + f"packet{j}."
+            reg = add(key + "registers", "compute", 0.0, ready[j])
+            if j + depth < packets:
+                # Reuse the SMEM slot as soon as its fragment is in registers.
+                ready.append(load(j + depth, reg))
+            # Interleave the other CTA streams at the packet granularity.
+            # Both traffic directions occupy the same physical tier.
+            if n > stripe:
+                for level in ("l2", "hbm"):
+                    for direction in ("read", "write"):
+                        bulk = shares[level, direction] * (n - stripe) / packets
+                        add(key + "stream_" + level + "_" + direction, level, bulk, previous)
+            if not j:
+                if packets > 1:
+                    reg = add(prefix + "conv", "compute", work * arithmetic["conv"] / mix, reg)
+                reg = add(prefix + "qk_norm", "compute", work * arithmetic["qk_norm"] / mix, reg)
+            for stage in ("decay", "matvec", "residual", "rank_one"):
+                reg = add(key + stage, "compute", work * arithmetic[stage] / mix / packets, reg)
+            out = add(key + "readout", "compute", work * arithmetic["readout"] / mix / packets, reg)
+            store = add(key + "l2_write", "l2", shares["l2", "write"] * stripe / packets, reg)
+            tails.append(add(key + "hbm_write", "hbm", shares["hbm", "write"] * stripe / packets, store))
+        if packets > 1:
+            out = add(
+                prefix + "output_norm_gate", "compute", work * arithmetic["output_norm_gate"] / mix, out
+            )
+        tails.append(out)
+        previous = add(prefix + "done", "join", 0.0, *tails)
+    add("publish", "join", 0.0, previous)
+    services["compute"] = compute
+    services["fill"] -= credit
+    environment.get().pipelines["recurrent"] = {
+        "count": g["waves"],
+        "packets_per_cta": packets,
+        "buffer_depth": depth,
+        "first_tile_credit_us": credit,
+        "lanes_us": dict(services),
+        "limiting": max(services, key=services.get),
+    }
+    return execute(ops, trace)
+
+
 def estimate(family, heads, cache, size, hw, profile, policy, target, trace):
     src, dst = target_specs()["b200"], target_specs()[target]
-    g = geometry(family, size, heads, cache, hw["inventory"], dst)
+    g = geometry(family, size, heads, cache, dst)
     traffic, work = demand(family, g, cache, dst, policy)
     rows = g["state_tile_rows"]
     tile = profile["tiles"][str(rows)]
@@ -216,7 +342,7 @@ def estimate(family, heads, cache, size, hw, profile, policy, target, trace):
     packet = 32 * D * 4
     busy = min(dst["sm"], g["active_ctas"])
     active = min(src["sm"], ceil(busy * src["sm"] / dst["sm"]))
-    l2 = stream_rate(hw, "l2", packet, active) * dst["sm"] / src["sm"]
+    l2 = stream_rate(hw, "l2", packet, active) * dst["l2_ratio"]
     hbm_ratio = dst["dram_bytes_s"] / src["dram_bytes_s"]
     clock = dst["scalar_flops_s"] * src["sm"] / (src["scalar_flops_s"] * dst["sm"])
     hbm = stream_rate(hw, "hbm", packet, equivalent_load(busy, clock, hbm_ratio)) * hbm_ratio
@@ -224,7 +350,9 @@ def estimate(family, heads, cache, size, hw, profile, policy, target, trace):
     # Cold indirect state requires both index and matrix loads. A rotating
     # pool (or post-convolution GDN) has just populated the slot indices.
     warm_ids = cache == "rotating" or (cache == "worker" and family == "gdn")
-    setup = tile["fill_us"] + (profile["miss_us"] / (2 if warm_ids else 1) if miss else 0)
+    setup = tile["fill_us"] / clock + profile["miss_us"] * traffic["state_read_miss_fraction"] / (
+        2 if warm_ids else 1
+    )
     per_sm_ratio = (src["scalar_flops_s"] / src["sm"]) / (dst["scalar_flops_s"] / dst["sm"])
     tile_time = tile["sm_tile_us"] * per_sm_ratio
     # Nominal arithmetic share of a mixed FP32 tile is 7 FLOPs/element.
@@ -232,7 +360,6 @@ def estimate(family, heads, cache, size, hw, profile, policy, target, trace):
     arithmetic = {key: amount * tile_time / (7 * rows * D * dst["sm"]) for key, amount in work.items()}
     services = {
         "fill": setup,
-        "compute": max(sum(arithmetic.values()), g["waves"] * tile_time),
         "l2": traffic["estimated_l2_bytes"] / l2,
         "hbm": traffic["estimated_hbm_bytes"] / hbm,
     }
@@ -242,8 +369,8 @@ def estimate(family, heads, cache, size, hw, profile, policy, target, trace):
             raise ValueError("incompatible warp probe")
         # Sustained dependent load/reduce/store throughput per SM. This
         # floor overlaps arithmetic and memory; it is not a fourth launch.
-        services["warp_issue"] = warp["sm_issue_us"] * g["active_ctas"] / dst["sm"]
-    duration, timeline = pipeline(services, trace)
+        services["warp_issue"] = warp["sm_issue_us"] * ceil(g["active_ctas"] / dst["sm"]) / clock
+    duration, timeline = state_pipeline(g, traffic, arithmetic, services, tile_time, dst["sm"], trace)
     result = {
         "latency_us": duration,
         "service_us": services,
@@ -263,11 +390,11 @@ def estimate(family, heads, cache, size, hw, profile, policy, target, trace):
         result["warp_profile_id"] = warp["id"]
     if cache == "hot":
         params.append("hot_fraction")
-    if cache == "cold":
+    if cache in ("cold", "hot"):
         params.append("deferred_fraction")
     if miss:
         params.append("miss_us")
-    for level in ("l2", "hbm") if miss else ("l2",):
+    for level in ("l2", "hbm") if traffic["estimated_hbm_bytes"] else ("l2",):
         counts = sorted(map(int, hw["memory"][level][str(packet)]))
         lo = max(x for x in counts if x <= active)
         hi = min(x for x in counts if x >= active)
@@ -306,7 +433,19 @@ def predict(spec, hw, *, trace=False):
         status="estimated",
         state_versions={k: v + 1 for k, v in versions.items()},
     )
-    n = answer["geometry"]["issued_heads"]
+    g = answer["geometry"]
+    answer["recipe_selection"] = decision(
+        recipe.route,
+        recipe.route,
+        reason="fixed state tile, target occupancy",
+        checks="compiled CTA",
+        cluster_size=1,
+        **{
+            k: g[k]
+            for k in ("grid", "block", "waves", "resident_ctas_per_sm", "registers_per_cta", "shared_bytes")
+        },
+    )
+    n = g["issued_heads"]
     # Mathematical nonlinear operations only. Compiler lowering and SFU
     # overlap have not been separately identified on either native route.
     answer["nonlinear_ops"] = (
@@ -347,7 +486,7 @@ def predict(spec, hw, *, trace=False):
                 "same SM100 kernel and occupancy limits",
                 "fixed warp issue per SM",
                 "L2 throughput scales with SM count",
-                "fixed B200 fill and indirect latency",
+                "per-SM scaled fill and fixed B200 indirect latency",
                 "same L2 capacity fractions",
                 "same fraction of peak memory bandwidth",
                 "tile issue scales with per-SM scalar throughput",

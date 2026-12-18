@@ -24,7 +24,7 @@ CONSTANTS = {
 SCALED = {"alu_ns", "sparse_tile", "tensor_flops_ns", "hbm_bytes_ns"}
 
 
-def coefficients(source, spec, base, factor):
+def coefficients(source, spec, base, factor, *, attention=False):
     expected = RATES | DELAYS | CONSTANTS | SCALED
     delta = source["params"].keys() ^ expected
     if delta:
@@ -34,8 +34,9 @@ def coefficients(source, spec, base, factor):
     tc = scale.tensor_per_sm
     rules = {}
     for name, x in source["params"].items():
+        local = scale.attention_factor(spec, name) if attention else 1.0
         if name in RATES:
-            value, rule = x * factor, "conditional_rate"
+            value, rule = x * factor * local, "conditional_rate"
         elif name in DELAYS:
             value, rule = x / factor, "conditional_delay"
         elif name in CONSTANTS:

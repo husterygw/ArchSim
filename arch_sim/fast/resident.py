@@ -23,7 +23,9 @@ class Resident:
         for production, name in ((False, "fixed"), (True, "production")):
             bound = BoundProfile(base / "common" / (name + ".json"))
             _, mapped, _ = map_profile(bound.doc, self.device)
-            self.windows[production] = bound, mapped
+            self.windows[production, False] = bound, mapped
+            _, mapped, _ = map_profile(bound.doc, self.device, attention=True)
+            self.windows[production, True] = bound, mapped
 
         self.worker = inspect(base / "attention/production.json")
         self.worker_rates = catalog.attention.prepare_services(self.worker, self.device)
@@ -46,7 +48,7 @@ class Resident:
                 continue
             self.experts[dtype] = p, rates, catalog.experts.routes(path, p)
 
-    def latency_us(self, q):
+    def latency_us(self, q, uniform=None):
         catalog = self.catalog
         if q.kind in catalog.vector.KINDS:
             return catalog.vector.latency_us(q, self.device, self.vector, self.capacity)
@@ -60,12 +62,12 @@ class Resident:
                 raise Unsupported(f"unverified {q.precision} expert service on {self.hw.device_id}")
             return stage.latency_us(q, *self.experts[q.precision], self.hw, self.capacity)
         if stage is catalog.attention:
-            return stage.latency_us(q, self.worker, self.device, self.worker_rates, self.capacity)
+            return stage.latency_us(q, self.worker, self.device, self.worker_rates, self.capacity, uniform)
         if stage is catalog.families:
             return stage.latency_us(q, self.layer, self.source, self.device, self.components)
         if stage is not None:
             raise MissingEvidence("no resident profile for recipe")
-        bound, mapped = self.windows[catalog.production.matches(q)]
+        bound, mapped = self.windows[catalog.production.matches(q), q.kind == "attention"]
         inputs = templates([q], bound)
         calls, programs, _, _ = bind(inputs, self.hw, mapped, self.device, detail=False)
         return simulate(calls, programs, self.hw, mapped, solver="exact_fast", latency_only=True)

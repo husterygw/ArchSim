@@ -3,6 +3,7 @@
 from math import ceil
 
 from arch_sim.operators.attention.layouts import WEIGHTS
+from arch_sim.operators.attention.selection import decision as selection
 from arch_sim.operators.attention.speculative import decision
 
 from ..delta import module as delta_module
@@ -12,6 +13,12 @@ from ..services import integer, read_profile, stream_rate, target_specs
 
 PROFILE = "speculative_resource.json"
 KERNELS = {"kda": "fused_recurrent_kda_fwd_kernel", "gdn": "gdn_decode_post_conv_mtp_kernel"}
+
+
+def footprint(family, wide):
+    if family == "gdn":
+        return 256, 71, 45120
+    return (32, 133, 2232) if wide else (32, 83, 2216)
 
 
 def padded(b, q):
@@ -136,6 +143,8 @@ def predict(spec, hw, *, trace=False):
     setup = launch + (0 if resident else miss / 2 if worker or cache == "rotating" else miss)
     first_work = (first - launch - miss) * scalar
     tile = service("sm") * scalar
+    admission = recurrent.admit(dst, KERNELS[f], footprint(f, wide))
+    resident_ctas = admission["resident_ctas_per_sm"]
     if kda:
         # Both warp variants process 128 V rows per head. Amortize the
         # minimum launch across the SM count and charge extra head streams.
@@ -143,10 +152,6 @@ def predict(spec, hw, *, trace=False):
         grid = [gb * h * (8 if wide else 16), 1, 1]
     else:
         # 256 threads, 71 registers/thread rounded to 72, 45120 B shared.
-        resident_ctas = min(
-            hw["inventory"]["registers_per_sm"] // (72 * 256),
-            hw["inventory"]["shared_bytes_per_sm"] // 45120,
-        )
         full, tail = divmod(ceil(streams / sm), resident_ctas)
         issue = full * resident_ctas * tile + (max(first_work, tail * tile) if tail else 0)
         grid = [gb, h, 1]
@@ -193,6 +198,15 @@ def predict(spec, hw, *, trace=False):
         "execution": "vllm_worker" if worker else "prepared",
         "boundary": boundary,
         "route": KERNELS[f],
+        "recipe_selection": selection(
+            KERNELS[f],
+            KERNELS[f],
+            reason="target occupancy, fixed checkpoint layout",
+            checks="compiled CTA",
+            grid=grid,
+            waves=ceil(grid[0] * grid[1] / admission["cta_slots"]),
+            **admission,
+        ),
         "query_tokens": q,
         "geometry": {
             "grid": grid,
@@ -200,6 +214,8 @@ def predict(spec, hw, *, trace=False):
             "projection_rows": m,
             "active_heads": streams,
             "launched_heads": gb * h,
+            "resident_ctas_per_sm": resident_ctas,
+            "waves": ceil(grid[0] * grid[1] / admission["cta_slots"]),
             "sm": sm,
         },
         "latency_us": total,

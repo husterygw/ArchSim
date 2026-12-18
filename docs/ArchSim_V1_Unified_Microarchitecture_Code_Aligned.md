@@ -86,7 +86,7 @@ ArchSim/
   configs/{devices,recipes,workloads}/
   profiles/sm100/b200/{common,gemm,attention,moe}/ + services.json
   data/{raw,sources,suites}/
-  microbench/{common,primitives,recipes}/
+  microbench/{common,primitives,recipes,licenses}/
   harness/{calibrate,validate,release,benchmark}/
   tests/{unit,engine,operator,transfer,release}/
   docs/  reports/  manifest.json
@@ -105,6 +105,12 @@ ArchSim/
 | isolated stage graph | FP8/FP8-block/NVFP4 Linear，低精度 MoE，Dense/MLA worker、V4/V4.1/Delta、BF16 通用算子 | 已校准服务、工作量/容量、分叉合并、局部 overlap/关键路径 | 跨 stage/算子实时争抢 TC/L2/HBM 的细粒度事件 |
 
 `model_kind=native` 或 `native_partial` 由各路径返回，不能仅由名字决定精度或资源化成熟度；特别是 stage path 可能返回 native_partial，仍以组合 service 为主。`exact_fast` 表示相对于已定义模型的等价加速，不是硬件真值，也不是通用调度准确率保证。
+
+### 1.4 运行时与实测数据
+
+`ArchSim` 在实例初始化时加载目标设备与固化配置，预先检查可确定的派发及驻留条件。轻量调用按实际形状计算，结果缓存按输入精确匹配。[Attention](attention.md#只求耗时的执行路径) 还说明了哪些阶段可以解析求解，以及哪些状态依赖必须保留。
+
+GPU 探针和 NVML 记录经过[协议核验和归档](calibration.md#频率采集与归档)后，校准工具从正式测量构建配置，验证工具独立重放验证集。默认预测不会读取这些采集文件。目标设备缺少独立测量时，仍需按[迁移说明](transfer.md)解释结果。
 
 ## 2. 公共接口、物理 IR、资源图与状态
 
@@ -365,7 +371,7 @@ $$T_{\mathrm{Add}}=t_{\mathrm{launch}}+\max(B_{L2}/R_{L2}, B_{HBM}/R_{HBM}).$$
 
 `fast/__init__.py::FastEligibility` 检查 fixed/production 协议（production 必须同时有 ring、physical）；`trace=full` 回到 reference；无 C++ 或 `ARCHSIM_DISABLE_NATIVE=1` 使用 `ExactWindows`；C++ contract=1 且 architecture 匹配才启用 `Compiled`。`fast/native/` 内 memory、SM100 matrix/attention/dispatch/stage 代码实现等价算法，不是新的校准模型。`stream_ns` 对均匀 6-slot 流可用闭式，条件不成立则逐步。`fast/resident.py::Resident` 缓存已加载 profile、dispatch、target rates；`latency.py::ArchSim` 用 OrderedDict 缓存成功结果（默认 8192），key 覆盖 kind/precision/boundary/device_scope/uniform/workload，`selected_ids`/`page_table`、长数组等绕过缓存；输入相同的两层可复用预测值，并不共享真实 L2 或 KV ownership。更换设备/profile 要创建新实例；失败抛 `MissingEvidence/Unsupported`，不能填 0。
 
-[CPU 调用开销报告](../reports/latency.md)覆盖 346 个基础输入和 5 种设备配置。B200 阶段模型的 GEMM、Attention、MoE 在关闭结果缓存时，单次预测 P50 分别为 38.94、114.59、167.90 µs，缓存命中时分别为 1.90、3.20、4.29 µs。BF16 逐事件路径另行统计。通用算子的调用开销见[独立计时表](../reports/vector.md#cpu-调用开销)。CPU 仿真开销与预测的 GPU 执行耗时分别报告。
+[CPU 调用开销报告](../reports/latency.md)覆盖 346 个基础输入和 5 种设备配置。B200 配置下，轻量 Attention 阶段模型关闭结果缓存时的 P50 为 87.06 µs，连续 Decode 的 P50 为 39.93 µs。固定 Shape 命中时的 P50 为 2.12 µs。MHA 和 DSA 事件模型单列。通用算子的调用开销见[独立计时表](../reports/vector.md#cpu-调用开销)。CPU 仿真开销与预测的 GPU 执行耗时分别报告。
 
 ## 4. 参数校准、精度路径和跨设备迁移
 
@@ -455,6 +461,8 @@ python -m harness.benchmark.latency --target b200 --repeat 5
 
 346 个基础用例在五种配置下共检查 1,730 项，其中 1,662 项返回耗时，4 项缺少证据，64 项超出支持范围。B200 全部返回耗时，B300 两种配置各返回 345 项，两个 DV 配置各返回 313 项。未返回耗时的项目保留原因，不参与精度统计。`predict_target` 在 `scenario=True` 时提供中心情景及上下界。轻量接口 `ArchSim(target, scenario=True)` 仅返回中心情景的秒数。
 
+[Attention 的资源拆分](attention.md)区分首块依赖与后续流水线。CTAs 使用按精度选择的 Tensor 供给，SFU、Copy 和 L2 可分别干预。MHA 和 DSA 保留事件调度，Paged GQA 与 MLA 解码按关键分片展开逐块访存、发射和累加依赖，整层保留实际融合边界。V4 和 V4.1 保留各自的融合边界。GDN 和 KDA 单 token 解码按驻留波次计算状态读写和递归更新，GDN 加入单 warp 发射约束，KDA 使用双缓冲。见[实测与干预](../reports/state_decode.md)。跨卡独立测量见[资源验证](../reports/attention_resources.md)。迁移时先检查目标片上资源，再重算网格、分片和归约。GQA 与 MLA 解码可切换执行配方，详见[目标派发验证](../reports/selection.md)。
+
 ## 5. 验证、诊断与后续发展边界
 
 ### 5.1 归档准确度摘要
@@ -467,14 +475,14 @@ python -m harness.benchmark.latency --target b200 --repeat 5
 | fixed.attention | 96 | 7.46% | 13.41% |
 | fixed.gemm | 96 | 4.14% | 12.73% |
 | fixed.moe | 48 | 6.96% | 12.04% |
-| layer.v4 | 312 | 1.79% | 3.14% |
+| layer.v4 | 312 | 1.72% | 3.15% |
 | layer.v41 | 768 | 5.31% | 9.63% |
 | linear.fp8 | 128 | 5.87% | 12.85% |
 | linear.fp8_block | 128 | 8.12% | 20.59% |
 | linear.nvfp4 | 128 | 10.72% | 22.04% |
-| mla.module.all | 240 | 13.02% | 24.32% |
-| mla.module.fp8_block.context | 48 | 22.70% | 28.35% |
-| mla.module.nvfp4.context | 48 | 16.53% | 20.65% |
+| mla.module.all | 240 | 10.45% | 17.36% |
+| mla.module.fp8_block.context | 48 | 12.96% | 17.83% |
+| mla.module.nvfp4.context | 48 | 8.30% | 16.34% |
 | moe.all.auto | 330 | 6.78% | 21.81% |
 | moe.all.observed | 330 | 5.74% | 18.67% |
 | moe.mxfp4_mxfp8.auto | 66 | 14.58% | 32.87% |
@@ -482,9 +490,11 @@ python -m harness.benchmark.latency --target b200 --repeat 5
 | production.dsa | 79 | 6.82% | 10.46% |
 | production.gemm | 310 | 9.20% | 22.09% |
 | production.moe | 48 | 5.31% | 10.77% |
-| worker.mla.module | 360 | 9.39% | 20.52% |
+| worker.mla.module | 360 | 7.70% | 15.09% |
 
-跨设备必须同时报告绝对误差与比例误差。Block FP8 paired B300 148 的绝对 P50/P90=88.81/94.99%，B200 同归档=88.37/94.78%，比值误差仅 4.25/10.87%；不能以比例好替代绝对可信度。MLA 837 对 B300 148 为 38.80/51.05%，GDN 21 对为 50.06/118.52%。BF16 GEMM 70 对、MoE 4 对缺 kernel/graph/protocol 一致性证明。DV 无 GPU 真值。
+[低精度 MLA prefill](attention.md)独立检查四个投影、三次量化、两次归一化和 KV 数据路径。1965 MHz 复测与新增形状分组见[专项报告](../reports/mla_prefill.md)。
+
+跨设备必须同时报告绝对误差与比例误差。Block FP8 paired B300 148 的绝对 P50/P90=88.81/94.99%，B200 同归档=88.37/94.78%，比值误差仅 4.25/10.87%；不能以比例好替代绝对可信度。MLA 837 对 B300 148 的绝对误差为 36.88/47.66%，[同期旧归档](../reports/protocols.md)耗时比误差为 3.32/5.47%，GDN 21 对的 B300 148 SM 绝对误差为 44.60/116.84%。BF16 GEMM 70 对、MoE 4 对缺 kernel/graph/protocol 一致性证明。DV 无 GPU 真值。
 
 通用算子在 B300、DV100P 和 DV105 上沿用 B200 的启动布局，按目标规格重算资源供给。上述通用算子误差仅适用于 B200，其他设备的结果属于迁移情景预测。
 

@@ -107,7 +107,7 @@ def check_footprint(template, footprint, limits, hw=None):
     return arch.allocate(template, footprint, limits)["rf"][0]
 
 
-def map_profile(source, spec, service_factor=1.0, *, required=None):
+def map_profile(source, spec, service_factor=1.0, *, required=None, attention=False):
     """Factor varies only service rates lacking target peaks, with reciprocal time scaling."""
     if not isfinite(service_factor) or service_factor <= 0:
         raise ValueError("service factor must be positive")
@@ -116,7 +116,7 @@ def map_profile(source, spec, service_factor=1.0, *, required=None):
     if source["schema"] == PRODUCTION:
         from .production import coefficients
 
-        rules = coefficients(source, spec, base, service_factor)
+        rules = coefficients(source, spec, base, service_factor, attention=attention)
         if spec == base and service_factor == 1:
             return hw, source, rules
         peak = spec["bf16_tensor_flops_s"] / spec["num_sms"] / 1e9
@@ -144,6 +144,7 @@ def map_profile(source, spec, service_factor=1.0, *, required=None):
 
     scale = DeviceScaling.between(spec, base)
     for name, x in source["params"].items():
+        local = scale.attention_factor(spec, name) if attention else 1.0
         if name in ("tc_ns", "alu_ns"):
             peak = "bf16_tensor_flops_s" if name == "tc_ns" else "scalar_flops_s"
             value = x / (scale.tensor_per_sm if name == "tc_ns" else scale.clock)
@@ -156,10 +157,10 @@ def map_profile(source, spec, service_factor=1.0, *, required=None):
             value = min(hw.l2_bytes, sector * round(x * scale.capacity / sector))
             rule = "same_resident_fraction"
         elif name in UNMEASURED_RATES:
-            value = x * service_factor
+            value = x * service_factor * local
             rule = "conditional_rate"
         elif name in UNMEASURED_DELAYS:
-            value = x / service_factor
+            value = x / (service_factor * local)
             rule = "conditional_delay"
         elif name in STACK:
             value = x

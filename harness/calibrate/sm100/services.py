@@ -5,6 +5,7 @@ from arch_sim.core.codec import digest, load
 
 def build(production, linear, experts, worker, families):
     services = load("configs/recipes/services.json")
+    services["attention_tile"].update(values=worker["tile_rates"], source=worker["sources"]["tile_rates"])
     sources = experts["fp8_block"]["sources"]
     services["expert_hbm"].update(
         values={"pair": experts["fp8_block"]["bandwidth"]["hbm"]},
@@ -24,7 +25,11 @@ def build(production, linear, experts, worker, families):
 
 
 def family_refs(families):
-    refs = {"hardware.memory": "packets", "projection.parameters": "projection"}
+    refs = {
+        "tile_rates": "attention_tile",
+        "hardware.memory": "packets",
+        "projection.parameters": "projection",
+    }
     params = families["v41"]["v41_resources"]["parameters"]
     for group in ("rates", "graph", "projection", "aux"):
         for field in params[group]:

@@ -215,6 +215,7 @@ def predict(spec, hw, *, trace=False):
         "route": core["route"],
         "latency_us": latency,
         "core_us": core["latency_us"],
+        "core": core,
         "state_versions": core["state_versions"],
         "steps": steps,
         "coverage": "TP1 GPU span per scheduled step, excluding host submission stalls and inter-step gaps",
@@ -253,7 +254,6 @@ def predict(spec, hw, *, trace=False):
             }
         answer.update(
             trace=timeline,
-            core=core,
             critical_path=[o["id"] for o in timeline],
             stream_count=1,
             overlap_us=0.0,

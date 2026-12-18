@@ -133,10 +133,6 @@ class Port:
             deadline = max(deadline, t + miss / issue["hbm"], t + (amount + extra) / issue["l2"])
         return max(deadline, rt.bus("l2", t, amount + extra, self)), int(waiting or miss > 0)
 
-    def retire_reads(self, when):
-        dirty = self.mem.settle(when)
-        return self.rt.bus("hbm", when, dirty, self) if dirty else when
-
     def store(self, t, key, n, sectors, *, scalar=True):
         cache = self.mem
         addr = self.addr(key)

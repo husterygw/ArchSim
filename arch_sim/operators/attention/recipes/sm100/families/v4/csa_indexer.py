@@ -4,8 +4,9 @@ from dataclasses import asdict
 from itertools import accumulate
 from math import ceil
 
+from ...pipeline import Tile
 from .. import scan as scan_model
-from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile, stream_rate
+from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile, stream_rate, tile_pipeline
 from ..v4 import decode
 
 PROFILE = "v4_csa_indexer_resource.json"
@@ -91,7 +92,12 @@ def scan_terms(g, hardware, shared, cache):
     l2 = stream_rate(hardware, "l2", PAGE_BYTES, active)
     hbm = stream_rate(hardware, "hbm", PAGE_BYTES, active)
     services = {
-        "tensor_reduce": max(0, g["max_splits_per_cta"] - 1) * profile["split_service_us"],
+        "tensor_reduce": tile_pipeline(
+            "index",
+            profile["split_service_us"],
+            max(0, g["max_splits_per_cta"] - 1),
+            Tile(128, scan_model.SPLIT, 128, 0, scan_model.KEY_BYTES, "fp8"),
+        ),
         "l2": traffic["scan_l2_bytes"] * profile["l2_exposed_fraction"] / l2,
         "hbm": traffic["scan_hbm_bytes"] / (hbm * profile["hbm_rate_ratio"]),
     }

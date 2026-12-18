@@ -3,7 +3,17 @@
 from dataclasses import asdict, dataclass
 from math import ceil
 
-from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile, stream_rate
+from ...pipeline import Tile
+from ..services import (
+    PhysicalOp,
+    ResourceDemand,
+    emit,
+    integer,
+    read_profile,
+    stream_rate,
+    tile_pipeline,
+    tile_setup,
+)
 
 PROFILE = "v4_decode_resource.json"
 BACKEND = "FLASHMLA_SPARSE_DSV4"
@@ -13,6 +23,7 @@ WORKER_STRIDES = {"swa": (37440, None), "hca": (47808, 47808)}
 Q_BYTES = HEADS * DIM * 2
 OUT_BYTES = Q_BYTES + HEADS * 4
 PARTIAL_BYTES = HEADS * (DIM + 1) * 4
+CORE_TILE = Tile(HEADS, TILE, DIM, DIM, RECORD)
 TILE_FLOPS = 4 * HEADS * DIM * TILE
 
 
@@ -175,8 +186,10 @@ def estimate(case, hardware, profile, *, trace=False, probe_width=None):
     payload, l2, hbm, miss_fraction, combine_l2 = memory_terms(work, hardware, case.cache)
     main = profile["main"]
     stages = {
-        "pipeline_setup": main[f"{work.dispatch}_setup_us"],
-        "dependent_tile_pipeline": (work.critical_tiles - 1) * main["tile_us"],
+        "pipeline_setup": tile_setup("core", main[f"{work.dispatch}_setup_us"], CORE_TILE),
+        "dependent_tile_pipeline": tile_pipeline(
+            "core", main["tile_us"], work.critical_tiles - 1, CORE_TILE
+        ),
         "exposed_l2": l2 * main["l2_service_ratio"],
         "hbm_refill": miss_fraction * main["first_miss_us"] + hbm,
     }

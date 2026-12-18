@@ -5,7 +5,6 @@ from math import ceil
 
 import torch
 from vllm.forward_context import set_forward_context
-from vllm.model_executor.kernels.attention.dsa.candidate_blocks import select_candidate_blocks
 from vllm.model_executor.layers.sparse_attn_indexer import sparse_attn_indexer
 from vllm.utils.deep_gemm import fp8_fp4_paged_mqa_logits, get_paged_mqa_logits_metadata
 from vllm.v1.attention.backends.mla.indexer import (
@@ -78,10 +77,9 @@ class Case:
         ):
             yield
 
-    def scan(self, query=None):
-        q = self.q if query is None else query
+    def scan(self):
         return fp8_fp4_paged_mqa_logits(
-            (q[:, None], None),
+            (self.q[:, None], None),
             self.cache.unsqueeze(2),
             self.weights,
             self.lens,
@@ -90,12 +88,6 @@ class Case:
             self.width,
             False,
         )
-
-    def producer_blocks(self):
-        out = torch.empty_like(self.blocks)
-        q = self.q.view(torch.uint8).roll(1, dims=1).view(self.q.dtype)
-        select_candidate_blocks(self.scan(q), None, self.lens.flatten(), KEEP, BLOCK, out)
-        return out
 
     def run(self):
         return sparse_attn_indexer(

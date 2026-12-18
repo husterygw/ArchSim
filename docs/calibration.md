@@ -103,3 +103,65 @@ CUDA_VISIBLE_DEVICES=0 build/native/moe/moe_auxiliary > outputs/probes/moe/servi
 探针写入指定的输出目录。重建默认读取 `data/raw/b200` 和 `data/sources`。新采集结果需要先核对设备、软件栈、图、路由和计时边界，按相应输入格式整理后再替换校准输入。保留必要的 SHA-256 和采样协议。单独运行探针不会覆盖现行配置。
 
 归一化、逐元素和 Embedding 的共用微基准与独立验证流程见[通用算子](vector.md)。
+
+## 频率采集与归档
+
+离线校准和报告重放读取 `data/` 中已核验的记录。下面的命令仅用于在 B200 上重新采集。选择空闲 GPU 并安装 `nvidia-ml-py`。从工程根目录执行 Bash 命令，给每次测量使用新的输出目录。
+
+`microbench.common.clocks` 按物理 GPU 编号选卡，用 UUID 限定子进程的可见设备，约每 10 ms 记录时间、SM 频率、利用率、显存频率与降频原因。它不改变 GPU 时钟。退出码非零、缺少有效采样或可核对的 UUID 不一致时，归档会失败。采样值无法证明短内核执行期间的瞬时频率。
+
+```bash
+set -e
+gpu=0
+mkdir -p outputs/probes
+d=$(mktemp -d outputs/probes/decode.XXXXXXXX)
+runs=()
+for kind in bf16 fp8 mla gdn kda; do
+    python -m microbench.common.clocks "$gpu" "$d/$kind.clocks" -- \
+        python -m microbench.recipes.attention.decode_worker "$kind" "$d/$kind"
+    runs+=(--run "$kind" initial "$d/$kind" "$d/$kind.clocks")
+done
+for family in dense mla; do
+    CUDA_VISIBLE_DEVICES="$gpu" python -m microbench.recipes.attention.dispatch "$family" "$d/$family.json"
+done
+python -m microbench.recipes.attention.archive dispatch "$d/dispatch.json.gz" \
+    "$d/dense.json" "$d/mla.json" "${runs[@]}"
+```
+
+每个形状的计时窗口从上一个结果文件写完开始，到当前文件写完结束，首个窗口向前取一秒。归档前请保留原始文件修改时间。只采纳窗口内所有 SM 读数均为 1965 MHz 的首个有效结果。混频和无样本窗口列入 `excluded_clocks`。需要复测时，使用新目录并按时间顺序追加 `--run`，将标签从 `initial` 换成唯一的复测名。打包不会覆盖已有文件。
+
+新归档属于候选数据。先核对覆盖形状、精度、计时边界、内核和派发网格，再决定是否更新正式证据。历史频率审计和分卡实验可从压缩证据重放，逐次 NVML 日志及旧采集环境没有随工程发布。
+
+## MLA 低精度 prefill
+
+CPU 复核使用仓库内的压缩测量。运行 `python -m harness.validate.mla_prefill` 可重建[分组报告](../reports/mla_prefill.md)，核对执行路径、重叠区间并集、量化探针对照及两组整层误差。历史主表由 `python -m harness.validate.accuracy --workers 8` 单独生成。
+
+在 B200 和 vLLM 0.32.0 上重新采集时，为每条命令提供空闲设备和新的输出路径。独立量化和投影使用单权重 CUDA Graph，worker 整层沿用真实编译分派。
+
+```bash
+set -e
+gpu=0
+mkdir -p outputs/probes
+d=$(mktemp -d outputs/probes/mla.XXXXXXXX)
+for dt in fp8_block nvfp4; do
+    python -m microbench.common.clocks "$gpu" "$d/$dt.clocks" -- \
+        python -m microbench.recipes.gemm.worker_projection "$gpu" "$dt" "$d/$dt.jsonl"
+done
+python -m microbench.common.clocks "$gpu" "$d/packing.clocks" -- \
+    python -m microbench.recipes.attention.mla_packing "$d/packing.json"
+python -m microbench.recipes.attention.archive projection "$d/worker.json.gz" "$d"
+python -m microbench.recipes.attention.archive packing "$d/mla_packing.json.gz" "$d"
+```
+
+量化和投影各测 19 个 M 与 4 组 (N,K)。检查设备 UUID、kernel、频率、启动网格和五个计时窗口。两份 JSONL 按精度名映射到行列表，压缩存储于 `data/raw/b200/gemm/projection/worker.json.gz`。校准只读取其中的量化耗时。对 K 为 7168 和 16384 的两组，分别用 M 为 3072、768 的耗时中位数之差除以元素数之差。将这两个斜率的中位数乘 148 后取倒数，得到每 SM 执行速率。两端 SM 快照必须都是 1965 MHz。另用 NVML 采样核对负载期间频率，快照本身不能证明锁频。KV 写入及拼接探针保存在 `data/raw/b200/validation/mla_packing.json.gz`，供检查共享服务使用。
+
+整层复测从 `mla_holdout.json.gz` 或 `mla_attribution.json.gz` 提取形状。每组投影、缓存和计算精度独立启动一个 worker 进程。以下示例采集新形状中的一组。
+
+```bash
+base=outputs/probes/mla/holdout_fp8_block_bf16_bf16
+mkdir -p outputs/probes/mla
+python -m microbench.common.clocks 0 "$base.clocks" -- \
+    python -m microbench.recipes.attention.mla holdout fp8_block bf16 bf16 "$base"
+```
+
+所有组合完成后运行 `python -m microbench.recipes.attention.archive prefill outputs/probes/mla/holdout.json.gz outputs/probes/mla/holdout_*/`。每组目录旁保留同名的 `.clocks` 文件。按每次调用的 GPU 时间线核对后端、图重放与 kernel 次序。整层耗时、阶段残差以及 B300 归档均不参与校准。

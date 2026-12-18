@@ -174,7 +174,8 @@
     "projection.nvfp4_fill": "projection.nvfp4_fill",
     "projection.nvfp4_step": "projection.nvfp4_step",
     "projection.scalar": "projection.scalar",
-    "projection.vector": "projection.vector"
+    "projection.vector": "projection.vector",
+    "tile_rates": "attention_tile"
   },
   "expanded": {
     "concat": [
@@ -274,6 +275,10 @@
       "working_set_bytes": 203892892
     },
     "output_launch": 4.970763282259287,
+    "packed_rates": {
+      "fp8_block": 5923.427209528873,
+      "nvfp4": 20432.12107516641
+    },
     "ragged": {
       "multiple_q_tiles": {
         "drain": 1.520843947,
@@ -517,7 +522,7 @@
       "pipe": 0.16631981250000002
     }
   },
-  "profile_id": "b12000280d11cda17fca208b51193070595a81ecaa53b7dd07a3adbe74d25d47",
+  "profile_id": "2255f9db0d2a1b72a42a193def1f89060cc58f6eb50a5c5ab6b3a8d6f4f48577",
   "projection": {},
   "ready": {
     "1": 0.4162500203041519,
@@ -537,10 +542,12 @@
     "mla_worker_decode": "2870828c7aefb27804267f3375fb1802a13cec80cc23ba69f6d10eed06ac5ed0",
     "mla_worker_module": "8701a2229695b4fcd40b56e1bbe589ee731335099f84e3864baaf74a4e9d9b03",
     "native_writer": "787617a82e93765121716c3440dfc9d30d77487314a0ef5d1715b81d0b22c8fa",
+    "packed_rates": "1b8af84d22ac72edc384d9fdc95a065cf1863f04c90b725f14b508d74552b4f3",
     "page_pipeline": "32ea4b139baf5d90b87ad64c16802f12c3091c5a91b7dc47108062fd43ce4877",
     "paged_pipeline": "200855da623f9bb82e1370d8920e477f23208b974891bd92f92574819d4b1e0a",
     "projection": "3944e90f2bd9455fb756316c646c20c51bfb24a082664656b7f261db9c17cbca",
     "resource_profile": "b8d1cb07bf68c8c6253276465683d456a68f745d5617e01ee750b9ff56c0aeae",
+    "tile_rates": "b63661a5bdab49803c772305cf9e44ef5296e53efeae6978a84ab5c4d8721498",
     "worker_mla_decode": "69ad71d6f78db775563f78f589b3f68f3a4275cbbd1d2bfac69639380390100a",
     "worker_mla_expanded": "7a983ebd2e739d90c8146c60902a70e2fb6e7d04eeb32df8018d6e9307535d5c",
     "worker_paged_decode": "969b5883db48fdac45ad7191117f0706137e06ad403f9336ebf392e87f832815",

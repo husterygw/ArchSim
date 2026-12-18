@@ -9,7 +9,7 @@ from math import ceil, isfinite
 
 from arch_sim.operators.attention.layouts import MX
 
-from ..services import read_profile
+from ..services import read_profile, tile_pipeline, tile_setup
 from ..v41 import compressor, decode, indexer
 from ..v41 import worker_module as layer
 
@@ -104,10 +104,15 @@ def index_services(g, mode, p, sm):
     split = max(1, g["active_scan_ctas"])
     # The logits grid is persistent. Scan and cooperative selection are
     # distinct kernels; a short row takes the direct copy path.
-    scan = max(
-        g["index_scan_requested_bytes"] / bw(r, "l2", split),
-        g["tensor_flops"] * sm / (split * r["bf16"]),
-        a["scan"] * g["scan_waves"],
+    scan = tile_pipeline(
+        "index",
+        a["scan"],
+        g["scan_waves"],
+        indexer.SCAN_TILE,
+        other={
+            "l2": g["index_scan_requested_bytes"] / bw(r, "l2", split),
+            "tensor_floor": g["tensor_flops"] * sm / (split * r["bf16"]),
+        },
     )
     work = {"clear": launch + b * indexer.TOPK * 4 / bw(r, "l2", b), "scan": launch + scan}
     if g["candidate_capacity"]:
@@ -191,10 +196,10 @@ def services(parsed, work, p, inventory):
         stages["index_to_core"] = launch
     terms, l2 = core_terms(w, r, sm)
     waves, tail, compressed, pages, refill = terms
-    pipeline = max(c["tile"] * tail, l2)
+    pipeline = tile_pipeline("core", c["tile"], tail, decode.core_tile(w), other={"l2": l2})
     stages["core"] = (
         launch
-        + waves * (c["first"] + compressed * c["extra"])
+        + waves * (tile_setup("core", c["first"], decode.core_tile(w)) + compressed * c["extra"])
         + pipeline
         + c["page"] * pages
         + refill * c["exposure"]
@@ -224,6 +229,7 @@ def estimate(parsed, work, p, inventory, *, trace=False, serial=False):
         "service_us": {n.id: t.get(n.id, 0.0) for n in nodes},
         "index_source": d.index_source,
         "geometry": work[0],
+        "index_geometry": work[1],
         "profile_id": p["id"],
         "scope": "isolated_vllm_full_cuda_graph_attention_layer",
         "diagnostic_scope": "experimental_direction_and_bottleneck",

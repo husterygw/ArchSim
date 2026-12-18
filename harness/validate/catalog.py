@@ -87,7 +87,7 @@ def category(model, name):
         if name in ("aux.overlap", "aux.stream_factor"):
             return "empirical"
         return "primitive"
-    if t == "params":
+    if t in ("params", "tile_rates"):
         if name.endswith(("_bytes_ns", "_flops_ns", "tc_ns", "alu_ns", "exp2_ns")):
             return "rate"
         if name.endswith(("warm_window_bytes", "fraction", "overlap", "window_bytes", "skew", "pressure")):
@@ -98,6 +98,8 @@ def category(model, name):
     if name.endswith("working_set_bytes"):
         return "geometry"
     if "rates" in tokens and "v41_resources" in tokens:
+        return "rate"
+    if name.startswith("module.packed_rates."):
         return "rate"
     if t == "projection" and tokens[-1] in (
         "bf16",
@@ -142,6 +144,8 @@ def canonical(model, name):
     if model.startswith("gemm/") and (name.startswith("cache.") or name in ("hbm", "l2_bw")):
         return "low:" + name
     if model in (ATT, FAMILY):
+        if name.startswith("tile_rates."):
+            return FIXED + ":params." + name.split(".")[-1]
         if name.startswith("projection."):
             return "projection:" + name.replace("projection.parameters.", "projection.")
         if name.startswith(("memory.", "hardware.memory.")):
@@ -176,7 +180,7 @@ def grade(model, name, kind):
             if "resident" in rule
             else "C"
         )
-    if name.endswith(".elements_per_sm_us"):
+    if name.endswith(".elements_per_sm_us") or name.startswith("module.packed_rates."):
         return "C"
     if model.startswith("gemm/") and name in ("hbm", "l2_bw"):
         return "C"
@@ -213,7 +217,9 @@ def grade(model, name, kind):
 def units(model, name):
     """Units of stored values. Feature coefficients are not hardware throughputs."""
     field = name.split(".")[-1]
-    if model in (FIXED, PROD):
+    if name.startswith("module.packed_rates."):
+        return "element/us/SM"
+    if model in (FIXED, PROD) or name.startswith("tile_rates."):
         if field.endswith("bytes_ns"):
             return "B/ns"
         return {

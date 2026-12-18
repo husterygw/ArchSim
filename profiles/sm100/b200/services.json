@@ -1,6 +1,22 @@
 {
-  "id": "d1da4d977c48ab2ff36c91222e254c6e95478ce8688c16d4ffb61f3a2678f57f",
+  "id": "0d116a68c8ee30a6abf3e5f0e1bc5031597ee144467bd5454adf50acd9bfab3f",
   "services": {
+    "attention_tile": {
+      "protocol": "SM100 fixed BF16 MMA, FP32 ALU and exp2 probes",
+      "scaling": "per-SM precision, scalar and SFU throughput",
+      "scope": "SM",
+      "source": "b63661a5bdab49803c772305cf9e44ef5296e53efeae6978a84ab5c4d8721498",
+      "units": {
+        "alu_ns": "ns/op",
+        "exp2_ns": "ns/element",
+        "tc_ns": "ns/1048576 FLOP"
+      },
+      "values": {
+        "alu_ns": 0.004699706268310545,
+        "exp2_ns": 0.0410308837890625,
+        "tc_ns": 100.02150537634411
+      }
+    },
     "auxiliary": {
       "protocol": "SM100 MoE, MX has distinct overlap",
       "reference_hbm_bytes_us": 7700000.0,

@@ -188,6 +188,18 @@ def run(
             "FIFO sector service",
         ],
     )
+    if spec["kind"] == "attention":
+        from .operators.attention.selection import fixed, fixed_stage
+
+        stages = {}
+        arch = resource_model(device)
+        for kernel in providers[x.id].kernels:
+            slots = arch.slots(device.sm_count, kernel.width)
+            registers = arch.allocate(kernel.template, doc["footprints"][kernel.template], arch.limits)[
+                "rf"
+            ][0]
+            stages[kernel.label] = fixed_stage(kernel, slots, registers)
+        r["recipe_selection"] = fixed(p.recipe_id, stages)
     if partial:
         recipes(device).workers.describe(r, calls[0].plan)
     return r

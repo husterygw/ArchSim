@@ -67,7 +67,7 @@ def window_runner(profile, request):
 
     def run(p, axis=""):
         d, _ = device("" if axis in ("tensor", "hbm") else axis)
-        hw, doc, _ = map_profile(p, d)
+        hw, doc, _ = map_profile(p, d, attention=inputs[0][0].kind == "attention")
         calls, programs, info, _ = bind(inputs, hw, doc, d)
         speed = {axis: 1.2} if axis in ("tensor", "l2", "hbm") else None
         cost, stages = windows_snapshot(simulate(calls, programs, hw, doc, speed, solver="exact_fast"))
@@ -179,7 +179,7 @@ def stage_work(profile, public):
                     k: v
                     for k, v in x.items()
                     if k not in ("lanes", "kind", "setup")
-                    and (isinstance(v, (int, float, str)) or k in ("mnk", "quant_work"))
+                    and (isinstance(v, (int, float, str)) or k in ("mnk", "quant_work", "cluster_tile"))
                 },
             )
     elif profile.startswith("moe/"):

@@ -13,9 +13,34 @@ class Environment:
     targets: dict
     plans: list = field(default_factory=list)
     projections: list = field(default_factory=list)
+    pipelines: dict = field(default_factory=dict)
+    envelope_verified: bool = False
 
 
 environment = ContextVar("attention_components")
+
+
+def tile_setup(name, setup, tile):
+    env = environment.get()
+    us, work, credit = tile.first(setup, *env.profiles["pipeline"])
+    env.pipelines.setdefault(name, {}).update(first_tile_us=work, first_tile_credit_us=credit)
+    return us
+
+
+def tile_pipeline(name, interval, count, tile, *, other=None):
+    """Resolve one fused-kernel constraint and preserve the per-lane explanation."""
+    env = environment.get()
+    rates, ratios, sms = env.profiles["pipeline"]
+    lanes = tile.lanes(rates, ratios, sms, interval=interval * count)
+    if other:
+        lanes.update(other)
+    env.pipelines.setdefault(name, {}).update(
+        tile=tile.work(),
+        count=count,
+        lanes_us=lanes,
+        limiting=max(lanes, key=lanes.get) if any(lanes.values()) else None,
+    )
+    return max(lanes.values())
 
 
 def read_profile(name, path=None):

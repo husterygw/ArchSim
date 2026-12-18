@@ -5,7 +5,17 @@ from dataclasses import dataclass
 from math import ceil
 from random import Random
 
-from ..services import PhysicalOp, ResourceDemand, emit, integer, read_profile, stream_rate
+from ...pipeline import Tile
+from ..services import (
+    PhysicalOp,
+    ResourceDemand,
+    emit,
+    integer,
+    read_profile,
+    stream_rate,
+    tile_pipeline,
+    tile_setup,
+)
 from ..v4 import decode as v4_decode
 
 PROFILE = "v41_decode_resource.json"
@@ -221,6 +231,13 @@ def memory_service(work, hw):
     }
 
 
+def core_tile(work):
+    # Distinct physical record formats, shared BF16 MMA after unpack.
+    records = sum(work["valid_swa"]) + sum(work["valid_selected"])
+    payload = work["window_payload_bytes"] + work["compressed_payload_bytes"]
+    return Tile(HEADS, TILE, DIM, DIM, payload / records if records else RECORD[0])
+
+
 def dense_placement(work, ratio):
     # Per-probe C1 effect of complete tiles that share a compressed page.
     # Page-level scheduling is empirical. GPU L2 set mappings are unspecified.
@@ -234,8 +251,9 @@ def estimate(case, hw, p, *, trace=False):
     memory = memory_service(w, hw)
     variant = "compressed" if case.ratio else "swa"
     coeff = p["warm"][variant]
-    serial = coeff["kv_tile_us"] * (w["longest_tiles"] - 1)
-    pipeline = max(serial, memory["l2_us"])
+    pipeline = tile_pipeline(
+        "core", coeff["kv_tile_us"], w["longest_tiles"] - 1, core_tile(w), other={"l2": memory["l2_us"]}
+    )
     hot_placement = p["c1_dense_tile_us"] * dense_placement(w, case.ratio) if case.cache == "hot" else 0.0
     cold = 0.0
     if case.cache == "cold":
@@ -247,7 +265,7 @@ def estimate(case, hw, p, *, trace=False):
             + service["page_visit_us"] * w["max_compressed_tile_page_visits"]
         )
     components = {
-        "setup": coeff["setup_us"],
+        "setup": tile_setup("core", coeff["setup_us"], core_tile(w)),
         "pipeline": pipeline,
         "page_placement": hot_placement,
         "refill": cold,

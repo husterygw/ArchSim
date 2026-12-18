@@ -76,6 +76,35 @@ def layout(rows, cfg, *, control=False):
     }
 
 
+def token_counts(begin, end, first, ratio):
+    """Sum the selected entries and ceil((window + selected) / TILE).
+
+    Count positions in (begin, end] crossing each tile boundary instead
+    of visiting tokens. min(a,A)+min(b,B)>k iff all four sums exceed k.
+    Here a=p-first, b=floor(p/ratio), A=WINDOW and B=TOPK.
+    """
+    if not ratio:
+        return 0, sum(max(0, end - max(begin, first + k)) for k in range(0, WINDOW, TILE))
+
+    def prefix(p):
+        # Entry i is selected at every position from i*ratio through p.
+        m = min(TOPK, p // ratio)
+        return m * (p + 1) - ratio * m * (m + 1) // 2
+
+    tiles = 0
+    for k in range(0, WINDOW + TOPK, TILE):
+        last = max(
+            begin,
+            first + k - TOPK,
+            (k - WINDOW + 1) * ratio - 1,
+            ((k + first + 1) * ratio - 1) // (ratio + 1),
+        )
+        if last >= end:
+            break
+        tiles += end - last
+    return prefix(end) - prefix(begin), tiles
+
+
 def work(rows, plan):
     split = plan["graph"] is not None
     result = {}
@@ -103,10 +132,9 @@ def work(rows, plan):
                     compressed += stop - max(begin, protected_end) // ratio
                 if scoring:
                     scores += n * stop
-            for pos in range(begin + 1, r["end"] + 1):
-                chosen = min(TOPK, pos // ratio) if ratio else 0
-                selected += chosen
-                tiles += ceil((min(WINDOW, pos - first) + chosen) / TILE)
+            entries, blocks = token_counts(begin, r["end"], first, ratio)
+            selected += entries
+            tiles += blocks
         # The C2 ring retains just the final eight FP32 KV/score records.
         ring = 4096 * sum(min(8, r["query"]) for r in rows.values()) if role == "c2_full" else 0
         result[role] = {
@@ -227,29 +255,27 @@ def estimate(rows, p, hw, *, control=False, trace=False):
         + sum(4096 for r in rows.values() if r["past"] % 2),
         "cache_write_bytes": sum(job["cache_write_bytes"] for job in layers.values()) + kv_write,
     }
+    # Half-open, request-local compressed record IDs. The cut's second
+    # write touches the same suffix and does not extend the logical pool.
+    answer["cache_delta"] = {
+        name: {
+            "swa_rebuild": [r["past"], r["past"] + r["replay"]],
+            "c1_append": [r["past"] + r["replay"], r["end"]],
+            "c2_append": [(r["past"] + r["replay"]) // 2, r["end"] // 2],
+            "c1_rewrite": [max(r["past"] + r["replay"], r["end"] - WINDOW), r["end"]] if split else None,
+        }
+        for name, r in rows.items()
+    }
     if trace:
         answer["request_order"] = list(rows)
         answer["schedule"] = plan
-        # Half-open, request-local compressed record IDs. The cut's second
-        # write touches the same suffix and does not extend the logical pool.
-        answer["cache_delta"] = {
-            name: {
-                "swa_rebuild": [r["past"], r["past"] + r["replay"]],
-                "c1_append": [r["past"] + r["replay"], r["end"]],
-                "c2_append": [(r["past"] + r["replay"]) // 2, r["end"] // 2],
-                "c1_rewrite": [max(r["past"] + r["replay"], r["end"] - WINDOW), r["end"]]
-                if split
-                else None,
-            }
-            for name, r in rows.items()
-        }
         timeline = []
         elapsed = 0.0
         for key, us in cost.items():
             timeline.append({"stage": key, "start_us": elapsed, "end_us": elapsed + us})
             elapsed += us
         answer["trace"] = timeline
-    if split:
+    if split and trace:
         baseline = estimate(rows, p, hw, control=True)["latency_us"]
         answer.update(untrimmed_us=baseline, saved_us=baseline - answer["latency_us"])
     return answer

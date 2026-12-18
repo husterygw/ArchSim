@@ -58,6 +58,22 @@ local_s = sim.moe(
 
 复杂输入可以直接使用 `sim.latency(spec)`，其中 `spec` 是已有的 `ProblemSpec` 或相同字段的字典。可参考[工作负载示例](../configs/workloads)。固定模板、稀疏索引、显式状态版本、多个专家路由样本等均沿用原来定义的计费边界。每次调用独立，状态推进、KV 所有权和通信编排留给上层。
 
+### 连续生成
+
+每个目标设备在进程内复用同一个实例。以下示例在 B200 配置下模拟连续 128 步。每步的历史长度都不同，结果缓存不会命中。固定派发信息仍可复用。
+
+```python
+from arch_sim import ArchSim
+
+sim = ArchSim("b200")
+seconds = [
+    sim.attention(family="dense", phase="decode", batch_size=8, q_len=1, past_len=n)
+    for n in range(4096, 4224)
+]
+```
+
+均匀 GQA 和 MLA 使用批量、查询长度和历史长度直接计算。显式请求仍检查 ID、页面、版本及适用的路由条件。关闭结果缓存不会关闭设备资源和派发预计算。参见[当前 CPU 调用开销](../reports/latency.md#attention-轻量接口)。
+
 ## 通用算子
 
 ```python

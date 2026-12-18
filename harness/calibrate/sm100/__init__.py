@@ -25,6 +25,10 @@ def rebuild(out):
     proj = projection.build()
     worker = components.worker(proj)
     families = components.families(proj)
+    for profile in (worker, families):
+        profile["tile_rates"] = {k: base["params"][k] for k in ("tc_ns", "alu_ns", "exp2_ns")}
+    worker["sources"]["tile_rates"] = base["profile_id"]
+    families["peaks"] = worker["peaks"]
     linear = dict(gemm.build(prod))
     experts = dict(moe.build(routes))
     registry = services.build(prod, linear, experts, worker, families)
@@ -40,7 +44,7 @@ def rebuild(out):
             refs["bandwidth.hbm"] = "expert_hbm.pair"
         publish(out / "moe" / (dt + ".json"), doc, refs, bank)
     a = out / "attention"
-    refs = {"memory": "packets"}
+    refs = {"memory": "packets", "tile_rates": "attention_tile"}
     refs.update({"projection." + k: "projection." + k for k in worker["projection"]})
     publish(a / "production.json", worker, refs, bank)
     publish(a / "families.json", families, services.family_refs(families), bank)

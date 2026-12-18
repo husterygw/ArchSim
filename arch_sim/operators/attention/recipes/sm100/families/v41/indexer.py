@@ -3,12 +3,14 @@
 from dataclasses import dataclass
 from math import ceil
 
+from ...pipeline import Tile
 from .. import scan as dsa_indexer
-from ..services import integer, read_profile, stream_rate
+from ..services import integer, read_profile, stream_rate, tile_pipeline, tile_setup
 
 PROFILE = "v41_indexer_resource.json"
 BLOCK, KEEP, TOPK, HEADS = 8, 2048, 512, 32
 CAPACITY, SPLIT, KEY = 24576, 256, 132
+SCAN_TILE = Tile(HEADS, SPLIT, 128, 0, KEY)
 STAGES = ("clear", "scan", "publish_candidates", "mask_candidates", "topk")
 
 
@@ -180,7 +182,15 @@ def estimate(case, hw, profile, *, trace=False):
             active = ("clear", "scan", candidate, "topk")
         work = features(g)
         for stage in active:
-            us = sum(x * y for x, y in zip(work[stage], profile["stages"][stage], strict=True))
+            if stage == "scan":
+                first, step, exposure = profile["stages"][stage]
+                us = (
+                    tile_setup("index", first, SCAN_TILE)
+                    + tile_pipeline("index", step, work[stage][1], SCAN_TILE)
+                    + exposure * g["scan_l2_us"]
+                )
+            else:
+                us = sum(x * y for x, y in zip(work[stage], profile["stages"][stage], strict=True))
             service[stage] = us
             timeline.append({"stage": stage, "start_us": t, "end_us": t + us})
             t += us

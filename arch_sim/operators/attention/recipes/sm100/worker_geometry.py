@@ -189,18 +189,17 @@ HEADS = 128
 PAGE = 32
 QK = 576
 VALUE = 512
-TOKEN_BYTES = 1152
-PAGE_BYTES = 32 * 1152
 
 
-def work(batch, length, card, sm):
+def work(batch, length, card, sm, width=2):
+    token_bytes = QK * width
     head_groups = HEADS // card["q_tile"]
     peers = card["partners"]
     v_parts = card["v_parts"]
-    external = peers == 2
+    external = peers == 2 and card.get("mode") != "persistent_2cta"
     kv_tile = card["kv_tile"]
     tiles = ceil(length / kv_tile)
-    base_x, base_y = (peers, 1) if external else (1, head_groups * v_parts)
+    base_x, base_y = (peers, 1) if peers == 2 else (1, head_groups * v_parts)
     reserved = min(ceil(8192 / (2 * kv_tile)), sm // (base_x * base_y * batch))
     active = min(reserved, tiles)
     serial_tiles = ceil(tiles / reserved)
@@ -224,12 +223,12 @@ def work(batch, length, card, sm):
         "grid": grid,
         "reducer_grid": [min(8, sm // batch), 2, batch] if external else None,
         "page_table_read_bytes": page_count * 4,
-        "unique_kv_bytes": page_count * PAGE_BYTES,
-        "kv_requested_bytes": page_count * PAGE_BYTES * head_groups * v_parts,
+        "unique_kv_bytes": page_count * (PAGE * token_bytes),
+        "kv_requested_bytes": page_count * (PAGE * token_bytes) * head_groups * v_parts,
         "l2_operands_bytes": batch
         * (
-            issued_tiles * kv_tile * TOKEN_BYTES * head_groups * v_parts
-            + active * HEADS * TOKEN_BYTES * v_parts
+            issued_tiles * kv_tile * token_bytes * head_groups * v_parts
+            + active * HEADS * token_bytes * v_parts
         ),
         "partial_o_write_bytes": partial_o,
         "partial_stats_write_bytes": partial_stats,

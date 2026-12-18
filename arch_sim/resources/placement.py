@@ -62,16 +62,6 @@ class Placement:
                 return sms
         return None
 
-    def retire_members(self, key, sms, elapsed):
-        held = self.held[key]
-        for sm in sms:
-            names = [name for name in held if name.startswith(f"sm[{sm}].")]
-            require(names and sm != key, "invalid partial retirement")
-            for name in names:
-                amount = held.pop(name)
-                self.area[name] += amount * elapsed
-                self.used[name] -= amount
-
     def release(self, key):
         self.used.subtract(self.held.pop(key))
 

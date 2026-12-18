@@ -23,7 +23,7 @@ from arch_sim.hardware.registry import hardware, source_spec, verify_source
 from arch_sim.isolated import fast, reference
 from arch_sim.operators.common import Unsupported
 
-from .worker import SCHEMA, lower, supply
+from .worker import SCHEMA, PreparedWorker, lower
 
 REQUIRES = ("tma", "tmem", "tcgen05")
 
@@ -37,18 +37,23 @@ def matches(q):
     )
 
 
-def allocations(q, g):
+def allocations(q, g, *, size_only=False):
     info = g.info
     dense = q.workload["family"] == "dense"
     b, t, size = info["batch"], info["query"], info["page_size"]
     width = 2048 if dense else 576
     low = info["kv_dtype"] == "fp8"
     tensors = []
+    total = 0
 
     def add(key, shape, fmt="bf16", physical=None, refs=(), layout="contiguous", version=0):
-        ref = TensorRef(key, key, version=version)
+        nonlocal total
         storage = physical or shape
         amount = prod(storage) * {"bf16": 2, "int32": 4, "fp32": 4}.get(fmt, 1)
+        if size_only:
+            total += amount
+            return None
+        ref = TensorRef(key, key, version=version)
         tensors.append(TensorDesc(ref, shape, storage, amount, fmt, layout, scale_refs=refs))
         return ref
 
@@ -95,7 +100,14 @@ def allocations(q, g):
         )
     if any(s["kind"] == "kv_expand" for s in g.stages):
         add("kv_weight", (32768, 512))
-    return tuple(tensors), kv
+    workspace = info.get("launch", {}).get("partial_workspace_reserved_bytes")
+    if workspace:
+        add("partial_workspace", (workspace,), "uint8")
+    if info.get("chunks") and q.boundary == "forward_mha":
+        # History chunks share one BF16 expanded KV allocation.
+        tokens = max(sum(c["lengths"]) for c in info["chunks"])
+        add("history_workspace", (tokens, 128, 320))
+    return total if size_only else (tuple(tensors), kv)
 
 
 def accounting(g, ts):
@@ -182,23 +194,24 @@ def graph(boundary, kv, g):
 def prepare_services(profile, device):
     if not profile or profile["schema"] != SCHEMA:
         raise MissingEvidence("requires attention worker profile")
-    return supply(profile, device)
+    return PreparedWorker(profile, device)
 
 
-def latency_us(q, profile, device, rates, capacity):
-    g = lower(q, profile, device, compact=True, rates=rates)
-    ts, kv = allocations(q, g)
-    if sum(t.storage_bytes for t in ts) > capacity:
+def latency_us(q, profile, device, rates, capacity, uniform=None):
+    g = lower(q, profile, device, compact=True, rates=rates, uniform=uniform)
+    if allocations(q, g, size_only=True) > capacity:
         raise Unsupported("allocation exceeds capacity")
-    nodes, _ = graph(q.boundary, kv, g)
-    return max(fast(nodes)[1]) / 1000
+    # Worker stages are serial fork/joins with zero-duration KV transitions.
+    # DecodePipeline.duration accounts for overlap within the critical split.
+    return g.us
 
 
 def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
     if solver not in ("reference", "exact_fast"):
         raise Unsupported("unknown solver")
     hw = hardware(device, plan.required_capabilities)
-    if sum(plan.accounting.tensor_bytes.values()) > device["memory_capacity_bytes"]:
+    tensors, _ = allocations(q, g)
+    if sum(t.storage_bytes for t in tensors) > device["memory_capacity_bytes"]:
         raise Unsupported("allocation exceeds capacity")
     nodes, ops = graph(plan.boundary, plan.initial_state[0], g)
     if solver == "reference" or trace == "full":
@@ -219,7 +232,7 @@ def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
         raise ValueError("worker event drift")
     cf = {}
     if sensitivity:
-        for resource in ("tensor", "l2", "hbm", "scalar", "clock"):
+        for resource in ("tensor", "l2", "hbm", "scalar", "clock", "copy", "sfu"):
             altered = lower(q, p, device, resource).us
             cf[resource] = {"latency_us": altered, "speedup": us / altered}
     services = {}
@@ -243,11 +256,12 @@ def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
         "profile_hash": p["profile_id"],
         "workload_hash": plan.workload_hash,
         "run_hash": digest([plan.plan_hash, device, solver, trace, sensitivity, call]),
-        "work": asdict(accounting(g, plan.tensors)),
+        "work": asdict(accounting(g, tensors)),
         "traffic": traffic,
         "solver_info": {"requested": solver, "backend": backend, "scope": "isolated_worker"},
         "service_us": services,
         "geometry": g.info,
+        "recipe_selection": g.selection,
         "stages": g.stages,
         "resources": g.ratio,
         "event_count": len(nodes),
@@ -291,7 +305,7 @@ def transfer(q, path, d, notes, solver, sensitivity):
     scenarios = {"center": us}
     if target:
         scenarios.update({key: lower(q, p, d, factor=v).us for key, v in (("low", 0.8), ("high", 1.2))})
-        result["assumptions"] += ["B200 dispatch and compiled fusion pattern retained", *notes[1:]]
+        result["assumptions"] += ["B200 fusion retained, target dispatch conditional", *notes[1:]]
     result.update(
         model_kind="transfer",
         transfer_kind="scenario_only" if target else "source_replay",
@@ -311,7 +325,7 @@ def parameters(q, p, d, g):
     keys = (
         ["memory", "ready", "pipeline", "paged", "tail"]
         if q.workload["family"] == "dense"
-        else ["projection", "module"]
+        else ["projection", "module", "absorbed", "memory", "expanded"]
         if q.boundary == "module"
         else ["absorbed", "memory"]
         if g.phase == "decode"
@@ -320,7 +334,8 @@ def parameters(q, p, d, g):
     if "paged" in keys:
         keys.remove("paged")
     mutable = {k: deepcopy(p[k]) for k in keys}
-    if g.saturated and "projection" not in mutable:
+    mutable["tile_rates"] = deepcopy(p["tile_rates"])
+    if "projection" not in mutable:
         mutable["projection"] = deepcopy(p["projection"])
     if q.workload["family"] == "dense":
         mutable["paged"] = {g.info["kv_dtype"]: deepcopy(p["paged"][g.info["kv_dtype"]])}
@@ -343,6 +358,9 @@ def parameters(q, p, d, g):
         obj[k] = value * 1.0001
         stages = lower(q, profile, d).stages
         obj[k] = value
-        if any(a != s["us"] for a, s in zip(base, stages, strict=True)):
+        if any(
+            (not isclose(a, s["us"], rel_tol=1e-12, abs_tol=1e-10) if g.decode_pipeline else a != s["us"])
+            for a, s in zip(base, stages, strict=True)
+        ):
             active.append(path)
     return sorted(active)

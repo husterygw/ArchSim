@@ -50,10 +50,10 @@ attention/families:delta.recurrent_cache.deferred_fraction,attention/families:de
 attention/families:delta.recurrent_cache.hot_fraction,attention/families:delta.recurrent_cache.hot_fraction,0.7272727272727273,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,0,0
 attention/families:delta.recurrent_resource.miss_us,attention/families:delta.recurrent_resource.miss_us,2.0799999999999996,us,primitive,imported_family_profile,D,recipe_specific_primitive,46,46
 attention/families:delta.recurrent_resource.tiles.128.fill_us,attention/families:delta.recurrent_resource.tiles.128.fill_us,4.31999983265996,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
-attention/families:delta.recurrent_resource.tiles.128.sm_tile_us,attention/families:delta.recurrent_resource.tiles.128.sm_tile_us,0.783999974373728,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,0
+attention/families:delta.recurrent_resource.tiles.128.sm_tile_us,attention/families:delta.recurrent_resource.tiles.128.sm_tile_us,0.783999974373728,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
 attention/families:delta.recurrent_resource.tiles.32.fill_us,attention/families:delta.recurrent_resource.tiles.32.fill_us,3.5800000187009573,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
-attention/families:delta.recurrent_resource.tiles.32.sm_tile_us,attention/families:delta.recurrent_resource.tiles.32.sm_tile_us,0.3578437172109261,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,0
-attention/families:delta.recurrent_warp.sm_issue_us,attention/families:delta.recurrent_warp.sm_issue_us,0.6484999612439424,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,1
+attention/families:delta.recurrent_resource.tiles.32.sm_tile_us,attention/families:delta.recurrent_resource.tiles.32.sm_tile_us,0.3578437172109261,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
+attention/families:delta.recurrent_warp.sm_issue_us,attention/families:delta.recurrent_warp.sm_issue_us,0.6484999612439424,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,0
 attention/families:delta.speculative_resource.gdn.conv.0,attention/families:delta.speculative_resource.gdn.conv.0,0.000919858870967742,us/recipe feature,empirical,imported_family_profile,D,recipe_specific_empirical,7,7
 attention/families:delta.speculative_resource.gdn.conv.1,attention/families:delta.speculative_resource.gdn.conv.1,0.0003095850134408602,us/recipe feature,empirical,imported_family_profile,D,recipe_specific_empirical,7,7
 attention/families:delta.speculative_resource.gdn.first.0,attention/families:delta.speculative_resource.gdn.first.0,8.768,us/recipe feature,empirical,imported_family_profile,D,recipe_specific_empirical,21,21
@@ -77,7 +77,7 @@ attention/families:v4.dsa_indexer_resource.scan.l2_fill_transition.1,attention/f
 attention/families:v4.dsa_indexer_resource.scan.l2_miss_extra,attention/families:v4.dsa_indexer_resource.scan.l2_miss_extra,0.7474539112921009,ratio,primitive,imported_family_profile,D,recipe_specific_primitive,1,0
 attention/families:v4.dsa_indexer_resource.scan.launch_us,attention/families:v4.dsa_indexer_resource.scan.launch_us,3.3946179350799612,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
 attention/families:v4.dsa_indexer_resource.scan.logit_sector_factor,attention/families:v4.dsa_indexer_resource.scan.logit_sector_factor,1.5016357421875,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,3,2
-attention/families:v4.dsa_indexer_resource.scan.split_service_us,attention/families:v4.dsa_indexer_resource.scan.split_service_us,0.05,us,primitive,imported_family_profile,D,recipe_specific_primitive,2,0
+attention/families:v4.dsa_indexer_resource.scan.split_service_us,attention/families:v4.dsa_indexer_resource.scan.split_service_us,0.05,us,primitive,imported_family_profile,D,resource_envelope,2,0
 attention/families:v4.dsa_indexer_resource.selection.cooperative.l2_exposed_ratio,attention/families:v4.dsa_indexer_resource.selection.cooperative.l2_exposed_ratio,2.8738889246254833,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,0,0
 attention/families:v4.dsa_indexer_resource.selection.cooperative.output_sector_factor,attention/families:v4.dsa_indexer_resource.selection.cooperative.output_sector_factor,2.06396484375,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,0,0
 attention/families:v4.dsa_indexer_resource.selection.cooperative.partial_workspace_bytes_per_cta,attention/families:v4.dsa_indexer_resource.selection.cooperative.partial_workspace_bytes_per_cta,22073.125,B/CTA,primitive,imported_family_profile,D,recipe_specific_primitive,0,0
@@ -132,11 +132,11 @@ attention/families:v4.v4_decode_resource.combine.l2_service_ratio,attention/fami
 attention/families:v4.v4_decode_resource.combine.pdl_overlap_us,attention/families:v4.v4_decode_resource.combine.pdl_overlap_us,3.8076328124999996,us,primitive,imported_family_profile,D,recipe_specific_primitive,1,0
 attention/families:v4.v4_decode_resource.combine.per_split_us,attention/families:v4.v4_decode_resource.combine.per_split_us,0.007629884996042446,us,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
 attention/families:v4.v4_decode_resource.combine.setup_us,attention/families:v4.v4_decode_resource.combine.setup_us,3.5394688432831862,us,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
-attention/families:v4.v4_decode_resource.main.direct_setup_us,attention/families:v4.v4_decode_resource.main.direct_setup_us,6.4373337498605165,us,primitive,imported_family_profile,D,recipe_specific_primitive,6,6
+attention/families:v4.v4_decode_resource.main.direct_setup_us,attention/families:v4.v4_decode_resource.main.direct_setup_us,6.4373337498605165,us,primitive,imported_family_profile,D,resource_envelope,6,6
 attention/families:v4.v4_decode_resource.main.first_miss_us,attention/families:v4.v4_decode_resource.main.first_miss_us,0.7389718415975737,us,primitive,imported_family_profile,D,recipe_specific_primitive,0,0
 attention/families:v4.v4_decode_resource.main.l2_service_ratio,attention/families:v4.v4_decode_resource.main.l2_service_ratio,1.8411101714752203,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,7,7
-attention/families:v4.v4_decode_resource.main.split_setup_us,attention/families:v4.v4_decode_resource.main.split_setup_us,8.404831103188267,us,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
-attention/families:v4.v4_decode_resource.main.tile_us,attention/families:v4.v4_decode_resource.main.tile_us,1.2697085712146632,us,primitive,imported_family_profile,C,inverse_per_sm_bf16_proxy,5,5
+attention/families:v4.v4_decode_resource.main.split_setup_us,attention/families:v4.v4_decode_resource.main.split_setup_us,8.404831103188267,us,primitive,imported_family_profile,D,resource_envelope,1,1
+attention/families:v4.v4_decode_resource.main.tile_us,attention/families:v4.v4_decode_resource.main.tile_us,1.2697085712146632,us,primitive,imported_family_profile,C,resource_envelope,5,5
 attention/families:v4.v4_projection.services.refill_fraction,attention/families:v4.v4_projection.services.refill_fraction,0.4371307939518293,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,0,0
 attention/families:v41.v41_compressor_resource.graph_gap_us,attention/families:v41.v41_compressor_resource.graph_gap_us,0.7351896263679292,us,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
 attention/families:v41.v41_compressor_resource.serial_graph_gap_us,attention/families:v41.v41_compressor_resource.serial_graph_gap_us,0.7024939244884632,us,primitive,imported_family_profile,D,recipe_specific_primitive,0,0
@@ -160,10 +160,10 @@ attention/families:v41.v41_decode_resource.cold.page_visit_us,attention/families
 attention/families:v41.v41_decode_resource.cold.swa,attention/families:v41.v41_decode_resource.cold.swa,8.75596883038954,us,primitive,imported_family_profile,D,recipe_specific_primitive,0,0
 attention/families:v41.v41_decode_resource.map_us.cold,attention/families:v41.v41_decode_resource.map_us.cold,2.0800781250000053,us,primitive,imported_family_profile,D,recipe_specific_primitive,0,0
 attention/families:v41.v41_decode_resource.map_us.hot,attention/families:v41.v41_decode_resource.map_us.hot,1.4725195312500006,us,primitive,imported_family_profile,D,recipe_specific_primitive,2,2
-attention/families:v41.v41_decode_resource.warm.compressed.kv_tile_us,attention/families:v41.v41_decode_resource.warm.compressed.kv_tile_us,1.7826422108165885,us,primitive,imported_family_profile,C,inverse_per_sm_bf16_proxy,2,2
-attention/families:v41.v41_decode_resource.warm.compressed.setup_us,attention/families:v41.v41_decode_resource.warm.compressed.setup_us,9.978002728875389,us,primitive,imported_family_profile,D,recipe_specific_primitive,2,2
-attention/families:v41.v41_decode_resource.warm.swa.kv_tile_us,attention/families:v41.v41_decode_resource.warm.swa.kv_tile_us,1.6292234883695909,us,primitive,imported_family_profile,C,inverse_per_sm_bf16_proxy,1,1
-attention/families:v41.v41_decode_resource.warm.swa.setup_us,attention/families:v41.v41_decode_resource.warm.swa.setup_us,8.092523727778342,us,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
+attention/families:v41.v41_decode_resource.warm.compressed.kv_tile_us,attention/families:v41.v41_decode_resource.warm.compressed.kv_tile_us,1.7826422108165885,us,primitive,imported_family_profile,C,resource_envelope,2,2
+attention/families:v41.v41_decode_resource.warm.compressed.setup_us,attention/families:v41.v41_decode_resource.warm.compressed.setup_us,9.978002728875389,us,primitive,imported_family_profile,D,resource_envelope,2,2
+attention/families:v41.v41_decode_resource.warm.swa.kv_tile_us,attention/families:v41.v41_decode_resource.warm.swa.kv_tile_us,1.6292234883695909,us,primitive,imported_family_profile,C,resource_envelope,1,1
+attention/families:v41.v41_decode_resource.warm.swa.setup_us,attention/families:v41.v41_decode_resource.warm.swa.setup_us,8.092523727778342,us,primitive,imported_family_profile,D,resource_envelope,1,1
 attention/families:v41.v41_indexer_resource.stages.clear.0,attention/families:v41.v41_indexer_resource.stages.clear.0,0.9813071739537945,us/recipe feature,primitive,imported_family_profile,D,recipe_specific_primitive,3,3
 attention/families:v41.v41_indexer_resource.stages.mask_candidates.0,attention/families:v41.v41_indexer_resource.stages.mask_candidates.0,3.323132189895194,us/recipe feature,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
 attention/families:v41.v41_indexer_resource.stages.mask_candidates.1,attention/families:v41.v41_indexer_resource.stages.mask_candidates.1,1.3777234661714097,us/recipe feature,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
@@ -195,11 +195,11 @@ attention/families:v41.v41_replay_resource.rates.transfer.0,attention/families:v
 attention/families:v41.v41_replay_resource.rates.transfer.1,attention/families:v41.v41_replay_resource.rates.transfer.1,24.738235690938254,us/recipe feature,primitive,imported_family_profile,D,recipe_specific_primitive,1,1
 attention/families:v41.v41_resources.parameters.core.exposure,attention/families:v41.v41_resources.parameters.core.exposure,0.8150902522937188,ratio,empirical,imported_family_profile,D,recipe_specific_empirical,7,7
 attention/families:v41.v41_resources.parameters.core.extra,attention/families:v41.v41_resources.parameters.core.extra,3.214503300419345,us/recipe feature,primitive,imported_family_profile,D,recipe_specific_primitive,6,6
-attention/families:v41.v41_resources.parameters.core.first,attention/families:v41.v41_resources.parameters.core.first,15.843350374923244,us,primitive,imported_family_profile,C,inverse_scalar_clock,7,7
+attention/families:v41.v41_resources.parameters.core.first,attention/families:v41.v41_resources.parameters.core.first,15.843350374923244,us,primitive,imported_family_profile,C,resource_envelope,7,7
 attention/families:v41.v41_resources.parameters.core.page,attention/families:v41.v41_resources.parameters.core.page,0.00465704899039514,us/recipe feature,primitive,imported_family_profile,D,recipe_specific_primitive,6,6
-attention/families:v41.v41_resources.parameters.core.tile,attention/families:v41.v41_resources.parameters.core.tile,1.77892011361136,us/recipe feature,primitive,imported_family_profile,C,inverse_per_sm_bf16_proxy,7,7
+attention/families:v41.v41_resources.parameters.core.tile,attention/families:v41.v41_resources.parameters.core.tile,1.77892011361136,us/recipe feature,primitive,imported_family_profile,C,resource_envelope,7,7
 attention/families:v41.v41_resources.parameters.index.publish,attention/families:v41.v41_resources.parameters.index.publish,38.855015592949144,us/recipe feature,primitive,imported_family_profile,C,inverse_scalar_clock,2,2
-attention/families:v41.v41_resources.parameters.index.scan,attention/families:v41.v41_resources.parameters.index.scan,4.512499991517514,us/recipe feature,primitive,imported_family_profile,C,inverse_per_sm_bf16_proxy,4,4
+attention/families:v41.v41_resources.parameters.index.scan,attention/families:v41.v41_resources.parameters.index.scan,4.512499991517514,us/recipe feature,primitive,imported_family_profile,C,resource_envelope,4,4
 attention/families:v41.v41_resources.parameters.index.select,attention/families:v41.v41_resources.parameters.index.select,3.584499991517518,us/recipe feature,primitive,imported_family_profile,C,inverse_scalar_clock,0,0
 attention/layer:batch.v4.inverse_rope_wave_us,attention/layer:batch.v4.inverse_rope_wave_us,0.13170238095238096,us,primitive,publication_and_batch_probes,C,per_sm_scalar_proxy,3,3
 attention/layer:batch.v4.window_update_wave_us,attention/layer:batch.v4.window_update_wave_us,0.37341538461538476,us,primitive,publication_and_batch_probes,C,per_sm_scalar_proxy,3,3
@@ -208,25 +208,25 @@ attention/layer:critical.v4.main_busy_us,attention/layer:critical.v4.main_busy_u
 attention/production:absorbed.main.internal_full_v.append_ready_credit_us,attention/production:absorbed.main.internal_full_v.append_ready_credit_us,0.4799999999999969,us,empirical,worker_profile,D,latent_geometry_and_exposure,2,2
 attention/production:absorbed.main.internal_full_v.cold_overlap_us,attention/production:absorbed.main.internal_full_v.cold_overlap_us,1.786354270364443,us,primitive,worker_profile,D,latent_geometry_and_exposure,2,2
 attention/production:absorbed.main.internal_full_v.cold_ready_us,attention/production:absorbed.main.internal_full_v.cold_ready_us,13.146354270364442,us,primitive,worker_profile,D,latent_geometry_and_exposure,3,3
-attention/production:absorbed.main.internal_full_v.exposed_l2_fraction,attention/production:absorbed.main.internal_full_v.exposed_l2_fraction,0.8814717859925625,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,0
-attention/production:absorbed.main.internal_full_v.l2_read_per_operand,attention/production:absorbed.main.internal_full_v.l2_read_per_operand,1.8477839052287581,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,0
-attention/production:absorbed.main.internal_full_v.steady_tile_us,attention/production:absorbed.main.internal_full_v.steady_tile_us,6.687999999999999,us,primitive,worker_profile,D,latent_geometry_and_exposure,3,3
-attention/production:absorbed.main.internal_full_v.warm_shell_us,attention/production:absorbed.main.internal_full_v.warm_shell_us,12.992,us,primitive,worker_profile,D,latent_geometry_and_exposure,4,4
+attention/production:absorbed.main.internal_full_v.exposed_l2_fraction,attention/production:absorbed.main.internal_full_v.exposed_l2_fraction,0.8814717859925625,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,3
+attention/production:absorbed.main.internal_full_v.l2_read_per_operand,attention/production:absorbed.main.internal_full_v.l2_read_per_operand,1.8477839052287581,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,3
+attention/production:absorbed.main.internal_full_v.steady_tile_us,attention/production:absorbed.main.internal_full_v.steady_tile_us,6.687999999999999,us,primitive,worker_profile,D,resource_envelope,3,3
+attention/production:absorbed.main.internal_full_v.warm_shell_us,attention/production:absorbed.main.internal_full_v.warm_shell_us,12.992,us,primitive,worker_profile,D,resource_envelope,4,4
 attention/production:absorbed.main.internal_split_v.append_ready_credit_us,attention/production:absorbed.main.internal_split_v.append_ready_credit_us,0.5770000000000017,us,empirical,worker_profile,D,latent_geometry_and_exposure,2,2
 attention/production:absorbed.main.internal_split_v.cold_overlap_us,attention/production:absorbed.main.internal_split_v.cold_overlap_us,2.895650171580936,us,primitive,worker_profile,D,latent_geometry_and_exposure,2,2
 attention/production:absorbed.main.internal_split_v.cold_ready_us,attention/production:absorbed.main.internal_split_v.cold_ready_us,10.030650171580934,us,primitive,worker_profile,D,latent_geometry_and_exposure,3,3
-attention/production:absorbed.main.internal_split_v.exposed_l2_fraction,attention/production:absorbed.main.internal_split_v.exposed_l2_fraction,1.0,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,0
-attention/production:absorbed.main.internal_split_v.l2_read_per_operand,attention/production:absorbed.main.internal_split_v.l2_read_per_operand,1.000546580032476,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,0
-attention/production:absorbed.main.internal_split_v.steady_tile_us,attention/production:absorbed.main.internal_split_v.steady_tile_us,4.863499999999999,us,primitive,worker_profile,D,latent_geometry_and_exposure,3,3
-attention/production:absorbed.main.internal_split_v.warm_shell_us,attention/production:absorbed.main.internal_split_v.warm_shell_us,10.24,us,primitive,worker_profile,D,latent_geometry_and_exposure,4,4
+attention/production:absorbed.main.internal_split_v.exposed_l2_fraction,attention/production:absorbed.main.internal_split_v.exposed_l2_fraction,1.0,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,3
+attention/production:absorbed.main.internal_split_v.l2_read_per_operand,attention/production:absorbed.main.internal_split_v.l2_read_per_operand,1.000546580032476,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,3,3
+attention/production:absorbed.main.internal_split_v.steady_tile_us,attention/production:absorbed.main.internal_split_v.steady_tile_us,4.863499999999999,us,primitive,worker_profile,D,resource_envelope,3,3
+attention/production:absorbed.main.internal_split_v.warm_shell_us,attention/production:absorbed.main.internal_split_v.warm_shell_us,10.24,us,primitive,worker_profile,D,resource_envelope,4,4
 attention/production:absorbed.main.separate.append_ready_credit_us,attention/production:absorbed.main.separate.append_ready_credit_us,0.17600000000000016,us,empirical,worker_profile,D,latent_geometry_and_exposure,8,8
 attention/production:absorbed.main.separate.cold_overlap_us,attention/production:absorbed.main.separate.cold_overlap_us,0.0,us,primitive,worker_profile,D,latent_geometry_and_exposure,0,0
 attention/production:absorbed.main.separate.cold_ready_us,attention/production:absorbed.main.separate.cold_ready_us,0.943732555817214,us,primitive,worker_profile,D,latent_geometry_and_exposure,12,12
 attention/production:absorbed.main.separate.exposed_l2_fraction,attention/production:absorbed.main.separate.exposed_l2_fraction,0.7698875346683185,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,12,4
 attention/production:absorbed.main.separate.l2_read_per_operand,attention/production:absorbed.main.separate.l2_read_per_operand,1.2143177927276234,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,12,4
 attention/production:absorbed.main.separate.main_partial_write_ratio,attention/production:absorbed.main.separate.main_partial_write_ratio,2.991778706395349,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,12,4
-attention/production:absorbed.main.separate.steady_tile_us,attention/production:absorbed.main.separate.steady_tile_us,0.0,us,primitive,worker_profile,D,latent_geometry_and_exposure,0,0
-attention/production:absorbed.main.separate.warm_shell_us,attention/production:absorbed.main.separate.warm_shell_us,8.64,us,primitive,worker_profile,D,latent_geometry_and_exposure,16,16
+attention/production:absorbed.main.separate.steady_tile_us,attention/production:absorbed.main.separate.steady_tile_us,0.0,us,primitive,worker_profile,D,resource_envelope,0,0
+attention/production:absorbed.main.separate.warm_shell_us,attention/production:absorbed.main.separate.warm_shell_us,8.64,us,primitive,worker_profile,D,resource_envelope,16,16
 attention/production:absorbed.merge.l2_ratio,attention/production:absorbed.merge.l2_ratio,1.5149537317961166,ratio,empirical,worker_profile,D,latent_geometry_and_exposure,0,0
 attention/production:absorbed.merge.service.0,attention/production:absorbed.merge.service.0,3.367410047504278,us/recipe feature,empirical,worker_profile,D,latent_geometry_and_exposure,16,16
 attention/production:absorbed.merge.service.1,attention/production:absorbed.merge.service.1,0.3924147106081246,us/recipe feature,empirical,worker_profile,D,latent_geometry_and_exposure,8,8
@@ -239,8 +239,8 @@ attention/production:absorbed.update_us.2,attention/production:absorbed.update_u
 attention/production:absorbed.update_us.32,attention/production:absorbed.update_us.32,2.591796875,us,table,worker_profile,D,latent_geometry_and_exposure,1,1
 attention/production:absorbed.update_us.4,attention/production:absorbed.update_us.4,2.591796875,us,table,worker_profile,D,latent_geometry_and_exposure,1,1
 attention/production:absorbed.update_us.8,attention/production:absorbed.update_us.8,2.591796875,us,table,worker_profile,D,latent_geometry_and_exposure,1,1
-attention/production:expanded.concat.0,attention/production:expanded.concat.0,3.7000462830885366,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,12,12
-attention/production:expanded.concat.1,attention/production:expanded.concat.1,0.13711191274036547,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,12,12
+attention/production:expanded.concat.0,attention/production:expanded.concat.0,3.7000462830885366,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,30,30
+attention/production:expanded.concat.1,attention/production:expanded.concat.1,0.13711191274036547,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,30,30
 attention/production:expanded.copy.0,attention/production:expanded.copy.0,1.6427915600708287,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,6,6
 attention/production:expanded.copy.1,attention/production:expanded.copy.1,0.12444277324584577,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,6,6
 attention/production:expanded.fa4_128.0,attention/production:expanded.fa4_128.0,2.714385695260553,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,8,8
@@ -257,52 +257,54 @@ attention/production:expanded.gather.1,attention/production:expanded.gather.1,0.
 attention/production:expanded.gather.2,attention/production:expanded.gather.2,0.12554876852179067,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,0,0
 attention/production:expanded.merge.0,attention/production:expanded.merge.0,2.33853496504674,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,12,12
 attention/production:expanded.merge.1,attention/production:expanded.merge.1,0.16178807384341987,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,12,12
-attention/production:expanded.writer.0,attention/production:expanded.writer.0,2.8460663985646235,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,6,6
-attention/production:expanded.writer.1,attention/production:expanded.writer.1,2.9578916524022634,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,6,6
+attention/production:expanded.writer.0,attention/production:expanded.writer.0,2.8460663985646235,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,24,24
+attention/production:expanded.writer.1,attention/production:expanded.writer.1,2.9578916524022634,us/recipe feature,empirical,worker_stage_coefficients,D,expanded_stage_features,24,24
 attention/production:module.convert,attention/production:module.convert,0.0004780425797434873,op/head,empirical,worker_stage_coefficients,D,recipe_specific_empirical,6,6
 attention/production:module.core.bf16.external.0,attention/production:module.core.bf16.external.0,9.545061056707313,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,3
-attention/production:module.core.bf16.external.1,attention/production:module.core.bf16.external.1,0.21649002823290486,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,3
+attention/production:module.core.bf16.external.1,attention/production:module.core.bf16.external.1,0.21649002823290486,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,0
 attention/production:module.core.bf16.internal.0,attention/production:module.core.bf16.internal.0,13.32268236947266,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,3
 attention/production:module.core.bf16.internal.1,attention/production:module.core.bf16.internal.1,4.9679628915448255,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,0,0
-attention/production:module.core.bf16.internal.2,attention/production:module.core.bf16.internal.2,0.931273961665152,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,3
+attention/production:module.core.bf16.internal.2,attention/production:module.core.bf16.internal.2,0.931273961665152,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,0
 attention/production:module.core.fp8.external.0,attention/production:module.core.fp8.external.0,8.860063027861335,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,4,4
-attention/production:module.core.fp8.external.1,attention/production:module.core.fp8.external.1,0.21537219260680165,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,4,4
+attention/production:module.core.fp8.external.1,attention/production:module.core.fp8.external.1,0.21537219260680165,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,4,0
 attention/production:module.core.fp8.internal.0,attention/production:module.core.fp8.internal.0,9.775145598595655,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,3
 attention/production:module.core.fp8.internal.1,attention/production:module.core.fp8.internal.1,1.5975377044798864,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,0,0
-attention/production:module.core.fp8.internal.2,attention/production:module.core.fp8.internal.2,1.1292884042703941,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,3
-attention/production:module.fa.static_1.first_fill,attention/production:module.fa.static_1.first_fill,0.1341571842,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.static_1.full_waves,attention/production:module.fa.static_1.full_waves,3.3423770321,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,0,0
-attention/production:module.fa.static_1.operand_mb,attention/production:module.fa.static_1.operand_mb,0.0535294827,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.static_1.partial_wave,attention/production:module.fa.static_1.partial_wave,2.5819309452,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,0,0
-attention/production:module.fa.static_1.startup,attention/production:module.fa.static_1.startup,6.8148695699,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.static_1.tail_fill,attention/production:module.fa.static_1.tail_fill,0.4808255258,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,0,0
-attention/production:module.fa.static_2.first_fill,attention/production:module.fa.static_2.first_fill,2.0626665286,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.static_2.full_waves,attention/production:module.fa.static_2.full_waves,9.1881463481,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,0,0
-attention/production:module.fa.static_2.partial_wave,attention/production:module.fa.static_2.partial_wave,5.559460743,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.static_2.startup,attention/production:module.fa.static_2.startup,10.0571323928,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.static_2.tail_fill,attention/production:module.fa.static_2.tail_fill,3.6918808411,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.varlen.balanced_tile_units,attention/production:module.fa.varlen.balanced_tile_units,1.9316399539,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.varlen.drain_tile_units,attention/production:module.fa.varlen.drain_tile_units,1.6430320391,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.varlen.startup,attention/production:module.fa.varlen.startup,1.9340081304,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.fa.varlen.waves,attention/production:module.fa.varlen.waves,4.3987341916,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
+attention/production:module.core.fp8.internal.2,attention/production:module.core.fp8.internal.2,1.1292884042703941,us/recipe feature,empirical,worker_stage_coefficients,D,launch_plus_clock_and_hbm_features,3,0
+attention/production:module.fa.static_1.first_fill,attention/production:module.fa.static_1.first_fill,0.1341571842,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.static_1.full_waves,attention/production:module.fa.static_1.full_waves,3.3423770321,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,0,0
+attention/production:module.fa.static_1.operand_mb,attention/production:module.fa.static_1.operand_mb,0.0535294827,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.static_1.partial_wave,attention/production:module.fa.static_1.partial_wave,2.5819309452,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,0,0
+attention/production:module.fa.static_1.startup,attention/production:module.fa.static_1.startup,6.8148695699,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.static_1.tail_fill,attention/production:module.fa.static_1.tail_fill,0.4808255258,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,0,0
+attention/production:module.fa.static_2.first_fill,attention/production:module.fa.static_2.first_fill,2.0626665286,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.static_2.full_waves,attention/production:module.fa.static_2.full_waves,9.1881463481,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,0,0
+attention/production:module.fa.static_2.partial_wave,attention/production:module.fa.static_2.partial_wave,5.559460743,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.static_2.startup,attention/production:module.fa.static_2.startup,10.0571323928,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.static_2.tail_fill,attention/production:module.fa.static_2.tail_fill,3.6918808411,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.varlen.balanced_tile_units,attention/production:module.fa.varlen.balanced_tile_units,1.9316399539,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.varlen.drain_tile_units,attention/production:module.fa.varlen.drain_tile_units,1.6430320391,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.varlen.startup,attention/production:module.fa.varlen.startup,1.9340081304,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.fa.varlen.waves,attention/production:module.fa.varlen.waves,4.3987341916,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
 attention/production:module.output.extra_cold_us,attention/production:module.output.extra_cold_us,7.119999999999997,us,primitive,worker_stage_coefficients,D,special_output_stream_and_tensor,0,0
 attention/production:module.output.gemm.0,attention/production:module.output.gemm.0,23.835434231681276,us/recipe feature,empirical,worker_stage_coefficients,D,special_output_stream_and_tensor,5,5
 attention/production:module.output.gemm.1,attention/production:module.output.gemm.1,823.1328446385538,us/recipe feature,empirical,worker_stage_coefficients,D,special_output_stream_and_tensor,5,5
 attention/production:module.output.quant.0,attention/production:module.output.quant.0,4.8618444789692905,us/recipe feature,empirical,worker_stage_coefficients,D,constant,5,5
 attention/production:module.output.quant.1,attention/production:module.output.quant.1,2.9536729475750887,us/recipe feature,empirical,worker_stage_coefficients,D,bytes_over_scalar_ratio,5,5
 attention/production:module.output_launch,attention/production:module.output_launch,4.970763282259287,us,empirical,worker_stage_coefficients,D,recipe_specific_empirical,5,0
-attention/production:module.ragged.multiple_q_tiles.drain,attention/production:module.ragged.multiple_q_tiles.drain,1.520843947,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,3,3
-attention/production:module.ragged.multiple_q_tiles.fill,attention/production:module.ragged.multiple_q_tiles.fill,0.5839682991,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,3,3
-attention/production:module.ragged.multiple_q_tiles.payload_mb,attention/production:module.ragged.multiple_q_tiles.payload_mb,0.099923051,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,3,3
-attention/production:module.ragged.multiple_q_tiles.startup,attention/production:module.ragged.multiple_q_tiles.startup,3.212842406,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,3,3
-attention/production:module.ragged.multiple_q_tiles.steady_k_tiles,attention/production:module.ragged.multiple_q_tiles.steady_k_tiles,1.5349374013,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,3,3
-attention/production:module.ragged.multiple_q_tiles.waves,attention/production:module.ragged.multiple_q_tiles.waves,1.006296046,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,3,3
-attention/production:module.ragged.one_q_tile.drain,attention/production:module.ragged.one_q_tile.drain,1.4847911997,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.ragged.one_q_tile.fill,attention/production:module.ragged.one_q_tile.fill,1.7894280638,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.ragged.one_q_tile.payload_mb,attention/production:module.ragged.one_q_tile.payload_mb,0.141619048,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.ragged.one_q_tile.startup,attention/production:module.ragged.one_q_tile.startup,2.572040168,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.ragged.one_q_tile.steady_k_tiles,attention/production:module.ragged.one_q_tile.steady_k_tiles,0.8034899519,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
-attention/production:module.ragged.one_q_tile.waves,attention/production:module.ragged.one_q_tile.waves,1.5146940612,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_per_sm_tensor,6,6
+attention/production:module.packed_rates.fp8_block,attention/production:module.packed_rates.fp8_block,5923.427209528873,element/us/SM,rate,isolated_packed_quantization,C,per_sm_scalar_proxy,9,9
+attention/production:module.packed_rates.nvfp4,attention/production:module.packed_rates.nvfp4,20432.12107516641,element/us/SM,rate,isolated_packed_quantization,C,per_sm_scalar_proxy,9,9
+attention/production:module.ragged.multiple_q_tiles.drain,attention/production:module.ragged.multiple_q_tiles.drain,1.520843947,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,3,3
+attention/production:module.ragged.multiple_q_tiles.fill,attention/production:module.ragged.multiple_q_tiles.fill,0.5839682991,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,3,3
+attention/production:module.ragged.multiple_q_tiles.payload_mb,attention/production:module.ragged.multiple_q_tiles.payload_mb,0.099923051,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,3,3
+attention/production:module.ragged.multiple_q_tiles.startup,attention/production:module.ragged.multiple_q_tiles.startup,3.212842406,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,3,3
+attention/production:module.ragged.multiple_q_tiles.steady_k_tiles,attention/production:module.ragged.multiple_q_tiles.steady_k_tiles,1.5349374013,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,3,3
+attention/production:module.ragged.multiple_q_tiles.waves,attention/production:module.ragged.multiple_q_tiles.waves,1.006296046,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,3,3
+attention/production:module.ragged.one_q_tile.drain,attention/production:module.ragged.one_q_tile.drain,1.4847911997,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.ragged.one_q_tile.fill,attention/production:module.ragged.one_q_tile.fill,1.7894280638,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.ragged.one_q_tile.payload_mb,attention/production:module.ragged.one_q_tile.payload_mb,0.141619048,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.ragged.one_q_tile.startup,attention/production:module.ragged.one_q_tile.startup,2.572040168,us,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.ragged.one_q_tile.steady_k_tiles,attention/production:module.ragged.one_q_tile.steady_k_tiles,0.8034899519,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
+attention/production:module.ragged.one_q_tile.waves,attention/production:module.ragged.one_q_tile.waves,1.5146940612,us/recipe feature,empirical,worker_stage_coefficients,D,startup_or_bytes_or_resource_envelope,6,6
 attention/production:module.reduction.0,attention/production:module.reduction.0,3.065611096359967,us/recipe feature,empirical,worker_stage_coefficients,D,recipe_specific_empirical,7,7
 attention/production:module.reduction.1,attention/production:module.reduction.1,0.30117403771145007,us/recipe feature,empirical,worker_stage_coefficients,D,recipe_specific_empirical,7,7
 attention/production:module.rope.0,attention/production:module.rope.0,3.643060720368895,us/recipe feature,empirical,worker_stage_coefficients,D,recipe_specific_empirical,40,40
@@ -327,12 +329,12 @@ attention/production:paged.fp8.update_us.1,attention/production:paged.fp8.update
 attention/production:paged.fp8.update_us.16,attention/production:paged.fp8.update_us.16,4.1923828125,us,table,worker_profile,D,source_table_or_protocol,1,1
 attention/production:paged.fp8.update_us.4,attention/production:paged.fp8.update_us.4,4.1923828125,us,table,worker_profile,D,source_table_or_protocol,1,1
 attention/production:paged.fp8.update_us.8,attention/production:paged.fp8.update_us.8,4.1923828125,us,table,worker_profile,D,source_table_or_protocol,1,1
-attention/production:pipeline.128.credit,attention/production:pipeline.128.credit,0.25501354945652177,us,empirical,worker_profile,D,scalar_clock_or_per_sm_tensor,12,0
-attention/production:pipeline.128.online,attention/production:pipeline.128.online,0.15781511630434786,us/recipe feature,empirical,worker_profile,D,scalar_clock_or_per_sm_tensor,12,0
-attention/production:pipeline.128.pipe,attention/production:pipeline.128.pipe,0.2143718125,us/recipe feature,empirical,worker_profile,D,scalar_clock_or_per_sm_tensor,12,0
-attention/production:pipeline.80.credit,attention/production:pipeline.80.credit,0.14912930597826085,us,empirical,worker_profile,D,scalar_clock_or_per_sm_tensor,0,0
-attention/production:pipeline.80.online,attention/production:pipeline.80.online,0.15748762065217387,us/recipe feature,empirical,worker_profile,D,scalar_clock_or_per_sm_tensor,0,0
-attention/production:pipeline.80.pipe,attention/production:pipeline.80.pipe,0.16631981250000002,us/recipe feature,empirical,worker_profile,D,scalar_clock_or_per_sm_tensor,0,0
+attention/production:pipeline.128.credit,attention/production:pipeline.128.credit,0.25501354945652177,us,empirical,worker_profile,D,producer_and_online_envelopes,18,0
+attention/production:pipeline.128.online,attention/production:pipeline.128.online,0.15781511630434786,us/recipe feature,empirical,worker_profile,D,producer_and_online_envelopes,24,0
+attention/production:pipeline.128.pipe,attention/production:pipeline.128.pipe,0.2143718125,us/recipe feature,empirical,worker_profile,D,producer_and_online_envelopes,18,0
+attention/production:pipeline.80.credit,attention/production:pipeline.80.credit,0.14912930597826085,us,empirical,worker_profile,D,producer_and_online_envelopes,0,0
+attention/production:pipeline.80.online,attention/production:pipeline.80.online,0.15748762065217387,us/recipe feature,empirical,worker_profile,D,producer_and_online_envelopes,0,0
+attention/production:pipeline.80.pipe,attention/production:pipeline.80.pipe,0.16631981250000002,us/recipe feature,empirical,worker_profile,D,producer_and_online_envelopes,0,0
 attention/production:ready.1,attention/production:ready.1,0.4162500203041519,us,table,worker_profile,D,source_table_or_protocol,0,0
 attention/production:ready.148,attention/production:ready.148,0.522875010017109,us,table,worker_profile,D,source_table_or_protocol,25,25
 attention/production:ready.32,attention/production:ready.32,0.42300000853534686,us,table,worker_profile,D,source_table_or_protocol,27,27
@@ -589,6 +591,12 @@ moe/nvfp4:mask_us,moe/nvfp4:mask_us,0.04112455306624265,us,primitive,frozen_flow
 moe/nvfp4:ready.ready.0,moe/nvfp4:ready.ready.0,0.37145829843448974,us,primitive,frozen_flow,D,fixed_endpoints_recompute_pressure,12,12
 moe/nvfp4:ready.ready.1,moe/nvfp4:ready.ready.1,0.7714308629280932,us,primitive,frozen_flow,D,fixed_endpoints_recompute_pressure,14,14
 moe/nvfp4:startup,moe/nvfp4:startup,4.347457627118644,us,primitive,frozen_flow,D,same_recipe_recompute_work,18,18
+shared:attention_tile.alu_ns,attention/families:tile_rates.alu_ns,0.004699706268310545,ns/op,rate,shared_service,D,resource_envelope,120,0
+shared:attention_tile.alu_ns,attention/production:tile_rates.alu_ns,0.004699706268310545,ns/op,rate,shared_service,D,resource_envelope,120,0
+shared:attention_tile.exp2_ns,attention/families:tile_rates.exp2_ns,0.0410308837890625,ns/element,rate,shared_service,D,resource_envelope,120,0
+shared:attention_tile.exp2_ns,attention/production:tile_rates.exp2_ns,0.0410308837890625,ns/element,rate,shared_service,D,resource_envelope,120,0
+shared:attention_tile.tc_ns,attention/families:tile_rates.tc_ns,100.02150537634411,ns/1048576 FLOP,rate,shared_service,D,resource_envelope,120,0
+shared:attention_tile.tc_ns,attention/production:tile_rates.tc_ns,100.02150537634411,ns/1048576 FLOP,rate,shared_service,D,resource_envelope,120,0
 shared:auxiliary.overlap,moe/fp8:aux.overlap,0.06587874974029984,ratio,empirical,shared_service,D,same_recipe_recompute_work,54,54
 shared:auxiliary.overlap,moe/fp8_block:aux.overlap,0.06587874974029984,ratio,empirical,shared_service,D,same_recipe_recompute_work,54,54
 shared:auxiliary.overlap,moe/nvfp4:aux.overlap,0.06587874974029984,ratio,empirical,shared_service,D,same_recipe_recompute_work,54,54
@@ -660,58 +668,58 @@ shared:packets.hbm.32768.8,attention/families:hardware.memory.hbm.32768.8,867757
 shared:packets.hbm.32768.8,attention/production:memory.hbm.32768.8,867757.128,B/us,table,shared_service,C,hbm_injection_curve,0,0
 shared:packets.l2.16384.1,attention/families:hardware.memory.l2.16384.1,67930.5525,B/us,table,shared_service,C,packet_scalar_proxy,7,7
 shared:packets.l2.16384.1,attention/production:memory.l2.16384.1,67930.5525,B/us,table,shared_service,C,packet_scalar_proxy,7,7
-shared:packets.l2.16384.148,attention/families:hardware.memory.l2.16384.148,9840789.66,B/us,table,shared_service,C,packet_scalar_proxy,101,16
-shared:packets.l2.16384.148,attention/production:memory.l2.16384.148,9840789.66,B/us,table,shared_service,C,packet_scalar_proxy,101,16
-shared:packets.l2.16384.32,attention/families:hardware.memory.l2.16384.32,2160898.52,B/us,table,shared_service,C,packet_scalar_proxy,37,16
-shared:packets.l2.16384.32,attention/production:memory.l2.16384.32,2160898.52,B/us,table,shared_service,C,packet_scalar_proxy,37,16
+shared:packets.l2.16384.148,attention/families:hardware.memory.l2.16384.148,9840789.66,B/us,table,shared_service,C,packet_scalar_proxy,101,21
+shared:packets.l2.16384.148,attention/production:memory.l2.16384.148,9840789.66,B/us,table,shared_service,C,packet_scalar_proxy,101,21
+shared:packets.l2.16384.32,attention/families:hardware.memory.l2.16384.32,2160898.52,B/us,table,shared_service,C,packet_scalar_proxy,37,21
+shared:packets.l2.16384.32,attention/production:memory.l2.16384.32,2160898.52,B/us,table,shared_service,C,packet_scalar_proxy,37,21
 shared:packets.l2.16384.8,attention/families:hardware.memory.l2.16384.8,540155.031,B/us,table,shared_service,C,packet_scalar_proxy,3,3
 shared:packets.l2.16384.8,attention/production:memory.l2.16384.8,540155.031,B/us,table,shared_service,C,packet_scalar_proxy,3,3
 shared:packets.l2.32768.1,attention/families:hardware.memory.l2.32768.1,193179.072,B/us,table,shared_service,C,packet_scalar_proxy,4,4
 shared:packets.l2.32768.1,attention/production:memory.l2.32768.1,193179.072,B/us,table,shared_service,C,packet_scalar_proxy,4,4
 shared:packets.l2.32768.148,attention/families:hardware.memory.l2.32768.148,17115833.0,B/us,table,shared_service,C,packet_scalar_proxy,0,0
 shared:packets.l2.32768.148,attention/production:memory.l2.32768.148,17115833.0,B/us,table,shared_service,C,packet_scalar_proxy,0,0
-shared:packets.l2.32768.32,attention/families:hardware.memory.l2.32768.32,6116374.7,B/us,table,shared_service,C,packet_scalar_proxy,1,1
-shared:packets.l2.32768.32,attention/production:memory.l2.32768.32,6116374.7,B/us,table,shared_service,C,packet_scalar_proxy,1,1
-shared:packets.l2.32768.8,attention/families:hardware.memory.l2.32768.8,1531326.85,B/us,table,shared_service,C,packet_scalar_proxy,2,2
-shared:packets.l2.32768.8,attention/production:memory.l2.32768.8,1531326.85,B/us,table,shared_service,C,packet_scalar_proxy,2,2
-shared:projection.bf16,attention/families:projection.parameters.bf16,1587274785.4292185,FLOP/us,rate,shared_service,C,bf16_peak_proxy,33,17
-shared:projection.bf16,attention/families:v41.v41_resources.parameters.rates.bf16,1587274785.4292185,FLOP/us,rate,shared_service,C,bf16_peak_proxy,33,17
-shared:projection.bf16,attention/production:projection.bf16,1587274785.4292185,FLOP/us,rate,shared_service,C,precision_peak_ratio,33,17
+shared:packets.l2.32768.32,attention/families:hardware.memory.l2.32768.32,6116374.7,B/us,table,shared_service,C,packet_scalar_proxy,8,8
+shared:packets.l2.32768.32,attention/production:memory.l2.32768.32,6116374.7,B/us,table,shared_service,C,packet_scalar_proxy,8,8
+shared:packets.l2.32768.8,attention/families:hardware.memory.l2.32768.8,1531326.85,B/us,table,shared_service,C,packet_scalar_proxy,14,14
+shared:packets.l2.32768.8,attention/production:memory.l2.32768.8,1531326.85,B/us,table,shared_service,C,packet_scalar_proxy,14,14
+shared:projection.bf16,attention/families:projection.parameters.bf16,1587274785.4292185,FLOP/us,rate,shared_service,C,precision_peak_ratio,53,15
+shared:projection.bf16,attention/families:v41.v41_resources.parameters.rates.bf16,1587274785.4292185,FLOP/us,rate,shared_service,C,precision_peak_ratio,53,15
+shared:projection.bf16,attention/production:projection.bf16,1587274785.4292185,FLOP/us,rate,shared_service,C,precision_peak_ratio,53,15
 shared:projection.bf16_fill,attention/families:projection.parameters.bf16_fill,1.9901720706814081,us,primitive,shared_service,C,inverse_scalar_clock,45,43
 shared:projection.bf16_fill,attention/production:projection.bf16_fill,1.9901720706814081,us,primitive,shared_service,C,constant,45,43
 shared:projection.bf16_step,attention/families:projection.parameters.bf16_step,0.0010403225612100613,us/K,primitive,shared_service,C,inverse_scalar_clock,24,0
 shared:projection.bf16_step,attention/production:projection.bf16_step,0.0010403225612100613,us/K,primitive,shared_service,C,inverse_scalar_clock,24,0
-shared:projection.fp8_block,attention/families:projection.parameters.fp8_block,3454918325.9941278,FLOP/us,rate,shared_service,C,bf16_peak_proxy,14,6
-shared:projection.fp8_block,attention/production:projection.fp8_block,3454918325.9941278,FLOP/us,rate,shared_service,C,precision_peak_ratio,14,6
+shared:projection.fp8_block,attention/families:projection.parameters.fp8_block,3454918325.9941278,FLOP/us,rate,shared_service,C,precision_peak_ratio,42,8
+shared:projection.fp8_block,attention/production:projection.fp8_block,3454918325.9941278,FLOP/us,rate,shared_service,C,precision_peak_ratio,42,8
 shared:projection.fp8_block_fill,attention/families:projection.parameters.fp8_block_fill,3.05905381357798,us,primitive,shared_service,C,inverse_scalar_clock,17,17
 shared:projection.fp8_block_fill,attention/production:projection.fp8_block_fill,3.05905381357798,us,primitive,shared_service,C,constant,17,17
 shared:projection.fp8_block_step,attention/families:projection.parameters.fp8_block_step,0.0006844758548052802,us/K,primitive,shared_service,C,inverse_scalar_clock,17,11
 shared:projection.fp8_block_step,attention/production:projection.fp8_block_step,0.0006844758548052802,us/K,primitive,shared_service,C,inverse_scalar_clock,17,11
-shared:projection.hbm_one,attention/families:projection.parameters.hbm_one,107436.063,B/us,rate,shared_service,D,scalar_clock_capped_by_hbm_peak,54,40
-shared:projection.hbm_one,attention/families:v41.v41_resources.parameters.rates.hbm_one,107436.063,B/us,rate,shared_service,C,hbm_ratio,54,40
-shared:projection.hbm_one,attention/production:projection.hbm_one,107436.063,B/us,rate,shared_service,C,hbm_ratio,54,40
+shared:projection.hbm_one,attention/families:projection.parameters.hbm_one,107436.063,B/us,rate,shared_service,D,scalar_clock_capped_by_hbm_peak,48,40
+shared:projection.hbm_one,attention/families:v41.v41_resources.parameters.rates.hbm_one,107436.063,B/us,rate,shared_service,C,hbm_ratio,48,40
+shared:projection.hbm_one,attention/production:projection.hbm_one,107436.063,B/us,rate,shared_service,C,hbm_ratio,48,40
 shared:projection.hbm_peak,attention/families:projection.parameters.hbm_peak,6997441.23,B/us,rate,shared_service,C,hbm_ratio,67,62
 shared:projection.hbm_peak,attention/families:v41.v41_resources.parameters.rates.hbm_peak,6997441.23,B/us,rate,shared_service,C,hbm_ratio,67,62
 shared:projection.hbm_peak,attention/production:projection.hbm_peak,6997441.23,B/us,rate,shared_service,C,hbm_ratio,67,62
 shared:projection.join,attention/families:projection.parameters.join,1.8972500110976398,us,primitive,shared_service,D,constant,6,6
 shared:projection.join,attention/families:v41.v41_resources.parameters.graph.join,1.8972500110976398,us,primitive,shared_service,D,recipe_specific_primitive,6,6
-shared:projection.l2_one,attention/families:projection.parameters.l2_one,193179.072,B/us,rate,shared_service,C,scalar_clock,71,23
-shared:projection.l2_one,attention/families:v41.v41_resources.parameters.rates.l2_one,193179.072,B/us,rate,shared_service,C,scalar_clock,71,23
-shared:projection.l2_one,attention/production:projection.l2_one,193179.072,B/us,rate,shared_service,C,scalar_clock,71,23
-shared:projection.l2_peak,attention/families:projection.parameters.l2_peak,17115833.0,B/us,rate,shared_service,C,scalar_ratio,75,40
-shared:projection.l2_peak,attention/families:v41.v41_resources.parameters.rates.l2_peak,17115833.0,B/us,rate,shared_service,C,scalar_ratio,75,40
-shared:projection.l2_peak,attention/production:projection.l2_peak,17115833.0,B/us,rate,shared_service,C,scalar_ratio,75,40
+shared:projection.l2_one,attention/families:projection.parameters.l2_one,193179.072,B/us,rate,shared_service,C,scalar_clock,130,41
+shared:projection.l2_one,attention/families:v41.v41_resources.parameters.rates.l2_one,193179.072,B/us,rate,shared_service,C,scalar_clock,130,41
+shared:projection.l2_one,attention/production:projection.l2_one,193179.072,B/us,rate,shared_service,C,scalar_clock,130,41
+shared:projection.l2_peak,attention/families:projection.parameters.l2_peak,17115833.0,B/us,rate,shared_service,C,scalar_ratio,75,52
+shared:projection.l2_peak,attention/families:v41.v41_resources.parameters.rates.l2_peak,17115833.0,B/us,rate,shared_service,C,scalar_ratio,75,52
+shared:projection.l2_peak,attention/production:projection.l2_peak,17115833.0,B/us,rate,shared_service,C,scalar_ratio,75,52
 shared:projection.launch,attention/families:projection.parameters.launch,0.895500008482486,us,primitive,shared_service,D,constant,71,71
 shared:projection.launch,attention/families:v41.v41_resources.parameters.graph.launch,0.895500008482486,us,primitive,shared_service,D,recipe_specific_primitive,71,71
 shared:projection.launch,attention/production:projection.launch,0.895500008482486,us,primitive,shared_service,D,constant,71,71
-shared:projection.mxfp8,attention/families:projection.parameters.mxfp8,2859974953.9353538,FLOP/us,rate,shared_service,C,bf16_peak_proxy,7,7
-shared:projection.mxfp8,attention/families:v41.v41_resources.parameters.rates.mxfp8,2859974953.9353538,FLOP/us,rate,shared_service,C,bf16_peak_proxy,7,7
-shared:projection.nvfp4,attention/families:projection.parameters.nvfp4,5602240896.358542,FLOP/us,rate,shared_service,C,bf16_peak_proxy,13,6
+shared:projection.mxfp8,attention/families:projection.parameters.mxfp8,2859974953.9353538,FLOP/us,rate,shared_service,C,fp8_peak_proxy,7,7
+shared:projection.mxfp8,attention/families:v41.v41_resources.parameters.rates.mxfp8,2859974953.9353538,FLOP/us,rate,shared_service,C,fp8_peak_proxy,7,7
+shared:projection.nvfp4,attention/families:projection.parameters.nvfp4,5602240896.358542,FLOP/us,rate,shared_service,C,precision_peak_ratio,13,6
 shared:projection.nvfp4,attention/production:projection.nvfp4,5602240896.358542,FLOP/us,rate,shared_service,C,precision_peak_ratio,13,6
 shared:projection.nvfp4_fill,attention/families:projection.parameters.nvfp4_fill,2.5190476190476185,us,primitive,shared_service,C,inverse_scalar_clock,13,13
 shared:projection.nvfp4_fill,attention/production:projection.nvfp4_fill,2.5190476190476185,us,primitive,shared_service,C,constant,13,13
-shared:projection.nvfp4_step,attention/families:projection.parameters.nvfp4_step,0.0004660400390625,us/K,primitive,shared_service,C,inverse_scalar_clock,13,0
-shared:projection.nvfp4_step,attention/production:projection.nvfp4_step,0.0004660400390625,us/K,primitive,shared_service,C,inverse_scalar_clock,13,0
+shared:projection.nvfp4_step,attention/families:projection.parameters.nvfp4_step,0.0004660400390625,us/K,primitive,shared_service,C,inverse_scalar_clock,13,3
+shared:projection.nvfp4_step,attention/production:projection.nvfp4_step,0.0004660400390625,us/K,primitive,shared_service,C,inverse_scalar_clock,13,3
 shared:projection.scalar,attention/families:projection.parameters.scalar,67778173.3665522,FLOP/us,rate,shared_service,C,scalar_ratio,40,0
 shared:projection.scalar,attention/families:v41.v41_resources.parameters.rates.scalar,67778173.3665522,FLOP/us,rate,shared_service,C,scalar_ratio,40,0
 shared:projection.scalar,attention/production:projection.scalar,67778173.3665522,FLOP/us,rate,shared_service,C,scalar_ratio,40,0

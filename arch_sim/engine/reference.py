@@ -63,19 +63,23 @@ class State:
             require(self.visible.setdefault(key, t.version) == t.version, "conflicting initial versions")
 
     def apply(self, op):
-        t = op.state
+        self.transition(op.action, op.state)
+
+    def transition(self, action, t, *, record=True):
+        """Validate and apply a single state change, optionally retaining the audit record."""
         k = identity(t)
         current = self.visible.get(k, -1)
-        if op.action == "read":
+        if action == "read":
             require(current == t.version, "read of unpublished or stale version")
-        elif op.action == "publish":
+        elif action == "publish":
             require(k not in self.pending and t.version > current, "invalid publication")
             self.pending[k] = t.version
         else:
             require(self.pending.pop(k, None) == t.version, "invalid state transition")
-            if op.action == "commit":
+            if action == "commit":
                 self.visible[k] = t.version
-            self.decisions.append({"action": op.action, "ref": asdict(t)})
+            if record:
+                self.decisions.append({"action": action, "ref": asdict(t)})
 
     def report(self):
         return {

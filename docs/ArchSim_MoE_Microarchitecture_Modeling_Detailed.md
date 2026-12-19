@@ -1,14 +1,15 @@
 # ArchSim MoE — 微架构性能建模原理、仿真实现与跨芯片预测
 
+
 > **Microbenchmark-Driven, Resource-Aware, Expert- and Precision-Aware MoE Microarchitecture Performance Modeling**
 
-<div class="meta-strip"><span>详细讲解版 · 2026-12-17</span><span>ArchSim 0.1.0</span><span>单设备 · Rank-local · BF16 / FP8 / FP4</span></div>
+<div class="meta-strip"><span>单算子建模与验证</span><span>ArchSim 0.1.0</span><span>单设备 · Rank-local · BF16 / FP8 / FP4</span></div>
 
-**本文定位。** 这是可独立阅读、用于开发和维护 ArchSim MoE 模型的完整技术文档，合并并替代原 MoE-Sim V1/V1.1 数学与建模方案和 V2 资源化升级方案；不需要另外查阅这些历史文档。旧独立工程的拟议接口、目录和未实现设计不再作为当前实现契约。全文按 workload → geometry → physical execution → resource service → makespan 的逻辑推导；不仅说明实现位置，更解释每个子模型的输入、工作量、参数、公式、执行机制、数值例子与适用范围。
+**执行入口。** `ArchSim.moe` 按全局形状、TP、EP 和 rank 生成本地形状，`moe_local` 接收已切分的输入。直方图按本地专家编号给出，只有显式请求均衡分布才自动生成。TP 切中间维，EP 切专家集合，单次结果排除跨卡通信。
 
-**源码依据。** 本次重新解包 `ArchSim.rar`，SHA-256 `937671fbf43a5a796ea39203e26cf1605bcf4188ba778768db32120a7d3f8467`，包版本 0.1.0。所有路径相对于 `ArchSim/`，行文中 `operators/`、`engine/`、`core/` 等省略前缀 `arch_sim/`。重新阅读核心 Python、校准脚本、profile 和配置，并禁用 C++ 后端复算 fixed BF16、production BF16、NVFP4 三个仓库样例；本次扩展又执行单 tile full trace 以及 FP8、Block FP8、MXFP4×MXFP8 三个配置。归档 GPU 测量、跨设备误差并非本次重测。本次未重新运行全量回归或编译 C++；此前同一源码归档的验证为 560 文件 release 校验通过、214 CPU tests 通过、1 个 GEMM FP8/Block FP8 离线重建 hash 一致性测试失败，非本次新测试结论。
+**分派和依赖。** BF16、FP8、Block FP8、NVFP4 和 MXFP4 × MXFP8 共用自动分派入口。根据后端对齐要求、合法投影组合和可用的 Worker 调优证据选择执行路径。每个专家的有效行数和填充量决定 W13 与 W2 分块。按投影阶段计算非均衡波次、掩码读取和局部重叠。只有固定路径分析需要外部提供模板。参阅[分片与执行原理](moe.md)。
 
-**建模主线。** MoE 的物理代价由 expert 分布、实际模板、指令几何、数据布局、任务调度、资源服务与依赖共同决定。当前固定 BF16 共享 GEMM 的 MatmulTileProgram、SM placement、PanelStore 和 device FIFO，进行逐 worker/tile 事件求解；生产 BF16 压缩 K stream；四种低精度生产路径使用真实签名、聚合 sector/wave ring 和辅助 stage DAG。三种执行粒度不是同等精细的资源模型。所有路径只计本地计算与 GPU 内访存，跨卡 TP/EP 通信在本文边界之外。
+**可验证范围。** 本地五种精度共 600 条验收样本，P50 / P90 为 5.34% / 14.58%。BF16 Top-2 诊断单列。MXFP4 × MXFP8 在两款 DV 上没有可用服务证据。详见[自动分派及迁移](../reports/moe_general.md)。
 
 **阅读导引。** 本文采用统一的五章体系：第 1 章研究与技术定位；第 2 章总体架构、语义、物理几何、资源与执行契约；第 3 章完整模型推导；第 4 章源码、Microbenchmark、参数辨识与验证；第 5 章跨芯片映射、复现与研究方向。第 3 章先讲 fixed BF16 的 grouped geometry、visitor、shared matmul、panel cache 与 worker 事件，再推导 production BF16、FP8、Block FP8、NVFP4、MXFP4×MXFP8 的 geometry、wave ring、辅助算子和 PDL。 每个核心子模型优先回答为什么建模、输入是什么、参数怎样得到、公式如何推导、执行依赖怎样求解，以及假设在哪些条件下成立。数值例明确区分人工教学值、冻结 profile CPU 模型输出与归档 GPU 实测；三者不可混用。
 
@@ -343,7 +344,7 @@ $$P=\mathrm{Validate}(W,B),\quad R=\mathrm{Select}(P,H,\mathcal E),\quad G=\math
 | 路径 | 执行机制 | 支持边界 | 当前限制 |
 |---|---|---|---|
 | `moe.sm100.grouped_fixed_bf16` | `moe.grouped` geometry → common `MatmulTileProgram` → `Windows` | 已准备本地专家，W13/W2 或两者加 SwiGLU | 128×64×64 BF16，2 slots，单 CTA/SM；不是库任意选核 |
-| 生产 BF16 | `common/production.py::expert` → `workers.production` → `ProductionMatrix` | prepared router logits → combined tokens | TRTLLM 已观测图签名、TP1/EP1、有限 T/E |
+| 生产 BF16 | `common/production.py::expert` → `workers.production` → `ProductionMatrix` | prepared router logits → combined tokens | TRTLLM 路由、两次投影和输出合并，使用本地分片 |
 | FP8、Block FP8、NVFP4 | `moe/recipes/sm100/runtime.py::build` → `waves.schedule/events` | prepared router logits → combined tokens | 已观测或受限 inferred dispatch，aggregate sector/wave |
 | MXFP4×MXFP8 | 同一 low runtime，独立 precision/storage/route | `prepared_mxfp8_to_local_combined_tokens` | 全局 top-k 与输入量化已在边界外；不计 EP 传输 |
 
@@ -859,7 +860,7 @@ cold 代表清空/无预热的单次模型执行；hot 代表同一 weight bank 
 
 ### 3.9 指定生产 BF16：真实 signature 的压缩 persistent worker 模型
 
-`common/recipes/sm100/production.py::expert` 只支持 TP1/EP1 BF16、topk=8、T∈{16,64}、E∈{64,128}，H/I 对齐 128；histogram sum=T×8。`workers.verify` 按 profile 的 signature 和 `[num_experts,num_tokens]` 验证，超域拒绝。M tile 8、N tile 128、K step 128、depth 6。令 $q_m=\sum_e\lceil m_e/8\rceil$，issued=$6(8q_m)HI$。`expert` geometry 的 tasks 为投影计数，而实际 `workers.production` 中 W13 gate/up paired，每 task 覆盖两片 N128（fused output N128），因此 runtime tasks W13 为 $q_m(2I/256)$、W2 为 $q_m(H/128)$；不可把前者再次乘 2 计算 flops。
+`common/recipes/sm100/production.py::expert` 接受本地 BF16 分片。自动模式按全局专家数、token 数及本地投影几何选核。下例使用显式签名的已观测图，限定 Top-K 为 8、T 取 16 或 64、E 取 64 或 128，所有专家均在本地。此例的投影参数为 M tile 8、N tile 128、K step 128、depth 6。令 $q_m=\sum_e\lceil m_e/8\rceil$，issued=$6(8q_m)HI$。`expert` geometry 的 tasks 为投影计数，而实际 `workers.production` 中 W13 gate/up paired，每 task 覆盖两片 N128（fused output N128），因此 runtime tasks W13 为 $q_m(2I/256)$、W2 为 $q_m(H/128)$；不可把前者再次乘 2 计算 flops。
 
 `ProductionMatrix.operands` 以整条 contiguous K panel 压缩，W2 读取 fused W13 的 128-column strips；B gate 每 task 双倍权重。`ProductionMatrix.execute` 先提交 memory read，首包 ready `ready_ns+miss*miss_ns`，有限 6 credit 的返回下界 $t+\lceil S/6\rceil L_{ready}$，计算耗时 $2\cdot8\cdot128\cdot (2\text{ if gate else }1)\cdot S\cdot128/P_{tc,ns}$，最后 join ready 与 Tensor end，再 store。`Graph.before` routing = `routing_setup + T*E*alu_ns`；`Graph.after` combine = `combine_setup + T*8*H*2/l2_rate`。fused SwiGLU 由 gate template 的服务覆盖，不额外插一份 fixed transition。这里的六槽流量/ready 是压缩服务约束，不是逐包或逐 K-step 的完整 TRTLLM producer/consumer trace。`model_kind=native_partial`，opaque 包括 routing、fused_swiglu、combine。
 
@@ -867,7 +868,7 @@ cold 代表清空/无预热的单次模型执行；hot 代表同一 weight bank 
 
 `signature.lower_kernels` 识别真实 TRTLLM symbol：两条 `bmm_` 为 W13/W2；`_transOut_` 对调 M/N 及 cluster M/N；`_schPd`、`_schedS_` 记录 persistent/static；解析 `_m..._c` instruction shape、tile、stages、cluster、SwiGLU fusion。`stages_for` 校验完整阶段顺序、precision marker 和 catalog。normal FP8/NVFP4 有 input_quantization，Block FP8 可有 routing_workspace，随后 1 或 2 个 routing、W13、Block FP8 独立 activation_and_quantization、W2、weighted_combine；MX 省略 input quant。仅解析符号不代表该 kernel 已被真实支持，未知 symbol 会拒绝。
 
-`precision.normalize` 要求 cuda_graph 的 `b200.moe.low.1` precision profile、device0、TP1、H%128=0、I%64（FP8/NVFP4）或 %128（Block/MX）；Block FP8 E_g 为 4 的倍数、≤512 且 >topk。若明确传入 `kernel_names`，以 observed 序列计时；否则从 `<precision>_routes.json` 按 `(E_l,E_g,k)` 分组，在 token 与 H/I 的 log2 距离上选择邻近条目。精确 T/H/I 为 recorded；允许 inferred 需 token log2 距离≤4、H/I log2 距离和≤2；`u2` 变体只在 K tile 数为偶数且 catalog 已独立观测时替换。profile 的 dispatch_hash 校验避免静默使用不匹配 catalog。Histogram 影响几何和耗时，但不是 route selection 的直接键；自动分派误差与服务误差需分开。
+低精度 MoE 根据分片后的本地维度、专家数、Top-K 和 token 数过滤软件支持的投影配对，再按目标设备选择执行模板。软件清单与硬件服务参数分别发布。高级接口可显式传入已观测的内核序列，用于单独核对服务误差。当前约束和回放方式见[MoE 预测说明](moe.md)。
 
 <figure class="diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-label="图　低精度 MoE：由输入到可验证 stage 序列" style="display:block;width:100%;height:auto;max-width:960px;margin:auto" font-family="Noto Sans CJK SC, Microsoft YaHei, Arial, sans-serif" width="100%">
@@ -1524,7 +1525,7 @@ APE 定义 $100|\hat t/t-1|$；附 signed error、absolute µs、P50/P90、覆�
 | L2 grouped | `microbench/primitives/sm100/moe/grouped.cu`、`data/raw/b200/fixed/visitor.json` | visit、lookup、grouped wait/issue/readout | fixed grouped native worker |
 | L3 projection | `microbench/recipes/moe/{precision,production,collect,graph}.py`、`data/raw/b200/moe/projections.json.gz` | startup、bandwidth exposure、ready、mask、drain | `harness/calibrate/sm100/{flow,moe}.py`；`waves.projection` |
 | L3 auxiliary | `microbench/primitives/sm100/moe/auxiliary.cu`、`data/raw/b200/moe/{services.jsonl,stages.json.gz}` | per-SM op rates、stream factor、setup、dependency、overlap | `auxiliary.service` |
-| L3 dispatch | `data/raw/b200/moe/dispatch.json.gz` | observed symbol catalog、token/shape partition | `harness/calibrate/sm100/dispatch.py`；`precision.select` |
+| L3 dispatch | `configs/recipes/moe_sm100.json` | 投影符号、合法配对和优先级 | `arch_sim/operators/moe/recipes/sm100/templates.py`；`dispatch.py` |
 | L4 验证 | `reports/accuracy.md`、`reports/transfer.md` 及对应留出数据 | latency APE、paired ratio、覆盖 | 独立发布评估 |
 
 对固定 grouped，`grouped.cu` 的匹配模式使用多点差分。令 $t_x^{(b)}(n)$ 为 b 个 CTA 的 n-step 中位时间，取
@@ -1617,7 +1618,7 @@ latency_s = sim.latency(spec)
 
 #### 5.2.1 基础三路径的仓库配置 CPU 复算
 
-前一轮在同一解包源码根目录用 `ARCHSIM_DISABLE_NATIVE=1`、`--solver reference` 运行以下三个输入（本版另有 §3.7 单 tile 与 §3.16 三条低精度复算），成功得到预测。均不是 GPU 实测，且不同输入的 H/I、expert 分布及计时边界不相同，不能直接拿它们比较不同精度 speedup。
+在工程根目录用 `ARCHSIM_DISABLE_NATIVE=1`、`--solver reference` 运行以下三个输入（本版另有 §3.7 单 tile 与 §3.16 三条低精度复算），成功得到预测。均不是 GPU 实测，且不同输入的 H/I、expert 分布及计时边界不相同，不能直接拿它们比较不同精度 speedup。
 
 | 输入 | 路径 | latency (µs) | Logical / issued FLOPs (GFLOP) | 执行口径 |
 |---|---|---:|---:|---|

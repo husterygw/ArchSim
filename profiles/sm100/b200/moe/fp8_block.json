@@ -1,13 +1,9 @@
 {
-  "bandwidth": {
-    "l2": [
-      5735937.421922171,
-      12275911.128268976
-    ]
-  },
   "bindings": {
     "aux": "auxiliary",
-    "bandwidth.hbm": "expert_hbm.pair"
+    "bandwidth": "expert_memory.bandwidth",
+    "mma_ns": "expert_mma",
+    "ready": "expert_memory.ready"
   },
   "catalog": {
     "activation_and_quantization": [
@@ -51,7 +47,6 @@
       "moe::dev::finalize::finalizeKernelVecLoad"
     ]
   },
-  "dispatch_hash": "add4ea4bad0cc5d807112386690a703991fec20a5dd4fc73ca42484158d40879",
   "drain": 8.138020833333333e-05,
   "peak": {
     "b200": 4500000000000000.0,
@@ -60,22 +55,13 @@
     "dv105": 600000000000000.0
   },
   "precision": "fp8_block",
-  "profile_id": "d052098a361a6c7067bde3400c9553de6cd81ee64641832a9edf6cbc1190f409",
+  "profile_id": "516fc1f716aa83bf683f205912b9d7c939876e57b536adf3419f86fab0e98997",
   "protocol": "cuda_graph",
-  "ready": {
-    "ready": [
-      0.21995732818435965,
-      0.4567992482702426
-    ],
-    "static_ready": [
-      0.10840254907925287,
-      0.2251264067386587
-    ]
-  },
   "schema": "b200.moe.low.1",
   "sources": {
-    "auxiliary": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+    "auxiliary": "c7031bc6f7ead54e29fe91165a89ae2c6ea2e25acc302b60a18f4b71c2a26ac0",
     "flow": "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec",
+    "mma": "5c0dff680ba7644d42c7fe9c8cce0eb37b2483cec78931d1ea1dc2d47af0503c",
     "moe": "ff0792b766dd6f149b13488c6ecf032db140646b",
     "mx": "ad7d70a69264835147f4dc2cc95039ff204831b54161a06b61727541b03f0569",
     "peaks": "f2ada8b2b6e2c587b21cf2b48f2a843c173aa46cb02c1669f1a01d2d5e9e78cd",

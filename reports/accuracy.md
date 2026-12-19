@@ -2,7 +2,7 @@
 
 表中 P50、P90 为 |预测耗时 / 实测耗时 − 1| 的百分位数。目标为 P50 < 15%、P90 < 30%，分组独立判定。固定模板、生产库、核心计算、KV 写入、整层和 rank 内执行的计时边界不同。MoE 的 auto 和 observed 共享实测，分别用自动分派和实测 kernel 序列。all 行是对应子组汇总。
 
-输入来自本地 B200 留存的实测记录。worker.mla.module 为 360 个 worker 输入，mla.module.all 为另行采集的 240 个分支验证输入。Linear 三组各含 128 个独立验证输入。各组样本使用采集时的统计量，含重复采样中位数和 CUDA Graph 计时。主表通过公开预测入口重放，激活量化附表通过同一底层调度器分解阶段。CPU 结构用例不参与误差统计。
+输入来自本地 B200 留存的实测记录。worker.mla.module 为 360 个 worker 输入，mla.module.all 为另行采集的 240 个分支验证输入。Linear 三组各含 128 个独立验证输入。另见[四精度全量及留出验证](gemm.md)。各组样本使用采集时的统计量，含重复采样中位数和 CUDA Graph 计时。主表通过公开预测入口重放，激活量化附表通过同一底层调度器分解阶段。CPU 结构用例不参与误差统计。
 
 | 分组 | 数量 | P50 | P90 |
 |---|---:|---:|---:|
@@ -49,9 +49,9 @@
 | fixed.moe | 48 | 6.96% | 12.04% |
 | layer.v4 | 312 | 1.72% | 3.15% |
 | layer.v41 | 768 | 5.31% | 9.63% |
-| linear.fp8 | 128 | 5.87% | 12.85% |
-| linear.fp8_block | 128 | 8.12% | 20.59% |
-| linear.nvfp4 | 128 | 10.72% | 22.04% |
+| linear.fp8 | 128 | 5.43% | 12.66% |
+| linear.fp8_block | 128 | 7.88% | 21.03% |
+| linear.nvfp4 | 128 | 7.49% | 16.69% |
 | mla.module.all | 240 | 10.45% | 17.36% |
 | mla.module.bf16.context | 48 | 4.64% | 17.43% |
 | mla.module.bf16.generation | 32 | 10.84% | 16.99% |
@@ -59,16 +59,16 @@
 | mla.module.fp8_block.generation | 32 | 10.05% | 14.58% |
 | mla.module.nvfp4.context | 48 | 8.30% | 16.34% |
 | mla.module.nvfp4.generation | 32 | 13.90% | 18.75% |
-| moe.all.auto | 330 | 6.78% | 21.81% |
-| moe.all.observed | 330 | 5.74% | 18.67% |
-| moe.fp8.auto | 88 | 4.39% | 12.12% |
-| moe.fp8.observed | 88 | 4.51% | 11.86% |
-| moe.fp8_block.auto | 88 | 4.52% | 23.42% |
-| moe.fp8_block.observed | 88 | 4.00% | 14.67% |
-| moe.mxfp4_mxfp8.auto | 66 | 14.58% | 32.87% |
-| moe.mxfp4_mxfp8.observed | 66 | 14.28% | 22.33% |
-| moe.nvfp4.auto | 88 | 6.75% | 19.82% |
-| moe.nvfp4.observed | 88 | 4.74% | 12.91% |
+| moe.all.auto | 330 | 5.85% | 17.67% |
+| moe.all.observed | 330 | 5.85% | 17.67% |
+| moe.fp8.auto | 88 | 5.78% | 13.81% |
+| moe.fp8.observed | 88 | 5.78% | 13.81% |
+| moe.fp8_block.auto | 88 | 4.81% | 12.07% |
+| moe.fp8_block.observed | 88 | 4.81% | 12.07% |
+| moe.mxfp4_mxfp8.auto | 66 | 10.73% | 22.60% |
+| moe.mxfp4_mxfp8.observed | 66 | 10.73% | 22.60% |
+| moe.nvfp4.auto | 88 | 5.05% | 17.59% |
+| moe.nvfp4.observed | 88 | 5.05% | 17.59% |
 | production.dsa | 79 | 6.82% | 10.46% |
 | production.gemm | 310 | 9.20% | 22.09% |
 | production.moe | 48 | 5.31% | 10.77% |
@@ -96,15 +96,15 @@
 
 | 分组 | 数量 | P50 | P90 |
 |---|---:|---:|---:|
-| aligned 整次 | 48 | 4.44% | 15.34% |
+| aligned 整次 | 48 | 7.23% | 12.62% |
 | aligned 量化 | 48 | 3.44% | 9.62% |
-| confirmation 整次 | 580 | 4.79% | 15.88% |
+| confirmation 整次 | 580 | 6.02% | 15.47% |
 | confirmation 量化 | 580 | 3.19% | 9.74% |
-| deep 整次 | 36 | 7.69% | 18.03% |
+| deep 整次 | 36 | 8.72% | 19.67% |
 | deep 量化 | 36 | 3.07% | 11.20% |
-| padded 整次 | 144 | 6.16% | 19.16% |
+| padded 整次 | 144 | 8.15% | 20.86% |
 | padded 量化 | 144 | 3.57% | 9.91% |
-| single 整次 | 240 | 5.34% | 14.12% |
+| single 整次 | 240 | 5.75% | 13.06% |
 | single 量化 | 240 | 3.18% | 8.26% |
-| token 整次 | 160 | 2.90% | 8.65% |
+| token 整次 | 160 | 4.28% | 12.72% |
 | token 量化 | 160 | 3.01% | 11.42% |

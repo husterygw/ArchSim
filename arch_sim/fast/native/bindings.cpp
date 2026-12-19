@@ -7,7 +7,7 @@ struct Snapshot {
 
 PYBIND11_MODULE(_native, m) {
     m.attr("compiler") = __VERSION__;
-    m.attr("contract") = 1;
+    m.attr("contract") = 2;
     m.attr("architecture") = "sm100";
     // Topologically ordered, fixed-duration services with explicit predecessor edges.
     m.def("critical_path", [](const vector<double> &duration, const vector<vector<size_t>> &parents) {

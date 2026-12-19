@@ -25,6 +25,68 @@ from .writer import fit
 SOURCE = Path("data/sources/attention")
 
 
+def tile_probes(sources):
+    from statistics import median
+
+    from microbench.common.clocks import histogram
+
+    from .attention import read
+
+    path = ROOT / "first_tile.json.gz"
+    sources["first_tile"] = sha256(path.read_bytes()).hexdigest()
+    record = read(path)
+    if record["device"] != "NVIDIA B200" or record["vllm"] != "0.32.0":
+        raise ValueError("invalid SM100 probes")
+    times = {}
+    for row in record["rows"]:
+        if set(histogram(record, start=row["start"], end=row["end"])) != {"1965"}:
+            raise ValueError("uncertified SM clock")
+        if row["case"].get("role") == "m3_core":
+            main, merge = row["kernels"]
+            if (
+                "SparseAttentionForwardSm100" not in main["kernel"]
+                or "ForwardCombine" not in merge["kernel"]
+            ):
+                raise ValueError("missing M3 prefill decomposition")
+            times["main"] = median(main["samples_us"])
+            times["merge"] = median(merge["samples_us"])
+            continue
+        if row["case"].get("role") == "score":
+            (kernel,) = row["kernels"]
+            b = row["case"]["b"]
+            if kernel["launch"]["grid"] != [b, 256, 1]:
+                raise ValueError("unexpected M3 score grid")
+            times["score" + str(b)] = median(kernel["samples_us"])
+            continue
+        if row["case"].get("role") == "combine":
+            (kernel,) = [x for x in row["kernels"] if "splitkv_combine" in x["kernel"]]
+            times["combine" + str(row["case"]["b"])] = median(kernel["samples_us"])
+            continue
+        (kernel,) = row["kernels"]
+        key = str(row["case"].get("dim", "k2q"))
+        if key == "k2q":
+            if kernel["kernel"] != "build_k2q_csr":
+                raise ValueError("missing reverse index")
+        elif "H" + key + "PagedKv" not in kernel["kernel"] or kernel["launch"]["grid"] != [16, 3, 1]:
+            raise ValueError("wrong decode kernel")
+        times[key] = median(kernel["samples_us"])
+    # Separate fixed reduction startup and per-partial issue at 8/64 producers.
+    step = (times["combine1"] - times["combine8"]) / (64 - 8)
+    # A fixed split grid launches 256 CTAs per request, including empty ranges.
+    from math import ceil
+
+    wave = (times["score48"] - times["score3"]) / (ceil(48 * 256 / 148) - ceil(3 * 256 / 148))
+    return {
+        "m3_prefill_us": times["main"],
+        "m3_merge_us": times["merge"],
+        "score_wave_us": wave,
+        "combine_base_us": times["combine8"] - 8 * step,
+        "combine_step_us": step,
+        "wide_decode_extra_us": {k: times[k] - times["128"] for k in ("256", "512")},
+        "k2q_us": times["k2q"],
+    }
+
+
 def worker(proj):
     sources = {}
 
@@ -66,13 +128,14 @@ def worker(proj):
     ragged = read("mla_ragged")
     p = {
         "schema": "b200.attention.worker.1",
+        "tile_setup": tile_probes(sources),
         "sources": sources,
         "peaks": load("configs/recipes/rates.json"),
         "projection": {
             k: v
             for k, v in proj["parameters"].items()
             if not k.startswith("mxfp8")
-            and k not in ("join", "cyclic_knee", "split_k", "quant_fill", "quant_elements_us")
+            and k not in ("join", "cyclic_knee", "quant_fill", "quant_elements_us")
         },
         "paged": paged,
         "tail": tails,

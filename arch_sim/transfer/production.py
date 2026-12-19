@@ -24,7 +24,7 @@ CONSTANTS = {
 SCALED = {"alu_ns", "sparse_tile", "tensor_flops_ns", "hbm_bytes_ns"}
 
 
-def coefficients(source, spec, base, factor, *, attention=False):
+def coefficients(source, spec, base, factor, *, attention=False, moe=False, gemm=False):
     expected = RATES | DELAYS | CONSTANTS | SCALED
     delta = source["params"].keys() ^ expected
     if delta:
@@ -34,11 +34,19 @@ def coefficients(source, spec, base, factor, *, attention=False):
     tc = scale.tensor_per_sm
     rules = {}
     for name, x in source["params"].items():
-        local = scale.attention_factor(spec, name) if attention else 1.0
+        local = (
+            scale.moe_factor(spec, name)
+            if moe
+            else scale.attention_factor(spec, name)
+            if attention
+            else scale.gemm_factor(spec, name)
+            if gemm
+            else 1.0
+        )
         if name in RATES:
             value, rule = x * factor * local, "conditional_rate"
         elif name in DELAYS:
-            value, rule = x / factor, "conditional_delay"
+            value, rule = x / (factor * local), "conditional_delay"
         elif name in CONSTANTS:
             value, rule = x, "same_protocol"
         elif name == "hbm_bytes_ns":
@@ -79,6 +87,13 @@ def geometry(p, plan, hw, source):
     if p.kind != "moe":
         slots = resource_model(hw).slots(hw.sm_count, 2)
         work = replace(work, counts=dict(work.counts, waves=ceil(work.counts["clusters"] / slots)))
+    if (
+        not source
+        and p.kind == "moe"
+        and "signature" not in p.workload
+        and p.workload.get("strategy") != "source_fixed"
+    ):
+        work, a, _ = recipes().production.expert(p.workload, hw.sm_count)
     if not source and p.kind == "gemm":
         if a["selection"] == "inferred":
             raise MissingEvidence("target transfer requires an explicit or recorded B200 leaf")
@@ -91,7 +106,9 @@ def extra_bytes(p, geometry):
     if p.kind == "gemm":
         return 0  # six weights are already in TensorDesc
     if p.kind == "moe":
-        return q["num_tokens"] * q["num_experts"] * 4 + q["num_tokens"] * 8 * (8 + 2 * q["hidden_size"])
+        return q["num_tokens"] * q.get("global_num_experts", q["num_experts"]) * 4 + q[
+            "num_tokens"
+        ] * q.get("topk", 8) * (8 + 2 * q["hidden_size"])
     batch, n = geometry["batch"], geometry["n"]
     pages = batch * ceil(n / 64)
     highest = max((max(r["page_table"]) + 1 for r in q["requests"] if "page_table" in r), default=pages)
@@ -109,6 +126,19 @@ def annotate(r, p, plan, hw, source):
     if not source:
         r["selection"] = "assumed_same_template"
         r["assumptions"].append("target dispatch and graph protocol unverified")
+    if (
+        p.kind == "moe"
+        and not source
+        and "signature" not in p.workload
+        and p.workload.get("strategy") != "source_fixed"
+    ):
+        _, target = geometry(p, plan, hw, source)
+        r.update(
+            signature=target["signature"],
+            signatures=target["signatures"],
+            selection=target["selection"],
+            target_route="retained" if target["signature"] == g["signature"] else "reselected",
+        )
     if p.kind != "moe":
         r["cluster_slots"] = resource_model(hw).slots(hw.sm_count, 2)
         r["peak_clusters"] = r["invocations"]["call"]["peak_ctas"] // 2

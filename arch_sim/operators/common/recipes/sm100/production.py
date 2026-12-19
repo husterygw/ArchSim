@@ -4,6 +4,7 @@ from math import ceil
 
 import numpy as np
 
+from arch_sim.core.errors import MissingEvidence
 from arch_sim.core.plan import ComputePrecision, TaskProviderSpec
 from arch_sim.core.validate import integer, require
 from arch_sim.operators.common import Unsupported, amount, check_fields, divup, tensor
@@ -32,10 +33,12 @@ def fixed(q, fields):
 
 
 def linear(q, clusters):
-    check_fields(q, "m n k bias dtype layout cache leaf")
+    check_fields(q, "m n k bias dtype layout cache leaf strategy split_k")
     fixed(q, {"dtype": "bf16", "layout": "TN", "bias": False, "cache": "six_weight_graph"})
     m, n, k = [integer(q[key]) for key in "mnk"]
-    if q.get("leaf") not in (None, LEAF) or min(m, n, k) < 1:
+    if "split_k" in q and (not q.get("leaf") or q["leaf"] == LEAF):
+        raise ValueError("split_k requires a split kernel")
+    if q.get("leaf") is not None and (not isinstance(q["leaf"], str) or not q["leaf"]):
         raise Unsupported("unknown library leaf")
     if n % 8 or k % 8:
         raise Unsupported("unaligned NVJet input")
@@ -70,30 +73,79 @@ def linear(q, clusters):
     )
 
 
-def expert(q):
-    check_fields(q, "hidden_size inter_size num_tokens num_experts histogram signature topk ep tp dtype")
-    fixed(q, {"topk": 8, "ep": 1, "tp": 1, "dtype": "bf16"})
-    h, i, t, e = [integer(q[k]) for k in ("hidden_size", "inter_size", "num_tokens", "num_experts")]
-    if h % 128 or i % 128 or t not in (16, 64) or e not in (64, 128):
-        raise Unsupported("outside BF16 worker dimensions")
-    counts = q["histogram"]
-    require(
-        len(counts) == e and all(integer(x, 0) <= t for x in counts) and sum(counts) == t * 8,
-        "routing histogram mismatch",
+def expert(q, sms=None):
+    from arch_sim.operators.moe.recipes.sm100 import bf16
+    from arch_sim.operators.moe.recipes.sm100.dispatch import OPTIONS, execution
+    from arch_sim.operators.moe.routing import histograms
+
+    check_fields(
+        q,
+        "hidden_size inter_size num_tokens num_experts histogram distribution signature topk ep tp dtype global_num_experts expert_offset "
+        + OPTIONS,
     )
-    tiles = sum(divup(x, 8) for x in counts)
+    options = execution(q, "bf16", BOUNDARY)
+    fixed(q, {"tp": 1, "dtype": "bf16"})
+    topk = integer(q.get("topk", 8))
+    h, i, t, e = [integer(q[k]) for k in ("hidden_size", "inter_size", "num_tokens", "num_experts")]
+    total = integer(q.get("global_num_experts", e * integer(q.get("ep", 1))))
+    offset = integer(q.get("expert_offset", 0), 0)
+    if (
+        h % 128
+        or i % 128
+        or ("ep" in q and e not in (total // integer(q["ep"]), ceil(total / q["ep"])))
+        or topk > total
+        or offset + e > total
+    ):
+        raise Unsupported("requires aligned BF16 experts and a valid partition")
+    (counts,), assumed = histograms(dict(q), e, total, offset, topk, t)
+    # Preserve caller-specified signatures from the original production profile.
+    manual = "signature" in q
+    legacy = manual and topk == 8 and e == total and t in (16, 64) and e in (64, 128)
+    try:
+        signature, symbols, gate, down = bf16.select(h, i, e, t, total, topk, sms)
+    except (MissingEvidence, Unsupported):
+        if not legacy:
+            raise
+        signature = None
+    details = {}
+    if manual and (not signature or q["signature"] != signature):
+        # Only the original production domain can use an alternate observed graph.
+        # workers.verify checks its digest against the bound calibration profile.
+        if not legacy:
+            raise Unsupported("signature outside expert domain")
+        signature = q["signature"]
+        height = 8
+    else:
+        height = gate.tile[0]
+        details = {
+            "selection": "observed_signature" if manual else "inferred",
+            "global_num_experts": total,
+            "topk": topk,
+            "execution": options,
+            "signatures": [list(symbols)],
+            "balanced_assumption": assumed,
+            "cold_entry": total != e or symbols[0].endswith("routingIndicesBlockKernel"),
+        }
+    tiles = sum(divup(x, height) for x in counts)
     stages = {
         k: {"n": n, "k": red, "tasks": tiles * (n // 128), "fused": k == "w13"}
         for k, n, red in [("w13", 2 * i, h), ("w2", h, i)]
     }
-    rows = 8 * t
+    if details:
+        for node in (gate, down):
+            stage = stages[node.kind]
+            stage["tasks"] = tiles * ceil(
+                stage["n"] / (128 * node.cluster[1] * (2 if stage["fused"] else 1))
+            )
+            stage.update(depth=node.stages, scheduling=node.scheduling, cluster=list(node.cluster))
+    rows = sum(counts)
     work = amount(
         6 * rows * h * i,
-        6 * tiles * 8 * h * i,
+        6 * tiles * height * h * i,
         assignments=rows,
         experts=e,
         active_experts=sum(x > 0 for x in counts),
-        padded_rows=tiles * 8,
+        padded_rows=tiles * height,
         tasks=sum(s["tasks"] for s in stages.values()),
         weight_bytes=6 * sum(x > 0 for x in counts) * h * i,
         output_bytes=t * h * 2,
@@ -103,9 +155,10 @@ def expert(q):
         {
             "stages": stages,
             "histogram": counts,
-            "signature": q.get("signature"),
-            "tile": [8, 128, 128],
-            "depth": 6,
+            **details,
+            "signature": signature,
+            "tile": [height, 128, 128],
+            "depth": gate.stages if details else 6,
             "hidden": h,
             "inter": i,
             "tokens": t,
@@ -114,7 +167,7 @@ def expert(q):
             tensor("x", t, h),
             tensor("gate", e, 2 * i, h),
             tensor("down", e, h, i),
-            tensor("fused", rows, i),
+            tensor("fused", max(rows, 1), i),
             tensor("out", t, h),
         ),
     )
@@ -232,7 +285,7 @@ def geometry(p, sm_count, physical_rows=None):
     if p.kind == "gemm":
         work, g, t = linear(p.workload, clusters)
     elif p.kind == "moe":
-        work, g, t = expert(p.workload)
+        work, g, t = expert(p.workload, sm_count)
     else:
         work, g, t = sparse(p.workload, clusters, physical_rows)
     return work, TaskProviderSpec("production." + p.kind, g), t, ComputePrecision("tcgen05.bf16")

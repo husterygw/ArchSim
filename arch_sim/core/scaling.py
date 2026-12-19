@@ -73,6 +73,37 @@ class DeviceScaling:
             rates[key] = value
         return rates
 
+    def moe_factor(self, target, key):
+        """BF16 MoE. Copy and output services are local, L2 is card-wide."""
+        if key in {
+            "grouped_issue",
+            "grouped_readout",
+            "s2_ready",
+            "s3_ready",
+            "ready_ns",
+            "masked_store",
+            "scalar_store",
+            "linear_store",
+        }:
+            return self.resources(target)["copy"] / self.sms
+        if key in {"lookup", "visit", "map_step", "act_step"}:
+            return self.clock
+        return self.attention_factor(target, key)
+
+    def gemm_factor(self, target, key):
+        if key in {
+            "miss_ns",
+            "linear_store",
+            "ready_ns",
+            "s2_ready",
+            "s3_ready",
+            "s2_issue",
+            "s3_issue",
+            "readout",
+        }:
+            return self.resources(target)["copy"] / self.sms
+        return self.attention_factor(target, key)
+
     def attention_factor(self, target, key):
         """Shared per-SM local services and device-wide L2 for window recipes."""
         rates = self.resources(target)

@@ -1,13 +1,9 @@
-"""SM100 six-weight linear. Geometry and primitive services, in bytes and us.
-
-The hot prequantized kernel is a single measured cohort. Its TMA, MMA and
-epilogue cannot be charged a second time. Independent roofs compete with it.
-"""
+"""SM100 six-weight Linear. Cluster waves and independent resource lanes in us."""
 
 from bisect import bisect_left
 from math import ceil
 
-from arch_sim.core.physical import streaming_miss
+from arch_sim.core.physical import bandwidth, streaming_miss, tensor_time
 from arch_sim.core.quantization import linear_quantization
 from arch_sim.core.scaling import DeviceScaling
 from arch_sim.hardware.calibration import auxiliary_bandwidth
@@ -15,6 +11,7 @@ from arch_sim.hardware.registry import source_spec
 from arch_sim.operators.common import Unsupported
 
 from .activation import activation
+from .tiling import packed_layout
 
 KINDS = ("fp8", "fp8_block", "nvfp4")
 SCHEMA = "b200.production.low.1"
@@ -91,38 +88,6 @@ def geometry(dt, m, n, k):
     }
 
 
-def dynamic_features(g, sm, miss):
-    """One initial K path, additional waves and the exposed fraction of refill."""
-    m, n, k = g["m"], g["pn"], g["pk"]
-    tm, tn, bk, ctas = TILES[g["family"]]
-    blocks = ceil(m / tm) * ceil(n / tn) * ctas
-    steps = ceil(k / bk)
-    g.update(blocks=blocks, steps=steps, cluster_ctas=ctas, tile=[tm, tn, bk])
-    extra = max(0, blocks / sm - 1)
-    inputs = (m + n) * k / 1e6
-    return [1, steps, extra, extra * steps, inputs, miss * inputs, 2 * m * n / 1e6]
-
-
-def block_features(m, n, k, f, sm):
-    if f == "deep":
-        tm, tn = min(128, max(16, 1 << (m - 1).bit_length())), 128
-    elif f == "cutlass":
-        tn = 128
-        tm = next((t for t in (64, 128) if m <= 64 or ceil(n / tn) * ceil(m / t) <= sm), 256)
-    else:
-        tm, tn = 32, 64
-    waves = max(1, ceil(m / tm) * ceil(n / tn) / sm)
-    steps = ceil(k / 128)
-    return [1, steps, waves, waves * steps, m * k / 1e6, n * k / 1e6, 2 * m * n / 1e6, 2 * m * n * k / 1e9]
-
-
-def nv_features(g, l2, weights):
-    a, w = g["activation"] + g["activation_scale"], g["weight"] + g["weight_scale"]
-    out = g["output"]
-    miss = min(1, max(0, (weights * w + a + out) / l2 - 0.5))
-    return [1, g["pk"] / 1024, out * g["pk"] / 1e9, (a + w + out) / 1e6, miss * w / 1e6, out / 1e6]
-
-
 def quant_features(m, k, l2):
     return [1, m / 1024, m * k / 1e6, max(0, m * k * 2.5625 - l2) / 1e6]
 
@@ -157,6 +122,7 @@ def layout(m):
 
 def supply(p, d, factor=1.0):
     scale = DeviceScaling.between(d, source_spec())
+    resources = scale.resources(d)
     rates = p["rates"]
     base = rates["b200"]
     target = scale.peak(rates)
@@ -165,7 +131,9 @@ def supply(p, d, factor=1.0):
         "source_sms": p["sms"],
         "l2": d["l2_capacity_bytes"],
         "tensor": target / base * factor,
-        "local": scale.sms * factor,
+        "copy": resources["copy"] * factor,
+        "scalar": resources["scalar"] * factor,
+        "l2_rate": resources["l2"] * factor,
         "hbm": scale.hbm * factor,
         "peak": target * factor / 1e6,
         "clock": factor,
@@ -186,7 +154,7 @@ def multigroup(g, params, l2_bw, supply):
     times = {
         "reduction": ceil(groups / sm) * 128 / per_sm,
         "conversion": ceil(work.elements / sm) / per_sm,
-        "l2": volume / (l2_bw * (sm / supply["source_sms"]) * clock),
+        "l2": volume / (l2_bw * supply["l2_rate"]),
         "hbm": volume / (supply["aux_hbm"] * supply["hbm"]) if volume > supply["l2"] else 0.0,
     }
     launch_us = launches * params["launch_us"] / clock
@@ -194,13 +162,97 @@ def multigroup(g, params, l2_bw, supply):
     return launch_us + max(times.values())
 
 
+def matrix_layout(dt, g, sm):
+    f = g["family"]
+    m, n, k = g["m"], g["pn"], g["pk"]
+    swap = False
+    bk = 128
+    if dt == "fp8":
+        tm, tn, bk, c = TILES[f]
+        swap = f.startswith("swap")
+    elif f in ("cute", "deep"):
+        tm, tn, c, swap = packed_layout(dt, m, n, k, sm)
+    else:
+        tm, tn, c = (64 if m <= 64 else 128, 128, 1)
+    if sm < c:
+        raise Unsupported("cluster exceeds device")
+    return tm, tn, bk, c, swap
+
+
+def matrix(p, g, s, miss, used):
+    dt, f = p["precision"], g["family"]
+    m, n, k = g["m"], g["pn"], g["pk"]
+    sm = s["sm"]
+    key = "nvfp4" if dt == "nvfp4" else "fp8_block"
+    rates = p["projection"]
+    tm, tn, bk, c, swap = matrix_layout(dt, g, sm)
+    rows, cols = ceil(m / tm), ceil(n / tn)
+    tiles = rows * cols
+    waves = ceil(tiles / (sm // c))
+    active = min(sm, tiles * c)
+    steps = ceil(k / bk)
+    a, w = g["activation"], g["weight"]
+    sa, sw = g["activation_scale"], g["weight_scale"]
+    out = g["output"]
+    # The two N partitions of a 256x256 CUTLASS cluster issue separate A reads.
+    copies = cols * (2 if f == "direct256" else 1)
+    scales = sa * copies + sw * rows
+    load = a * copies + w * rows + scales + (0 if dt == "fp8" else out)
+    dram = (a + w + sa + sw + out) * miss
+    copy_sm = s["copy"] * s["source_sms"] / sm
+    used.update(
+        [("projection", key), ("projection", "l2_one"), ("projection", "hbm_one"), ("hbm", 0), ("l2", 0)]
+    )
+    if dt == "nvfp4":
+        # Only the first outstanding TMA cannot be overlapped by earlier MMA.
+        # Use the measured cold minus hot readiness delta, not a fitted mask.
+        setup = rates[key + "_fill"] / s["clock"]
+        if miss:
+            g["first_miss_us"] = miss * p["miss_ns"] / 1000 / copy_sm
+            setup += g["first_miss_us"]
+            used.add(("miss_ns",))
+        used.add(("projection", key + "_fill"))
+    else:
+        setup = p["core"][f][0] / s["clock"]
+        used.add(("core", f, 0))
+    if dt == "fp8":
+        issue = max(1, tiles * c / sm) * steps * p["core"][f][1]
+        used.add(("core", f, 1))
+    elif f == "cutlass":
+        _, start, interval = p["core"][f]
+        issue = max(1, tiles / sm) * (start + steps * interval)
+        used.update([("core", f, 1), ("core", f, 2)])
+    else:
+        issue = k * rates[key + "_step"] * waves
+        used.add(("projection", key + "_step"))
+    g.update(
+        tile=[tm, tn, bk],
+        cluster_ctas=c,
+        swap_ab=swap,
+        blocks=tiles * c,
+        active_ctas=active,
+        steps=steps,
+        waves=waves,
+        issued_flops=2 * tm * tn * k * tiles,
+        scale_delivery_bytes=scales,
+        l2_bytes=load,
+        dram_bytes=dram,
+    )
+    return setup, {
+        "tensor": tensor_time(2 * tm * tn * k * waves, sm, c, rates[key] * s["tensor"]),
+        "issue": issue / s["quant_clock"],
+        "copy": load / (active * rates["l2_one"] * copy_sm),
+        "l2": load / (p["l2_bw"] * s["l2_rate"]),
+        "hbm": dram / bandwidth(active, rates["hbm_one"] * copy_sm, p["hbm"] * s["hbm"]),
+    }
+
+
 def schedule(p, shape, s, weights=6, *, prepared=None, detail=True):
     dt = p["precision"]
     m, n, k = shape
     g = prepared if prepared is not None else geometry(dt, m, n, k)
     f, pn, pk = g["family"], g["pn"], g["pk"]
-    l2, sm, hbm, tc, local = s["l2"], s["sm"], s["hbm"], s["tensor"], s["local"]
-    per_sm = tc * p["sms"] / sm
+    l2, hbm, local = s["l2"], s["hbm"], s["copy"]
     a = g["activation"] + g["activation_scale"]
     w = g["weight"] + g["weight_scale"]
     out = g["output"]
@@ -225,25 +277,16 @@ def schedule(p, shape, s, weights=6, *, prepared=None, detail=True):
     if dt == "nvfp4":
         c = p["services"]
         x = quant_features(m, k, l2)
-        quant = dot("quant", c["quant"], [1 / s["clock"], x[1] / local, x[2] / local, x[3] / hbm])
+        quant = dot(
+            "quant", c["quant"], [1 / s["clock"], x[1] / s["scalar"], x[2] / s["scalar"], x[3] / hbm]
+        )
         if k != pk:
             pad = {"copy": dot("pad", c["pad"], [1 / s["clock"], m * k / 1e6 / local])}
-        x = nv_features(g, l2, weights)
-        miss = x[4] * 1e6 / w
-        b = c["core"]
-        used.update(("core", i) for i in range(6))
-        setup = b[0] / s["clock"] + x[1] * b[1] / per_sm
-        lanes = {"mma": b[2] * x[2] / tc, "data": b[3] * x[3] / local + (b[4] * x[4] + b[5] * x[5]) / hbm}
+        miss = min(1, max(0, (weights * w + a + out) / l2 - 0.5))
     else:
         miss = miss_for(weights)
         if dt == "fp8":
             quant = activation(p, g, s, used)
-            x = dynamic_features(g, sm, miss)
-            coeff = p["core"][f]
-            setup = coeff[0] / s["clock"]
-            scales = [s["clock"], per_sm, s["clock"], per_sm, local, hbm, local]
-            total = dot("core", coeff, [v / rate for v, rate in zip(x, scales)])
-            lanes = {"rotating_panel": max(0, total - setup)}
         else:
             t = p["input"]["deep" if f == "deep" else "cutlass"]
             if k > 128 and k % 128 == 0:
@@ -251,15 +294,6 @@ def schedule(p, shape, s, weights=6, *, prepared=None, detail=True):
                 quant = multigroup(g, t["multigroup"], p["l2_bw"], s)
             else:
                 quant = activation(p, g, s, used)
-            b = p["core"][f]
-            x = block_features(m, n, k, f, sm)
-            c = b["coefficients"]
-            setup = c[0] / s["clock"]
-            scales = [s["clock"], per_sm, s["clock"], per_sm, local, local, local, tc]
-            hot = dot("core", c, [a / b for a, b in zip(x, scales)])
-            used.add(("cold", 0))
-            cold = b["cold"] * (m + n) * k * max(0, miss - miss_for(1)) / hbm
-            lanes = {"hot_plus_refill": hot - setup + cold}
     stages["activation_quant"] = {"quant": quant}
     if dt == "nvfp4" and k != pk:
         stages["input_pad"] = pad
@@ -274,15 +308,12 @@ def schedule(p, shape, s, weights=6, *, prepared=None, detail=True):
     if dt == "fp8" and pk != k:
         stages["pad_zero"] = {"copy": copy(m * pk)}
         stages["pad_copy"] = {"copy": copy(m * k)}
+    setup, lanes = matrix(p, g, s, miss, used)
     stages["gemm_setup"] = {"setup": setup}
-    # All lower bounds overlap the hot cohort. HBM miss is a footprint estimate.
-    used.update([("hbm", 0), ("l2", 0)])
-    lanes.update(
-        hbm=(a + w + out) * miss / (p["hbm"] * hbm),
-        l2=(a + w + out) / (p["l2_bw"] * local),
-        tensor_floor=2 * m * pn * pk / s["peak"],
-    )
     stages["scaled_gemm"] = lanes
+    if dt == "fp8":
+        # CUTLASS token scaling and the final BF16 store follow the MMA stream.
+        stages["epilogue"] = {"output": out / (p["hbm"] * local)}
     if n != pn and m > 1:
         stages["output_copy"] = {
             "copy": copy(m * n)

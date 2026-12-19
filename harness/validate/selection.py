@@ -142,7 +142,7 @@ def audit():
     rows = load("data/suites/single.json")
     totals = defaultdict(Counter)
     base = {}
-    if sum(row["problem"]["kind"] == "attention" for row in rows.values()) != 238:
+    if sum(row["problem"]["kind"] == "attention" for row in rows.values()) != 308:
         raise ValueError("incomplete attention suite")
     for target in TARGETS:
         sim = ArchSim(target, scenario=True, cache_size=0)

@@ -1,6 +1,6 @@
 """Rank-local token distribution, independent of the grouped GEMM backend."""
 
-from arch_sim.core.errors import MissingEvidence, Unsupported
+from arch_sim.core.errors import MissingEvidence
 from arch_sim.core.validate import integer
 
 
@@ -25,6 +25,4 @@ def histograms(c, e, total, offset, k, t):
             or not t * max(0, k - total + e) <= sum(h) <= t * min(e, k)
         ):
             raise ValueError("impossible local histogram")
-        if not sum(h):
-            raise Unsupported("no active local experts")
     return hist, assumed

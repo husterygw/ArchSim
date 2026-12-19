@@ -1,14 +1,16 @@
 # ArchSim V1 — 统一 GPU 微架构仿真工程：架构、实现与跨芯片预测
 
+
+
 > **Microbenchmark-Driven, Resource-Driven, Precision- and State-Aware GPU Microarchitecture Simulator**
 
-<div class="meta-strip"><span>源码对齐版 · 2026-12-17</span><span>arch-sim 0.1.0</span><span>单 GPU / 单 rank</span></div>
+<div class="meta-strip"><span>统一单算子建模</span><span>单 GPU / 单 rank</span></div>
 
 本文说明当前 ArchSim 仓库的实现。路径相对于仓库根目录，`operators/`、`core/`、`engine/` 等短路径省略了 `arch_sim/` 前缀。实测数据和报告来自 `data/raw/` 与 `reports/`。本次在 CPU 上重建校准配置并回放已有测量，未重新采集 GPU 数据。
 
-**本地验证（2026-12-17）**　在 Python 3.13.18、NumPy 2.4.6 下，启用 C++ 扩展与设置 `ARCHSIM_DISABLE_NATIVE=1` 时各通过 251 项测试。两种环境均回放了 346 个基础用例与 6,817 个 BF16 通用算子样本。离线重建的 31 份配置及共享服务与发布版一致。发布清单覆盖 593 个文件。
+**公开入口。** [统一调用示例](latency.md)以单个 rank 的秒数作为返回值。GEMM、Attention 和 MoE 默认自动选核。只有调度分析才需指定模板。校准、验收和运行时配置分别管理。请结合[参数审计](../reports/parameters.md)和[同架构迁移](transfer.md)解读结果。
 
-**跨环境复现记录**　此前在 Python 3.13.5、NumPy 2.3.5 下对源码归档关闭 C++ 扩展后运行测试，214 项通过，`test_offline_rebuild` 失败。`gemm/fp8.json`、`gemm/fp8_block.json` 的核心拟合系数最大绝对差分别约为 1.01×10⁻¹⁵、7.82×10⁻¹⁴，导致 `profile_id` 变化。差异原因仍待确认。本地校验沿用逐值比对，未放宽容差。原归档 SHA-256 为 `937671fbf43a5a796ea39203e26cf1605bcf4188ba778768db32120a7d3f8467`。
+
 
 ArchSim 预测**单个 rank 上一次算子调用**的 GPU 耗时。GEMM、Attention、MoE、归一化、逐元素操作和 Embedding 共享输入契约、设备规格和诊断入口。配方决定求解粒度。通用事件引擎处理显式资源请求，原生窗口处理固定模板和部分 BF16 生产路径，独立阶段图处理低精度算子、部分 Attention 和 BF16 通用算子。当前接口不模拟跨调用资源竞争、集合通信或请求调度。
 
@@ -371,7 +373,7 @@ $$T_{\mathrm{Add}}=t_{\mathrm{launch}}+\max(B_{L2}/R_{L2}, B_{HBM}/R_{HBM}).$$
 
 `fast/__init__.py::FastEligibility` 检查 fixed/production 协议（production 必须同时有 ring、physical）；`trace=full` 回到 reference；无 C++ 或 `ARCHSIM_DISABLE_NATIVE=1` 使用 `ExactWindows`；C++ contract=1 且 architecture 匹配才启用 `Compiled`。`fast/native/` 内 memory、SM100 matrix/attention/dispatch/stage 代码实现等价算法，不是新的校准模型。`stream_ns` 对均匀 6-slot 流可用闭式，条件不成立则逐步。`fast/resident.py::Resident` 缓存已加载 profile、dispatch、target rates；`latency.py::ArchSim` 用 OrderedDict 缓存成功结果（默认 8192），key 覆盖 kind/precision/boundary/device_scope/uniform/workload，`selected_ids`/`page_table`、长数组等绕过缓存；输入相同的两层可复用预测值，并不共享真实 L2 或 KV ownership。更换设备/profile 要创建新实例；失败抛 `MissingEvidence/Unsupported`，不能填 0。
 
-[CPU 调用开销报告](../reports/latency.md)覆盖 346 个基础输入和 5 种设备配置。B200 配置下，轻量 Attention 阶段模型关闭结果缓存时的 P50 为 87.06 µs，连续 Decode 的 P50 为 39.93 µs。固定 Shape 命中时的 P50 为 2.12 µs。MHA 和 DSA 事件模型单列。通用算子的调用开销见[独立计时表](../reports/vector.md#cpu-调用开销)。CPU 仿真开销与预测的 GPU 执行耗时分别报告。
+[CPU 调用开销](../reports/latency.md)分别统计新形状求解和相同形状缓存命中。运行环境会影响预测服务自身开销。
 
 ## 4. 参数校准、精度路径和跨设备迁移
 
@@ -401,7 +403,7 @@ $$T_{\mathrm{Add}}=t_{\mathrm{launch}}+\max(B_{L2}/R_{L2}, B_{HBM}/R_{HBM}).$$
 <figcaption>图 7　可复现的参数生产与在线预测。校准不读整算子 validation 或 paired archive；部分组件不是 raw 重采集</figcaption>
 </figure>
 
-`data/raw/b200/{primitives,fixed,production,gemm,attention,moe,vector}` 保存采集输入，`data/sources` 保存已有校准组件。`harness/calibrate/sm100` 和 `arch_sim/calibration/sm100.py` 提取服务参数并编译路由表。B200 发布目录包含 31 份配置和一份 `services.json`，共 32 份 JSON。加载时检查共享服务摘要和展开后的配置标识。校准依据包括原语、组合探针、阶段计时和已校准组件。实测验证数据与校准输入分开保存。
+`data/raw/b200/{primitives,fixed,production,gemm,attention,moe,vector}` 保存采集输入，`data/sources` 保存已有校准组件。`harness/calibrate/sm100` 和 `arch_sim/calibration/sm100.py` 提取服务参数。MoE 的软件选核清单独立保存在 `configs/recipes`。B200 发布目录包含 27 份配置和一份 `services.json`，共 28 份 JSON。加载时检查共享服务摘要和展开后的配置标识。校准依据包括原语、组合探针、阶段计时和已校准组件。实测验证数据与校准输入分开保存。
 
 BF16 通用算子使用 `common/vector.json`。8 项共享参数均由独立微基准提取。编译调度的 60 条记录共用 8 组布局，只保存工作跨度、线程数和寄存器数量。每次预测使用 2～7 项校准量，具体取决于执行路径和工作集大小。
 
@@ -428,18 +430,18 @@ python -m harness.benchmark.latency --target b200 --repeat 5
 
 基础算子探针位于 `microbench/primitives/sm100/` 和 `microbench/recipes/`。通用算子以 `vector.cu` 测量供给，通过 `vector_trace.py` 采集启动布局，使用 `vector.py` 采集独立验证样本。`vector_fusion.py` 记录融合入口的启动边界。重新采集时应核对 CUDA、vLLM、后端和 CUDA Graph 协议，并将输出写到独立目录。
 
-[基础用例参数表](../reports/parameters.csv)记录字段来源、单位与缩放规则。诊断输出 `parameter_count` 随形状和路径变化。通用算子按实际读取的不同校准项计数，部分 Attention 家族还通过微小扰动检查服务时间是否变化。
+[参数表](../reports/parameters.csv)记录字段来源、单位和迁移规则。711 个字段共享 592 个存储值。420 个输入累计读取 491 项，其中 434 项影响阶段服务，402 项影响至少一个总耗时。单次用量见[分算子与精度统计](../reports/parameters.md)。
 
 ### 4.2 当前覆盖矩阵
 
 | 入口 | profile（相对 B200） | 核心执行模型 |
 |---|---|---|
 | fixed GEMM / dense / grouped MoE | `common/fixed.json` | native window |
-| BF16 NVJet / DSA / TRTLLM MoE | `common/production.json` + routes | native window，指定 signature |
+| BF16 NVJet / DSA / TRTLLM MoE | `common/production.json` + routes | 自动分派，NVJet 详细模板、预备 DSA 和 BF16 专家使用执行窗口 |
 | GEMM fp8 / fp8_block / nvfp4 | `gemm/<dtype>.json` | stage barriers |
-| Dense/MLA vLLM worker | `attention/production.json` | setup + lane DAG |
+| Dense/MLA/DSA/MiniMax M3 MSA Worker | `attention/production.json` | setup + lane DAG |
 | DeepSeek V4/V4.1、GDN/KDA | `attention/layer.json` + `families.json` | 专有 stage DAG + state events |
-| MoE fp8/fp8_block/nvfp4/mxfp4_mxfp8 | `moe/<dtype>.json` + `<dtype>_routes.json` | homogeneous waves + K-step DAG |
+| MoE fp8/fp8_block/nvfp4/mxfp4_mxfp8 | `moe/<dtype>.json` + `configs/recipes/moe_sm100.json` | 按专家负载分波，结合 K 步流水与阶段依赖 |
 | BF16 归一化、逐元素和 Embedding | `common/vector.json` | 启动、首轮依赖和稳态服务组成的阶段图 |
 
 各路径的公式、支持范围和示例见 [GEMM](gemm.md)、[Attention](attention.md)、[MoE](moe.md) 和[通用算子](vector.md)。
@@ -459,13 +461,21 @@ python -m harness.benchmark.latency --target b200 --repeat 5
 
 迁移使用 `configs/devices/` 中的设备规格。B300 的两种 SM 配置都属于情景预测。DV 尚未验证 V4.1 的 MXFP8/NVFP4 缓存和 MXFP4×MXFP8 MoE。
 
-346 个基础用例在五种配置下共检查 1,730 项，其中 1,662 项返回耗时，4 项缺少证据，64 项超出支持范围。B200 全部返回耗时，B300 两种配置各返回 345 项，两个 DV 配置各返回 313 项。未返回耗时的项目保留原因，不参与精度统计。`predict_target` 在 `scenario=True` 时提供中心情景及上下界。轻量接口 `ArchSim(target, scenario=True)` 仅返回中心情景的秒数。
+420 个输入在五种设备配置下共检查 2,100 项，其中 2,036 项返回耗时。DV100P 和 DV105 各拒绝 18 个 V4.1 输入和 14 个 MXFP4 × MXFP8 MoE 输入。形状回放只检查支持范围，精度由同口径实测单独验证。
 
 [Attention 的资源拆分](attention.md)区分首块依赖与后续流水线。CTAs 使用按精度选择的 Tensor 供给，SFU、Copy 和 L2 可分别干预。MHA 和 DSA 保留事件调度，Paged GQA 与 MLA 解码按关键分片展开逐块访存、发射和累加依赖，整层保留实际融合边界。V4 和 V4.1 保留各自的融合边界。GDN 和 KDA 单 token 解码按驻留波次计算状态读写和递归更新，GDN 加入单 warp 发射约束，KDA 使用双缓冲。见[实测与干预](../reports/state_decode.md)。跨卡独立测量见[资源验证](../reports/attention_resources.md)。迁移时先检查目标片上资源，再重算网格、分片和归约。GQA 与 MLA 解码可切换执行配方，详见[目标派发验证](../reports/selection.md)。
 
 ## 5. 验证、诊断与后续发展边界
 
-### 5.1 归档准确度摘要
+### 5.1 验收证据
+
+| 算子 | B200 实测范围 | 验证边界 |
+|---|---|---|
+| [GEMM](../reports/gemm.md) | 四精度各 35,742 个形状，另列 1965 MHz 复测 | 含激活量化的本地 Linear |
+| [Attention](../reports/attention_series.md) | 图内确认 1,920 条，29/30 组通过 | Dense 核心与 MLA、DSA、MSA 整层分开，未捕获步骤单列 |
+| [MoE](../reports/moe_general.md) | 五种精度共 600 条 | 单 rank 计算，均衡与幂律分布分开 |
+
+#### 归档准确度摘要
 
 绝对百分比误差为 $100\lvert T_{pred}/T_{obs}-1\rvert$，按执行路径分别统计 P50 和 P90。[通用算子验证](../reports/vector.md)覆盖 6,817 个 B200 样本，包括 1,628 个采用 11 种新行数的验证样本。20 条路径在四组数据上均达到 P50 ≤ 15%、P90 ≤ 30%。下表单列新增验证集。其余行摘自[基础算子精度报告](../reports/accuracy.md)，其中仍有部分路径超出目标。
 

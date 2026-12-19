@@ -24,7 +24,7 @@ def replay():
             continue
         w = q["workload"]
         historical, backend = old.pop(digest(mla_key(w)))
-        p, devices, _ = inputs(profile)
+        p, devices = inputs(profile)
         programs = [lower(problem(q), p, d) for d in devices]
         if any(g.info["backend"] != backend for g in programs):
             raise ValueError("MLA backend mismatch")

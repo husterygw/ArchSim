@@ -1,0 +1,26 @@
+{
+  "boundary": "module",
+  "kind": "attention",
+  "precision": "bf16",
+  "workload": {
+    "execution": "vllm_worker",
+    "family": "msa",
+    "kv_dtype": "bf16",
+    "kv_heads": 4,
+    "phase": "decode",
+    "projection_dtype": "fp8_block",
+    "q_heads": 64,
+    "requests": [
+      {
+        "id": "0",
+        "past_tokens": 4096,
+        "query_tokens": 1
+      },
+      {
+        "id": "1",
+        "past_tokens": 4096,
+        "query_tokens": 1
+      }
+    ]
+  }
+}

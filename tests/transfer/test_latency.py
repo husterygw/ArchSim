@@ -121,8 +121,10 @@ def test_page_identity_and_state_validation():
     with pytest.raises(ValueError):
         sim.attention(**w, requests=rows)
     rows[1].update(past_tokens=30)
-    with pytest.raises(Unsupported):
+    with pytest.raises(ValueError, match="invalid physical page table"):
         sim.attention(**w, requests=rows)
+    rows[1]["pages"][1] = 3
+    assert sim.attention(**w, requests=rows) > 0
     q = load("configs/workloads/family_v4.json")
     assert sim.latency(q) > 0
     q["workload"]["state_versions"] = {"0": {}}

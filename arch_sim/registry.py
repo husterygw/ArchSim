@@ -32,6 +32,17 @@ def problem(spec):
         p = ProblemSpec(**data)
     if not isinstance(p.workload, dict):
         raise TypeError("workload must be an object")
+    if p.kind == "moe" and p.boundary.startswith("prepared_") and p.workload.get("tp", 1) != 1:
+        from dataclasses import replace
+
+        from .operators.moe.partition import LocalMoEWorkload
+
+        w = p.workload.copy()
+        local = LocalMoEWorkload.shard(
+            w["num_experts"], w["hidden_size"], w["inter_size"], p.precision, w.pop("tp"), w.get("ep", 1), 0
+        )
+        w["hidden_size"], w["inter_size"] = local.physical()
+        p = replace(p, workload=w)
     return p
 
 
@@ -50,8 +61,6 @@ def lower(spec, *, device=DEFAULT_DEVICE, recipe=None, mode="native", profile=No
         config = inspect(profile) if profile else None
         if p.kind == "gemm" or stage is catalog.vector:
             return stage.lower(p, hw, config, recipe, mode)
-        if p.kind == "moe":
-            return stage.build(p, hw, profile, config, recipe, mode)[0]
         return stage.build(p, hw, config, recipe, mode)[0]
     from .native import BoundProfile
 

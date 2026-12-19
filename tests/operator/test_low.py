@@ -50,7 +50,7 @@ def test_dispatch(dt, shape, route, monkeypatch):
         for t in plan.tensors
         if t.ref.tensor_id in ("sa", "sa_fp32") and (route != "deep" or t.encoding == "ue8m0")
     )
-    assert len(result["counterfactuals"]) == 5
+    assert set(result["counterfactuals"]) == {"tensor", "hbm", "copy", "l2", "l2_capacity", "scalar", "sm"}
     result.pop("run_hash")
     result.pop("solver_info")
     for flag in ["1", "0"]:

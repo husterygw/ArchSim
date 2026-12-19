@@ -52,6 +52,8 @@ def fixed(key):
 
 def worker(name):
     group, field, *_ = name.split(".")
+    if group == "tile_setup":
+        return "components.tile_probes", ["attention/first_tile.json.gz"]
     if field in {"writer", "update_us"} or ".update_us." in name:
         return "writer.fit", ["attention/writer.json"]
     if group == "module":
@@ -117,6 +119,17 @@ def lineage(slot):
     if owner == "common/fixed":
         return fixed(key)
     if owner == "common/production":
+        if group == "linear_services":
+            if key == "issue":
+                return fixed("s2_issue")
+            src = (
+                "tensor_bf16"
+                if key in ("tc1", "tc2", "overlap", "tmem")
+                else "bf16_library"
+                if key in ("launch", "drain", "reduce_launch", "reduce_rate")
+                else "memory"
+            )
+            return "dispatch.linear_services", [f"@production/{src}.json"]
         if key in {"l2_bytes_ns", "hbm_bytes_ns", "alu_ns", "launch"}:
             return fixed(key)
         if key == "store_bytes_ns":
@@ -153,16 +166,19 @@ def lineage(slot):
             return "projection.build", [f"gemm/projection/{src}.json"]
         if group == "auxiliary":
             files = ["moe/services.jsonl"]
-            if rest[0] != "rates_per_sm" or key == "exp2":
+            if rest[0] != "rates_per_sm":
                 files.append("moe/stages.json.gz")
             return "auxiliary.calibrate", files
-        if group != "expert_hbm":
-            raise ValueError(slot)
-    if owner.startswith("moe/") or group == "expert_hbm":
+        if group == "expert_memory":
+            return "moe.build", ["@production/resource_bf16.json"]
+        if group == "expert_mma":
+            return "expert_tensor.measure", ["moe/mma.json.gz"]
+        raise ValueError(slot)
+    if owner.startswith("moe/"):
         if group == "aux":
             return "moe.build", ["@moe/low_precision.json"]
         files = ["moe/projections.json.gz"]
-        if group in ("bandwidth", "ready", "expert_hbm"):
+        if group in ("bandwidth", "ready"):
             files.append("@production/resource_bf16.json")
         return "flow.calibrate / moe.build", files
     if group == "activation":
@@ -174,6 +190,8 @@ def lineage(slot):
             else ["padded"]
         )
         return "gemm.activation", [f"gemm/activation/{f}.jsonl" for f in names]
+    if owner == "gemm/nvfp4" and name == "miss_ns":
+        return "production.build", ["@production/memory.json"]
     if owner == "gemm/nvfp4":
         return "gemm.nv", ["gemm/probes/nvfp4.jsonl"]
     if owner == "gemm/fp8":
@@ -220,6 +238,13 @@ def clocks(file):
     for doc in records(file):
         walk(doc)
         rows = doc.get("rows") if isinstance(doc, dict) else None
+        if file == RAW / "attention/first_tile.json.gz":
+            complete &= bool(rows)
+            for row in rows:
+                values = [mhz for ts, mhz, *_ in doc["samples"] if row["start"] < ts <= row["end"]]
+                complete &= bool(values)
+                samples.extend(values)
+            continue
         complete &= (
             bool(rows)
             and isinstance(rows, list)

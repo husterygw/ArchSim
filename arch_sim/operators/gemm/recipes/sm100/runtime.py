@@ -31,7 +31,7 @@ from arch_sim.hardware.registry import resource_model, source_spec, verify_sourc
 from arch_sim.memory.cache import RegionCache
 from arch_sim.operators.common import Unsupported, check_fields, divup
 
-from .low import KINDS, SCHEMA, align, elapsed, geometry, schedule, supply
+from .low import KINDS, SCHEMA, align, elapsed, geometry, matrix_layout, schedule, supply
 
 REQUIRES = ("tma", "tmem", "tcgen05")
 
@@ -153,7 +153,7 @@ def lower(p, hw, profile, recipe=None, mode="native"):
     storage = {t.ref.tensor_id: t.storage_bytes for t in ts}
     if sum(storage.values()) > source_spec()["memory_capacity_bytes"]:
         raise Unsupported("six weights exceed source capacity")
-    # Library instructions are opaque. Keep physical operand FLOPs distinct from issued FLOPs.
+    # Issued work estimates full output tiles, with the physical K extent.
     quant = linear_quantization(dt, g)
     counts = quant.counts()
     counts.update(
@@ -162,7 +162,9 @@ def lower(p, hw, profile, recipe=None, mode="native"):
         input_pad_bytes=storage["a"] + storage["unpad_a"] if "unpad_a" in storage else 0,
         output_copy_bytes=storage["y"] + storage.get("scratch_y", 0) if "scratch_y" in storage else 0,
     )
-    work = WorkAmount(2 * m * n * k, None, counts, storage)
+    tm, tn, _, _, _ = matrix_layout(dt, g, hw.sm_count)
+    issued = 2 * tm * tn * g["pk"] * divup(m, tm) * divup(g["pn"], tn)
+    work = WorkAmount(2 * m * n * k, issued, counts, storage)
     provider = TaskProviderSpec(
         "native.low", {"profile_id": profile["profile_id"], "problem": asdict(p), "geometry": g}
     )
@@ -294,18 +296,22 @@ def estimate(plan, p, device, solver, trace, sensitivity, call="call"):
     t = result["latency_us"]
     cf = {}
     if sensitivity:
-        for key in ("tensor", "hbm", "local", "l2", "sm"):
+        for key in ("tensor", "hbm", "copy", "l2_rate", "l2", "scalar", "sm"):
             r = dict(rates)
             r[key] *= 1.2
             if key == "tensor":
                 r["peak"] *= 1.2
+            if key == "scalar":
+                r["quant_clock"] *= 1.2
             if key == "sm":
                 r[key] = round(r[key])
-                for k in ("peak", "local", "tensor"):
+                for k in ("peak", "copy", "tensor", "scalar"):
                     r[k] *= r[key] / rates[key]
             us = elapsed(schedule(p, shape, r)[1])
-            cf[key] = {"latency_us": us, "speedup": t / us}
+            cf[{"l2": "l2_capacity", "l2_rate": "l2"}.get(key, key)] = {"latency_us": us, "speedup": t / us}
     traffic = {
+        "scale_delivery_bytes": g["scale_delivery_bytes"],
+        "l2_bytes": g["l2_bytes"],
         "core_operand_bytes": g["core_bytes"],
         "estimated_dram_bytes": g["core_bytes"] * g["miss_fraction"],
         "miss_fraction": g["miss_fraction"],
@@ -320,7 +326,7 @@ def estimate(plan, p, device, solver, trace, sensitivity, call="call"):
         plan_hash=plan.plan_hash,
         profile_hash=p["profile_id"],
         run_hash=digest([plan.plan_hash, device, solver, trace, sensitivity, call]),
-        work=asdict(plan.accounting),
+        work=asdict(replace(plan.accounting, issued_flops=g["issued_flops"])),
         selection=g["family"],
         geometry=g,
         parameter_count=g["parameters"],
@@ -328,7 +334,8 @@ def estimate(plan, p, device, solver, trace, sensitivity, call="call"):
         traffic=traffic,
         service_us={k: max(v.values()) for k, v in stages.items()},
         lanes_us=stages,
-        opaque=["quantization kernel", "prequantized GEMM pipeline"],
+        bottleneck=max(stages["scaled_gemm"], key=stages["scaled_gemm"].get),
+        opaque=["quantization internals", "intra-tile dependencies"],
         counterfactuals=cf or None,
         assumptions=[
             "six-weight CUDA Graph, BF16 input and output",
@@ -382,7 +389,7 @@ def transfer(q, path, device, notes, solver, sensitivity):
             }
         )
         r["assumptions"] += [
-            "fixed B200 layout, low precision rates and kernel support assumed",
+            "B200 backend assumed, tile ranking uses target SM count",
             *notes[1:],
         ]
     r.update(

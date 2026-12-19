@@ -11,62 +11,28 @@
   },
   "bindings": {
     "hbm": "linear.hbm",
-    "l2_bw": "linear.l2_bw"
+    "l2_bw": "linear.l2_bw",
+    "projection.fp8_block": "projection.fp8_block",
+    "projection.fp8_block_step": "projection.fp8_block_step",
+    "projection.hbm_one": "projection.hbm_one",
+    "projection.l2_one": "projection.l2_one"
   },
   "cache_policy": "streaming",
   "core": {
-    "cutlass": {
-      "coefficients": [
-        2.5994363581105677,
-        0.0,
-        1.7350366296912183,
-        0.20374258883862198,
-        0.014856669532333503,
-        0.02172233405945084,
-        0.07994188411484515,
-        0.17363192718151388
-      ],
-      "cold": 6.701894812531286e-08
-    },
-    "cutlass_scalar": {
-      "coefficients": [
-        3.853191108143303,
-        2.1901962367966235e-15,
-        0.0,
-        0.0,
-        0.08016506375112958,
-        27.09990278305765,
-        0.9174675006287352,
-        0.000667943352598039
-      ],
-      "cold": 0
-    },
-    "deep": {
-      "coefficients": [
-        2.9420665210864834,
-        0.0006994649449828812,
-        0.006660924353702223,
-        0.08615486462336949,
-        0.024501334997634624,
-        0.06600475235169312,
-        0.258993442998629,
-        0.04627811765436648
-      ],
-      "cold": 1.492947709206753e-07
-    },
-    "triton": {
-      "coefficients": [
-        3.7467285991963846,
-        2.3397302270496207e-16,
-        0.04035700995590223,
-        4.5246042167476705e-18,
-        0.9102771712031396,
-        0.0,
-        0.4543350474628256,
-        0.0
-      ],
-      "cold": 0
-    }
+    "cutlass": [
+      2.5994363581105677,
+      1.7350366296912183,
+      0.20374258883862198
+    ],
+    "cutlass_scalar": [
+      3.853191108143303
+    ],
+    "deep": [
+      2.9420665210864834
+    ],
+    "triton": [
+      3.7467285991963846
+    ]
   },
   "input": {
     "cutlass": {
@@ -167,7 +133,8 @@
     }
   },
   "precision": "fp8_block",
-  "profile_id": "d6eaf988555fffd1b8a20ed2bb70e91bf1186d8c5f21b079bd84f89963465169",
+  "profile_id": "d58ed9c929e81d3c48d7e7f7995fde0a60ba95857666cdabb8d0cf1fb161a4bb",
+  "projection": {},
   "protocol": "six_weight_graph",
   "rates": {
     "b200": 4500000000000000.0,
@@ -185,7 +152,7 @@
       "padded": "3061acf3e8c28d643f30c199af623f64a884625e7593c05b324a82190ec57d1e",
       "single": "dbea5bd8e62fdf7c17cf6ac88ecff5ab7efa44ac99afadf538afe7d321a7627a"
     },
-    "bandwidth": "73d1705cc73d567754aadf439e41e4afe3595dc0f11160a3cbc16d36121bff3b",
+    "bandwidth": "5f90444634bcad1277d3b17cccfe29df57bc4976c7713ede7104723623858f8a",
     "probes": {
       "cutlass_core.json": "fa66cea065d5ddaee803b58ef5f1b75d8d61541118d8f093e30d67e9a756981d",
       "deep_core.json": "9494a82936f8d0599c0fbee316be3c639298b4b02398a725ece6cf8c9a77e3fb",

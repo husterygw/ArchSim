@@ -96,16 +96,16 @@ def calibrate():
     }
     setup = {k: median(fits[n]["start_us"] for n in names) for k, names in groups.items()}
     overlap = median(v for k in ("routing/w13", "w13/w2", "routing/routing") for v in overlaps[k])
-    per_sm = {k: float(fits[k]["per_item_us"] * profile["source_sms"]) for k in ("group_quant", "scores")}
-    # One SFU operation per fused element. Fold the measured dependency
-    # throughput into the SFU cap, never charge it twice.
+    # SFU capacity is independently probed. Keep the inseparable gated
+    # activation dependency on the scalar path, overlapped with exp2.
+    per_sm = {
+        k: float(fits[k]["per_item_us"] * profile["source_sms"]) for k in ("group_quant", "swiglu_quant")
+    }
     rates = profile["rates_per_sm"].copy()
-    rates["exp2"] = min(rates["exp2"], 1 / (fits["swiglu_quant"]["per_item_us"] * profile["source_sms"]))
     return {
         "scope": "sm100_auxiliary",
         "setup_us": setup,
         "rates_per_sm": rates,
         "per_sm_us": per_sm,
         "overlap": overlap,
-        "stream_factor": median(fits[k]["sectors"] for k in ("pack", "vector_sum")),
     }

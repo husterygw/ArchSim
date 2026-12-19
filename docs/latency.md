@@ -36,9 +36,9 @@ moe_s = sim.moe(
 )
 ```
 
-- **GEMM** 默认使用 BF16、TN 布局和库调用边界。可指定 `fp8`、`fp8_block` 或 `nvfp4`。保留六权重 CUDA Graph 协议和输入量化。BF16 仍需要匹配的分派依据，部分 B200 推断路径缺少迁移依据。
-- **Attention** 的 `past_len` 是本次调用前的历史长度，上例可见 4096 个 token。阶段由调用者传入。边界默认为 `core`。MLA 等已包含投影和 KV 更新的 `module` 应只计一次。显式 `requests` 与等长参数二选一，Dense 和 MLA worker 目前只接受验证过的等长批次、头几何和分派。变长请求不会被平均或填充。
-- **MoE** 的 `rank` 为 EP 组内从零开始的序号。本地专家数为全局专家数除以 EP，专家按 rank 连续切分。传入本地专家的 `histogram`，或为低精度路径显式选择 `distribution="balanced"`。全局分布应按实际分片切出本地部分。BF16 生产路径需要实测签名与直方图。算子不包含跨 rank 通信。
+- **GEMM** 默认使用 BF16、TN 布局和库调用边界。可指定 `fp8`、`fp8_block` 或 `nvfp4`。保留六权重 CUDA Graph 协议和输入量化。BF16 默认优先使用 B200 记录，未见形状在合法候选中估计。可指定 `strategy="strict"` 要求精确记录，或使用 `source_fixed` 和 `search` 对比固定源调度与按目标资源重选。详见 [GEMM](gemm.md)。
+- **Attention** 的 `past_len` 是本次调用前的历史长度，上例可见 4096 个 token。阶段由调用者传入。边界默认为 `core`。MLA 等已包含投影和 KV 更新的 `module` 应只计一次。显式 `requests` 与等长参数二选一，通用 Worker 按查询和历史长度分组。头数为单 rank 本地值，传 tp 不会再次除以并行度。未支持的布局或执行边界会被拒绝。
+- **MoE** 的 `rank` 为 EP 组内从零开始的序号。专家按 rank 连续切分，余数分给前几个 rank。传入本地专家的 `histogram`，或显式选择 `distribution="balanced"`。全局分布应按实际分片切出本地部分。五种精度均由 ArchSim [自动选核](moe.md)，全局入口按有效 TP 切分中间维度。已经切分的形状用 `sim.moe_local`，输入本地中间维度、专家数和起始编号。算子不包含跨 rank 通信。
 
 ```python
 from arch_sim import ArchSim
@@ -49,12 +49,19 @@ mla_s = sim.attention(
     projection_dtype="fp8_block",
     requests=[{"id": str(i), "query_tokens": 1, "past_tokens": 511} for i in range(4)],
 )
+msa_s = sim.attention(
+    family="msa", phase="decode", boundary="module",
+    batch_size=2, q_len=1, past_len=4096, q_heads=64, kv_heads=4,
+    kv_dtype="bf16", projection_dtype="fp8_block",
+)
 local_s = sim.moe(
     num_tokens=64, hidden_size=4608, intermediate_size=2048,
     global_num_experts=256, topk=2, ep=8, rank=1,
     histogram=[2] * 32, dtype="fp8_block",
 )
 ```
+
+上例 MSA 整层在 B200 的估计耗时约 46.67 µs，用到 10 项参数。默认由 ArchSim 选核。对分页及稀疏 Worker，`strategy="strict"` 限制为已有捕获，`strategy="explicit"` 需同时传 `kernel` 并匹配当前分派。手动指定仅用于核验，无法强制运行任意后端。详见[分系列执行过程](attention.md#从形状到耗时)。
 
 复杂输入可以直接使用 `sim.latency(spec)`，其中 `spec` 是已有的 `ProblemSpec` 或相同字段的字典。可参考[工作负载示例](../configs/workloads)。固定模板、稀疏索引、显式状态版本、多个专家路由样本等均沿用原来定义的计费边界。每次调用独立，状态推进、KV 所有权和通信编排留给上层。
 

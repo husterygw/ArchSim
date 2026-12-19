@@ -5,16 +5,6 @@ from pathlib import Path
 
 from arch_sim.core.codec import digest, load
 from arch_sim.core.errors import MissingEvidence
-from arch_sim.hardware.registry import source_spec
-
-
-def confident(m, n, k):
-    if not 256 <= m <= 32768 or not 256 <= n <= 65536 or m % 256 or n % 256 or not 256 <= k <= 10240:
-        return False
-    # Require near-full waves of two-SM clusters, including the tail.
-    tiles = (m // 256) * (n // 256)
-    slots = source_spec()["num_sms"] // 2
-    return tiles >= 0.94 * slots * ((tiles + slots - 1) // slots)
 
 
 @lru_cache(maxsize=4)
@@ -22,21 +12,35 @@ def inventory(path, identity):
     rows = load(path)
     if digest(rows) != identity:
         raise MissingEvidence("route catalog integrity failure")
-    return {(n, k): (frozenset(ms), frozenset(yes)) for n, k, ms, yes in rows["groups"]}
+    from .search import Schedules
+
+    bank = Schedules(rows["bf16"])
+    bank.groups = {(n, k): frozenset(yes) for n, k, _, yes in rows["groups"]}
+    return bank
 
 
 def select(q, doc, profile, *, index=None):
-    if q.get("leaf"):
+    from arch_sim.operators.common.recipes.sm100.production import LEAF
+
+    strategy = q.get("strategy", "auto")
+    if strategy not in ("auto", "strict", "search", "source_fixed"):
+        raise ValueError("unknown BF16 selection strategy")
+    if q.get("leaf") and strategy in ("search", "strict"):
+        raise ValueError("conflicting leaf and strategy")
+    if q.get("leaf") == LEAF:
         return "observed"
+    if not doc.get("catalog"):
+        raise MissingEvidence("no verified dispatch evidence")
+    if index is None:
+        index = inventory(Path(profile).with_name("routes.json"), doc["catalog"])
+    if q.get("leaf") or strategy == "search":
+        return "library"
     m, n, k = (q[key] for key in "mnk")
-    if doc.get("catalog"):
-        if index is None:
-            index = inventory(Path(profile).with_name("routes.json"), doc["catalog"])
-        seen, yes = index.get((n, k), ((), ()))
-        if m in seen:
-            if m not in yes:
-                raise MissingEvidence("recorded different library kernel")
-            return "recorded"
-    if doc.get("infer") and confident(m, n, k):
-        return "inferred"
-    raise MissingEvidence("no verified dispatch evidence")
+    record = index.records.get((m, n, k))
+    if record:
+        return "recorded" if index.templates[record[0]][0] == LEAF else "library"
+    if m in index.groups.get((n, k), ()):
+        return "recorded"
+    if strategy == "strict":
+        raise MissingEvidence("no exact B200 BF16 dispatch")
+    return "library"

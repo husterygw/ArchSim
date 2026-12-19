@@ -22,11 +22,16 @@ class Resident:
         self.windows = {}
         for production, name in ((False, "fixed"), (True, "production")):
             bound = BoundProfile(base / "common" / (name + ".json"))
-            _, mapped, _ = map_profile(bound.doc, self.device)
-            self.windows[production, False] = bound, mapped
+            _, mapped, _ = map_profile(bound.doc, self.device, gemm=True)
+            self.windows[production, "gemm"] = bound, mapped
             _, mapped, _ = map_profile(bound.doc, self.device, attention=True)
-            self.windows[production, True] = bound, mapped
+            self.windows[production, "attention"] = bound, mapped
+            _, mapped, _ = map_profile(bound.doc, self.device, moe=True)
+            self.windows[production, "moe"] = bound, mapped
 
+        self.bf16 = catalog.bf16.Context(
+            self.windows[True, "gemm"][0].routes, self.windows[True, "gemm"][0].doc, self.device
+        )
         self.worker = inspect(base / "attention/production.json")
         self.worker_rates = catalog.attention.prepare_services(self.worker, self.device)
         self.layer = inspect(base / "attention/layer.json")
@@ -38,15 +43,16 @@ class Resident:
             p = dict(inspect(base / "gemm" / (dtype + ".json")), aux_hbm=bandwidth)
             catalog.linear.profile_check(p, dtype)
             self.linear[dtype] = p, catalog.linear.supply(p, self.device)
+        catalog.experts.preload_dispatch()
         for dtype in catalog.experts.DTYPES:
             path = base / "moe" / (dtype + ".json")
-            p = dict(inspect(path), aux_hbm=bandwidth)
+            p = inspect(path)
             try:
                 rates = catalog.experts.supply(p, self.device)
             except Unsupported:
                 # Some targets do not have a verified low-precision service.
                 continue
-            self.experts[dtype] = p, rates, catalog.experts.routes(path, p)
+            self.experts[dtype] = p, rates
 
     def latency_us(self, q, uniform=None):
         catalog = self.catalog
@@ -67,7 +73,16 @@ class Resident:
             return stage.latency_us(q, self.layer, self.source, self.device, self.components)
         if stage is not None:
             raise MissingEvidence("no resident profile for recipe")
-        bound, mapped = self.windows[catalog.production.matches(q), q.kind == "attention"]
+        bound, mapped = self.windows[catalog.production.matches(q), q.kind]
+        if (
+            q.kind == "gemm"
+            and catalog.production.matches(q)
+            and q.precision == "bf16"
+            and q.device_scope == "device0"
+        ):
+            catalog.production.linear(q.workload, self.hw.sm_count // 2)
+            if catalog.select(q.workload, bound.doc, bound, index=bound.routes) == "library":
+                return self.bf16.latency(q.workload)
         inputs = templates([q], bound)
         calls, programs, _, _ = bind(inputs, self.hw, mapped, self.device, detail=False)
         return simulate(calls, programs, self.hw, mapped, solver="exact_fast", latency_only=True)

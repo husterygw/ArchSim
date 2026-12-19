@@ -16,7 +16,7 @@ from harness.validate.routes import TARGETS, path
 
 
 def test_offline_rebuild():
-    assert verify() == 31
+    assert verify() == 27
 
 
 def test_one_invocation_only():
@@ -47,7 +47,7 @@ def test_bound_profile_integrity(tmp_path):
 
 def test_suite_contract():
     suite = load(SUITE)
-    assert len(suite) == 346 and len({r["recipe"] for r in suite.values()}) == 50
+    assert len(suite) == 420 and len({r["recipe"] for r in suite.values()}) == 72
     for row in suite.values():
         assert set(row["targets"]) == set(TARGETS)
         assert path(row["profile"]).is_file()
@@ -80,7 +80,13 @@ def test_calibration_uses_only_measurement_inputs(tmp_path, monkeypatch):
     monkeypatch.setattr(builder, "PUBLISHED", tmp_path / "no-release")
     candidate = tmp_path / "candidate"
     hashes = builder.rebuild(candidate)
-    assert len(hashes) == 32
+    assert len(hashes) == 28 and Path("services.json") in hashes
+    assert {p.stem for p in hashes if p.parent == Path("moe")} == {
+        "fp8",
+        "fp8_block",
+        "nvfp4",
+        "mxfp4_mxfp8",
+    }
     assert inspect(candidate / "attention/layer.json")["schema"] == "b200.attention.families.1"
     with pytest.raises(ValueError, match="empty output"):
         builder.rebuild(candidate)
@@ -100,3 +106,35 @@ def test_measurement_panels_require_no_cuda():
     assert len(COHORTS) == 9
     assert all(panel(dtype, *modes) for dtype, modes in COHORTS)
     assert all(isinstance(shape, tuple) and min(shape) > 0 for shape in grid("token"))
+
+
+def test_profile_observation():
+    from harness.validate.reads import observed
+
+    profile = {"cost": {"a": 2.0, "b": [0.0, 1.0, 3.0]}, "unused": 4.0}
+    fields = [(k, None, None) for k in ("cost.a", "cost.b.0", "cost.b.1", "cost.b.2", "unused")]
+
+    def schedule(p):
+        rates = dict(p["cost"])
+        return rates["a"] + sum(rates["b"][1:]) + rates["b"][-1], None
+
+    time, seen = observed(profile, fields, schedule)
+    assert time == 9.0
+    assert seen == {"cost.a", "cost.b.1", "cost.b.2"}
+
+
+def test_published_parameter_counts():
+    import csv
+
+    suite = load(SUITE)
+    with Path("reports/cases.csv").open(encoding="utf-8-sig") as f:
+        rows = {r["case"]: r for r in csv.DictReader(f)}
+    assert rows.keys() == suite.keys()
+    for key, row in rows.items():
+        assert int(row["api_count"]) == suite[key]["api"]
+        assert int(row["read_slots"]) >= int(row["stage_slots"]) >= int(row["end_slots"])
+        assert int(row["end_slots"]) == suite[key]["end"]
+    with Path("reports/parameters.csv").open(encoding="utf-8-sig") as f:
+        probes = [r for r in csv.DictReader(f) if ":tile_setup." in r["profile_field"]]
+    assert len(probes) == 8
+    assert all(int(r["slot_end_cases"]) > 0 for r in probes)

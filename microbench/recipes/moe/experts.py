@@ -37,9 +37,9 @@ def checkpoint(model):
     return data["config"], data["source_sha256"]
 
 
-def make_config(config, ep, rank, backend="auto"):
+def make_config(config, ep, rank, backend="auto", transport="allgather_reducescatter", tp=1):
     parallel = FusedMoEParallelConfig(
-        tp_size=1,
+        tp_size=tp,
         tp_rank=0,
         pcp_size=1,
         pcp_rank=0,
@@ -48,15 +48,15 @@ def make_config(config, ep, rank, backend="auto"):
         ep_size=ep,
         ep_rank=rank,
         sp_size=1,
-        use_ep=True,
-        all2all_backend="allgather_reducescatter",
+        use_ep=ep > 1,
+        all2all_backend=transport,
         enable_eplb=False,
     )
     return FusedMoEConfig(
         num_experts=config["n_routed_experts"],
         experts_per_token=config["num_experts_per_tok"],
         hidden_dim=config["hidden_size"],
-        intermediate_size=config["moe_intermediate_size"],
+        intermediate_size=config["moe_intermediate_size"] * tp,
         num_local_experts=config["n_routed_experts"] // ep,
         num_logical_experts=config["n_routed_experts"],
         in_dtype=torch.bfloat16,
@@ -68,11 +68,11 @@ def make_config(config, ep, rank, backend="auto"):
     )
 
 
-def audit(model, ep, rank=0, geometry=None):
+def audit(model, ep, rank=0, geometry=None, transport="allgather_reducescatter", tp=1):
     config, digest = checkpoint(model)
     if geometry is not None:
         config.update(hidden_size=geometry[0], moe_intermediate_size=geometry[1])
-    moe = make_config(config, ep, rank)
+    moe = make_config(config, ep, rank, transport=transport, tp=tp)
     current = get_current_vllm_config_or_none()
     runtime = copy(current) if current is not None else VllmConfig()
     runtime.model_config = SimpleNamespace(hf_config=SimpleNamespace(**config))

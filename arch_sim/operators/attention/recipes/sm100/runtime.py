@@ -33,15 +33,20 @@ def matches(q):
         q.kind == "attention"
         and isinstance(q.workload, dict)
         and q.workload.get("execution") == "vllm_worker"
-        and q.workload.get("family") in ("dense", "mla")
+        and q.workload.get("family") in ("dense", "mla", "msa", "dsa")
     )
 
 
 def allocations(q, g, *, size_only=False):
     info = g.info
-    dense = q.workload["family"] == "dense"
+    msa = q.workload["family"] == "msa"
+    dense = q.workload["family"] in ("dense", "msa")
     b, t, size = info["batch"], info["query"], info["page_size"]
-    width = 2048 if dense else 576
+    h = info.get("q_heads", 32 if dense else 128)
+    v = info.get("kv_heads", 8)
+    dim = info.get("head_dim", 128)
+    m = info.get("tokens", b * t)
+    width = 2 * v * dim if dense else 576
     low = info["kv_dtype"] == "fp8"
     tensors = []
     total = 0
@@ -59,7 +64,7 @@ def allocations(q, g, *, size_only=False):
 
     writing = q.boundary in ("kv_update", "module")
     shape = (info["unique_pages"], size, width)
-    physical = (shape[0], 2, 8, 16, 128) if dense else shape
+    physical = (shape[0], v, size, 2 * dim) if msa else (shape[0], 2, v, size, dim) if dense else shape
     refs = (add("kv_scale", (2 if dense else 1,), "fp32"),) if low else ()
     kv = add(
         "kv",
@@ -67,19 +72,31 @@ def allocations(q, g, *, size_only=False):
         "e4m3" if low else "bf16",
         physical,
         refs,
-        "HND" if dense else "latent_p32",
+        "M3_HND" if msa else "HND" if dense else "latent_p" + str(size),
         int(not writing),
     )
+    if msa or q.workload["family"] == "dsa":
+        if q.boundary != "core":
+            add(
+                "index_cache", (shape[0], size, 1, 128), "bf16" if msa else "e4m3", version=int(not writing)
+            )
+            if not msa:
+                add("index_scale", (shape[0], size), "fp32")
+        if info.get("score_bytes"):
+            add("scores", (info["score_bytes"] // 4,), "fp32")
+        add("indices", (m, v if msa else 1, info.get("topk", 16 if msa else 2048)), "int32")
     add("pages", (b, g.pages_per_request), "int32")
-    if q.boundary == "module":
-        add("hidden", (b * t, 7168))
-        add("output", (b * t, 7168))
+    if q.boundary == "indexer":
+        add("index_query", (m, v if msa else 64, 128))
+    elif q.boundary == "module":
+        add("hidden", (m, 6144 if msa else 7168))
+        add("output", (m, 6144 if msa else 7168))
     elif writing:
-        add("append", (b * t, width))
+        add("append", (m, width))
     else:
-        query = 128 if dense else 576 if t == 1 else 192
-        add("query", (b * t, 32 if dense else 128, query), "e4m3" if low and dense else "bf16")
-        add("output", (b * t, 32 if dense else 128, 512 if not dense and t == 1 else 128))
+        query = dim if dense else 576 if g.phase == "decode" else 192
+        add("query", (m, h, query), "e4m3" if low and dense else "bf16")
+        add("output", (m, h, dim if dense else 512 if g.phase == "decode" else 128))
     for s in g.stages:
         if "mnk" not in s:
             continue
@@ -100,7 +117,7 @@ def allocations(q, g, *, size_only=False):
         )
     if any(s["kind"] == "kv_expand" for s in g.stages):
         add("kv_weight", (32768, 512))
-    workspace = info.get("launch", {}).get("partial_workspace_reserved_bytes")
+    workspace = info.get("partial_bytes") or info.get("launch", {}).get("partial_workspace_reserved_bytes")
     if workspace:
         add("partial_workspace", (workspace,), "uint8")
     if info.get("chunks") and q.boundary == "forward_mha":
@@ -148,7 +165,7 @@ def build(q, hw, p, recipe=None, mode="native"):
         rid,
         q.boundary,
         tensors=ts,
-        initial_state=(kv,),
+        initial_state=(kv,) + tuple(t.ref for t in ts if t.ref.tensor_id == "index_cache"),
         accounting=accounting(g, ts),
         provider=TaskProviderSpec("native.attention.worker", args),
         workload_hash=digest(q),
@@ -160,19 +177,22 @@ def build(q, hw, p, recipe=None, mode="native"):
     return validate(plan), g
 
 
-def graph(boundary, kv, g):
+def graph(boundary, refs, g):
+    if isinstance(refs, TensorRef):
+        refs = (refs,)
     raw = g.nodes()
     nodes = []
     ops = {}
     remap = {}
 
     def state(action, ref):
-        key = "kv." + action
+        key = ref.tensor_id + "." + action
         ops[key] = (action, ref)
         nodes.append((key, 0.0, (len(nodes) - 1,) if nodes else ()))
 
-    if kv.version:
-        state("read", kv)
+    for ref in refs:
+        if ref.version:
+            state("read", ref)
     for i, (key, ns, parents) in enumerate(raw):
         deps = tuple(remap[j] for j in parents)
         if not parents and nodes:
@@ -182,11 +202,12 @@ def graph(boundary, kv, g):
             ns = 0.0
         nodes.append((key, ns, deps))
         if key.endswith(".kv_update"):
-            published = replace(kv, version=1)
-            state("publish", published)
-            state("commit", published)
-            if boundary == "module" and g.phase == "decode":
-                state("read", published)
+            for ref in refs:
+                published = replace(ref, version=1)
+                state("publish", published)
+                state("commit", published)
+                if boundary == "module" and (g.phase == "decode" or g.info.get("generalized")):
+                    state("read", published)
         remap[i] = len(nodes) - 1
     return nodes, ops
 
@@ -213,7 +234,7 @@ def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
     tensors, _ = allocations(q, g)
     if sum(t.storage_bytes for t in tensors) > device["memory_capacity_bytes"]:
         raise Unsupported("allocation exceeds capacity")
-    nodes, ops = graph(plan.boundary, plan.initial_state[0], g)
+    nodes, ops = graph(plan.boundary, plan.initial_state, g)
     if solver == "reference" or trace == "full":
         result = reference(nodes, hw, plan, trace, call, "attention", ops)
         us = result["latency_us"]
@@ -272,7 +293,7 @@ def estimate(q, p, plan, g, device, solver, trace, sensitivity, call="call"):
         "counterfactuals": cf or None,
         "evidence": list(plan.evidence),
         "assumptions": [
-            "uniform TP1 worker",
+            "single rank, local heads after sharding, no collectives",
             "explicit cache assumption per isolated call",
             "stage bytes are modeled payloads, not hardware counters",
         ],
@@ -331,6 +352,8 @@ def parameters(q, p, d, g):
         if g.phase == "decode"
         else ["expanded", "projection", "memory"]
     )
+    if g.info.get("generalized"):
+        keys = ["projection", "module", "expanded", "tile_setup"]
     if "paged" in keys:
         keys.remove("paged")
     mutable = {k: deepcopy(p[k]) for k in keys}

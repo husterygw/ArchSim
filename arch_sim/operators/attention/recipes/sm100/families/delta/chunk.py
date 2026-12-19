@@ -289,7 +289,7 @@ def predict(spec, hw, *, trace=False):
     tensor = ratio("dense_bf16_flops_s") * sm / src["sm"]
     rates = {
         "hbm": stream_rate(hw, "hbm", 16384, src["sm"]) / ratio("dram_bytes_s"),
-        "l2": stream_rate(hw, "l2", 16384, src["sm"]) / ratio("scalar_flops_s"),
+        "l2": stream_rate(hw, "l2", 16384, src["sm"]) * dst["l2_ratio"],
     }
     params = {f"hbm.16384.{src['sm']}", f"l2.16384.{src['sm']}"}
     aux = set()

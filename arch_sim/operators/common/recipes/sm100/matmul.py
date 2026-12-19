@@ -163,14 +163,16 @@ class ProductionMatrix:
 
     stage: str
     k: int
+    height: int = 8
+    depth: int = 6
 
     def operands(self, tile):
         expert, row, col, m, n = tile
         width = 2 * self.k
         if self.stage == "w2":
-            # The fused W13 produces 128-column strips. W2 consumes each once per N tile.
-            for step in range(self.k // 128):
-                yield ("fused", "x", expert, row, step), m * 256
+            # One key per fused W13 output strip, shared by the two SMs of a pair.
+            for step in range(self.k // n):
+                yield ("fused", "x", expert, row, step), m * n * 2
         else:
             yield (self.stage, "a", expert, row), m * width
         yield (self.stage, "b", expert, col), n * width * (2 if self.stage == "w13" else 1)
@@ -189,11 +191,11 @@ class ProductionMatrix:
         steps = (self.k + bk - 1) // bk
         if linear and "ring" in s.protocols:
             return (yield from dual(port, t, tile, steps, self.k, ready, miss))
-        flops = 2 * (256 * 256 if linear else 8 * 128 * (2 if gate else 1)) * steps * bk
+        flops = 2 * (256 * 256 if linear else self.height * 128 * (2 if gate else 1)) * steps * bk
         # Independent latency for the first packet. Stream completion gates retirement.
         start = port.phase("copy", t, s["ready_ns"] + miss * s["miss_ns"])
-        # A finite six-slot pipeline cannot consume more than six K packets per return latency.
-        ready = max(ready, t + ((steps + 5) // 6) * (start - t))
+        # The ring depth bounds the number of outstanding K packets.
+        ready = max(ready, t + ((steps + self.depth - 1) // self.depth) * (start - t))
         elapsed = flops / s["tensor_flops_ns"] / (2 if linear else 1)
         end = port.phase("tensor", start, elapsed)
         if linear:

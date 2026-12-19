@@ -36,6 +36,7 @@ def select(
     ep=1,
     dp=1,
     allow_vllm_cutlass=False,
+    transport="allgather_reducescatter",
 ):
     if experts % ep or (ep > 1 and tp > 1):
         raise ValueError("fixture requires divisible expert count and either TP or EP")
@@ -50,7 +51,7 @@ def select(
         ep_rank=0,
         sp_size=1,
         use_ep=ep > 1,
-        all2all_backend="allgather_reducescatter",
+        all2all_backend=transport,
         enable_eplb=False,
     )
     config = FusedMoEConfig(
@@ -101,11 +102,13 @@ def select(
     return config, backend, experts_class, route
 
 
-def prepare(dtype, w13, w2, top_k, *, allow_vllm_cutlass=False, disposable=False, ep=1, storage=None):
+def prepare(
+    dtype, w13, w2, top_k, *, allow_vllm_cutlass=False, disposable=False, ep=1, tp=1, dp=1, storage=None
+):
 
     e, h, i = w2.shape
     config, backend, experts_class, route = select(
-        dtype, h, i, e * ep, top_k, ep=ep, allow_vllm_cutlass=allow_vllm_cutlass
+        dtype, h, i * tp, e * ep, top_k, ep=ep, tp=tp, dp=dp, allow_vllm_cutlass=allow_vllm_cutlass
     )
     layer = torch.nn.Module()
     layer.moe_config = config
@@ -148,7 +151,9 @@ def prepare(dtype, w13, w2, top_k, *, allow_vllm_cutlass=False, disposable=False
             backend, layer, a, wa, s2a, sa, b, wb, s2b, sb, True
         )
         q = nvfp4.make_nvfp4_moe_quant_config(backend, wa, wb, s2a, s2b, sa, sb)
-        kernel = nvfp4.make_nvfp4_moe_kernel(q, config, experts_class, backend)
+        # Exercise the selected local expert without instantiating an EP process group.
+        kernel = None if dp > 1 else nvfp4.make_nvfp4_moe_kernel(q, config, experts_class, backend)
+        experts = experts_class(config, q) if kernel is None else kernel.fused_experts
         for name, value in {
             "w13_weight_scale_2": s2a,
             "w2_weight_scale_2": s2b,
@@ -156,7 +161,7 @@ def prepare(dtype, w13, w2, top_k, *, allow_vllm_cutlass=False, disposable=False
             "w2_input_scale": sb,
         }.items():
             layer.register_parameter(name, torch.nn.Parameter(value, requires_grad=False))
-        kernel.fused_experts.process_weights_after_loading(layer)
+        experts.process_weights_after_loading(layer)
     else:
         block = dtype == "fp8_block"
         block_shape = [128, 128] if block else None
@@ -181,7 +186,9 @@ def prepare(dtype, w13, w2, top_k, *, allow_vllm_cutlass=False, disposable=False
     route["boundary"] = (
         "prepared_router_logits_to_combined_tokens" if monolithic else "prepared_routing_to_combined_tokens"
     )
-    route["prepare_finalize_class"] = type(kernel.impl.prepare_finalize).__name__
+    route["prepare_finalize_class"] = (
+        type(kernel.impl.prepare_finalize).__name__ if kernel else "local_nvfp4"
+    )
 
     def bind(x, ids=None, router=None, logits=None):
         kwargs = {
@@ -198,6 +205,37 @@ def prepare(dtype, w13, w2, top_k, *, allow_vllm_cutlass=False, disposable=False
                 logits = torch.full((x.size(0), e * ep), -80, device=x.device, dtype=torch.float32)
                 logits.scatter_(1, ids.long(), 0.0)
             return lambda: kernel.apply_monolithic(**kwargs, router_logits=logits, routing_sink=None)
+        if dtype == "nvfp4" and dp > 1:
+            from vllm.model_executor.layers.fused_moe.prepare_finalize.naive_dp_ep import (
+                _quantize_and_setup_dispatch,
+                _unwrap_scale_and_prepare_for_moe,
+            )
+
+            def local():
+                xq, scales, _ = _quantize_and_setup_dispatch(x, q)
+                sf = _unwrap_scale_and_prepare_for_moe(scales, q)
+                out = torch.empty_like(x)
+                empty = torch.empty(0, device=x.device)
+                experts.apply(
+                    out,
+                    xq,
+                    a,
+                    b,
+                    router,
+                    ids,
+                    config.activation,
+                    e * ep,
+                    None,
+                    sf,
+                    None,
+                    empty,
+                    empty,
+                    None,
+                    False,
+                )
+                return out
+
+            return local
         if logits is not None and ids is None:
             from vllm.model_executor.layers.fused_moe.router.fused_topk_router import fused_topk
 

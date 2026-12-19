@@ -1,5 +1,5 @@
 {
-  "catalog": "1dc5d6ff6a988c68075f39da779a4b716cbd07d61d327bf31bffc724e0f744dd",
+  "catalog": "b89783eee3e5b54ac8777017d851169740be94d50ba575c04e68ae658279c1c1",
   "device": {
     "architecture_id": "sm100",
     "capabilities": [
@@ -76,7 +76,23 @@
       512
     ]
   },
-  "infer": true,
+  "linear_services": {
+    "cold": 0.8008517450556025,
+    "drain": 0.5100000125804687,
+    "hbm": 7423774.051191527,
+    "hbm_one": 52910.41915719158,
+    "issue": 0.07342500612199995,
+    "l2": 20037058.961925805,
+    "launch": 0.961999990977,
+    "overlap": 0.8669642503772258,
+    "packet": 57732.4915577742,
+    "ready": 0.385625,
+    "reduce_launch": 1.39999995008,
+    "reduce_rate": 7775335.463566404,
+    "tc1": 2018018554.7634807,
+    "tc2": 1896061414.0380108,
+    "tmem": 0.24175000000000002
+  },
   "params": {
     "alu_ns": 0.004699706268310545,
     "combine_setup": 6305.000000000177,
@@ -102,7 +118,7 @@
     "tensor_flops_ns": 12811.2257705271
   },
   "peak_bf16_flops_ns_per_sm": 15202.702702702703,
-  "profile_id": "73d1705cc73d567754aadf439e41e4afe3595dc0f11160a3cbc16d36121bff3b",
+  "profile_id": "5f90444634bcad1277d3b17cccfe29df57bc4976c7713ede7104723623858f8a",
   "protocols": [
     "burst",
     "ring",

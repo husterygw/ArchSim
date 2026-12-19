@@ -2,22 +2,14 @@
   "aux": {
     "overlap": 0.25558105794171015
   },
-  "bandwidth": {
-    "hbm": [
-      8320110.807051969,
-      9482209.24943147
-    ],
-    "l2": [
-      8914219.802392585,
-      19077992.318011664
-    ]
-  },
   "bindings": {
     "aux.per_sm_us": "auxiliary.per_sm_us",
     "aux.rates_per_sm": "auxiliary.rates_per_sm",
     "aux.scope": "auxiliary.scope",
     "aux.setup_us": "auxiliary.setup_us",
-    "aux.stream_factor": "auxiliary.stream_factor"
+    "bandwidth": "expert_memory.bandwidth",
+    "mma_ns": "expert_mma",
+    "ready": "expert_memory.ready"
   },
   "catalog": {
     "routing": [
@@ -57,7 +49,6 @@
       "moe::dev::finalize::finalizeKernelVecLoad"
     ]
   },
-  "dispatch_hash": "dc0bd8f87a4d73a081410b58f479072e0a9524d292ad833f23e54533e1d6971c",
   "drain": 8.138020833333333e-05,
   "mask_us": 0.006660846290809154,
   "peak": {
@@ -65,18 +56,13 @@
     "b300": 4500000000000000.0
   },
   "precision": "mxfp4_mxfp8",
-  "profile_id": "ba401890f76d679d400d9fb8ac3456332ff5e7ccace1a4c3fb392e6d52004b4b",
+  "profile_id": "9cb0f64e0b37100ecda932856700bb2d2eb612ca01efa0c6baa9a1eb6c28a7f5",
   "protocol": "cuda_graph",
-  "ready": {
-    "ready": [
-      0.5400838971651054,
-      1.1216262729882795
-    ]
-  },
   "schema": "b200.moe.low.1",
   "sources": {
-    "auxiliary": "af520466e566c67671e5b5b3a6af5d088020b6feac65b7d99dbde6c06a160b0e",
+    "auxiliary": "c7031bc6f7ead54e29fe91165a89ae2c6ea2e25acc302b60a18f4b71c2a26ac0",
     "flow": "2097cc07fe6a8c4ba10043443afa51af352c6bc27c3788b2836c993fbbe161ec",
+    "mma": "5c0dff680ba7644d42c7fe9c8cce0eb37b2483cec78931d1ea1dc2d47af0503c",
     "moe": "ff0792b766dd6f149b13488c6ecf032db140646b",
     "mx": "ad7d70a69264835147f4dc2cc95039ff204831b54161a06b61727541b03f0569",
     "peaks": "f2ada8b2b6e2c587b21cf2b48f2a843c173aa46cb02c1669f1a01d2d5e9e78cd",

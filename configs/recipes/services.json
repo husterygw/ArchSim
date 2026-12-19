@@ -12,20 +12,26 @@
   "auxiliary": {
     "protocol": "SM100 MoE, MX has distinct overlap",
     "reference_hbm_bytes_us": 7700000.0,
-    "scaling": "scalar per SM and retained protocol",
+    "scaling": "scalar and SFU per SM, retained launch protocol",
     "scope": "rank-local",
     "units": {
-      "overlap,stream_factor": "ratio",
+      "overlap": "ratio",
       "per_sm_us": "us",
       "rates_per_sm": "op/us/SM",
       "setup_us": "us"
     }
   },
-  "expert_hbm": {
-    "protocol": "Block FP8 and NVFP4 matched 1x/3x pressure",
-    "scaling": "HBM ratio",
+  "expert_memory": {
+    "protocol": "SM100 TMA hot and streaming, 1x/3x pressure",
+    "scaling": "Device L2/HBM with per-SM copy injection",
     "scope": "device",
-    "units": "B/us"
+    "units": {"bandwidth":"B/us","ready":"us"}
+  },
+  "expert_mma": {
+    "protocol": "SM100 1-CTA K-major independent and dependent tcgen05 bursts",
+    "scaling": "per-SM issue and copy",
+    "scope": "SM",
+    "units": "ns"
   },
   "linear": {
     "protocol": "production BF16 B/ns converted once",

@@ -21,13 +21,17 @@ class Stage:
     scheduling: str = ""
     fused_activation: bool = False
     instruction: tuple[int, int, int] | None = None
+    routed: bool = False
+    dual_scale_tma: bool = False
+    split_k: bool = False
 
 
 INSTRUCTION = re.compile(r"_m(\d+)x(\d+)x(\d+)_c")
 LOCAL_EXPERT_BOUNDARY = "prepared_mxfp8_to_local_combined_tokens"
+ROUTED_BOUNDARY = "prepared_routing_to_combined_tokens"
 BOUNDARIES = {
     "prepared_router_logits_to_combined_tokens",
-    "prepared_routing_to_combined_tokens",
+    ROUTED_BOUNDARY,
     LOCAL_EXPERT_BOUNDARY,
 }
 
@@ -69,6 +73,9 @@ def lower_kernels(names, boundary):
                     scheduling,
                     "swiglu" in lower,
                     tuple(map(int, instruction.groups())),
+                    "_rgTma_" in symbol,
+                    "_tma_tmaSf_" in symbol,
+                    f"_splitK{c2}_" in symbol,
                 )
             )
             continue

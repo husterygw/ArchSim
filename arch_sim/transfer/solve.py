@@ -162,7 +162,9 @@ def compute(inputs, source, spec, factor=1.0, sensitivity=False, solver="referen
         spec,
         factor,
         required=inputs[0][1].required_capabilities,
+        gemm=inputs[0][0].kind == "gemm",
         attention=inputs[0][0].kind == "attention",
+        moe=inputs[0][0].kind == "moe",
     )
     calls, programs, plans, allocated = bind(inputs, hw, doc, spec)
     r = simulate(calls, programs, hw, doc, solver=solver)
@@ -243,11 +245,16 @@ def predict_target(spec, *, source_profile, target, scenario=False, sensitivity=
         ):
             raise Unsupported("workload and source profile belong to different kernel families")
         inputs = templates(items, source_profile)
+        template = inputs[0][1]
+        if template.recipe_id == recipes().bf16.RECIPE:
+            return recipes().bf16.transfer(
+                template, source, source_profile, device, notes, solver, sensitivity
+            )
         if recipes().production.matches(inputs[0][0]) and target != DEFAULT_DEVICE:
             notes.append(
                 "two-SM cluster support assumed"
                 if inputs[0][0].kind != "moe"
-                else "source routing histogram and worker signature assumed"
+                else "source routing histogram retained, target dispatch not measured"
             )
         r = compute(inputs, source, device, sensitivity=sensitivity, solver=solver)
         time = duration(r)

@@ -1,0 +1,124 @@
+{
+  "vllm": "0.32.0",
+  "flashinfer": "0.7.0.post1",
+  "geometry": {
+    "hidden_size": 6144,
+    "inter_size": 2560,
+    "num_experts": 160,
+    "global_num_experts": 160,
+    "topk": 8
+  },
+  "minimum": 512,
+  "buckets": [
+    [
+      512,
+      0
+    ],
+    [
+      768,
+      1
+    ],
+    [
+      1024,
+      2
+    ],
+    [
+      1280,
+      3
+    ],
+    [
+      1536,
+      3
+    ],
+    [
+      1792,
+      4
+    ],
+    [
+      2048,
+      2
+    ],
+    [
+      2560,
+      2
+    ],
+    [
+      3072,
+      5
+    ],
+    [
+      3584,
+      6
+    ],
+    [
+      4096,
+      5
+    ],
+    [
+      8192,
+      5
+    ],
+    [
+      16384,
+      5
+    ]
+  ],
+  "sequences": [
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x32x512u2_s4_et128x32_m128x32x64_c1x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_bN_ldgsts_ldgstsSf_rgTma_clmp_swiGlu_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16_t128x32x512_s4_et128x32_m256x32x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ],
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x128x512u2_s3x3x3x3x1x3_et128x32_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_fCp_bN_ldgsts_ldgstsSf_rgTma_clmp_swiGlu_lbW4_lsfbW4_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16_t128x128x256_s6_et128x128_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ],
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x128x512_s3x3x3x3x1x3_et128x32_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_fCp_bN_ldgsts_ldgstsSf_rgTma_clmp_swiGlu_lbW4_lsfbW4_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16_t128x128x256u2_s6_et128x128_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ],
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x128x512u2_s3x3x3x3x1x3_et128x32_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_fCp_bN_ldgsts_ldgstsSf_rgTma_clmp_swiGlu_lbW4_lsfbW4_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16_t128x128x256u2_s6_et128x128_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ],
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x128x512_s3x3x3x3x1x3_et128x32_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_fCp_bN_ldgsts_ldgstsSf_rgTma_clmp_swiGlu_lbW4_lsfbW4_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16tokFp32_t128x128x256u2_s6_et128x128_m256x128x64_c2x1x1_rM_TN_transOut_schPd2x1x2x3_biasFp32M_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ],
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x256x256_s4x4x4x4x1x4_et128x64_m256x256x64_c2x1x1_rM_TN_transOut_schPdx3_biasFp32M_eW8_fCp_tmOv_bN_tma_ldgSf_rgTma_clmp_swiGlu_lbW8_lsfbW4_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16_t128x256x256_s5x5x5x5x1x1_et128x64_m256x256x64_c2x1x1_rM_TN_transOut_schPdx3_biasFp32M_fCp_tmOv_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ],
+    [
+      "vllm::cvt_fp16_to_fp4_sf_major",
+      "moe::dev::routing::routingCustom::routingIndicesHistogramScoresKernel",
+      "moe::dev::routing::routingIndicesCoopKernel",
+      "bmm_E2m1_E2m1E2m1_Fp32_Ab16_Bb16_Cb16_t128x256x256_s4x4x4x4x1x4_et128x64_m256x256x64_c2x1x1_rM_TN_transOut_schPdx3_biasFp32M_eW8_fCp_tmOv_bN_tma_ldgSf_rgTma_clmp_swiGlu_lbW8_lsfbW4_dynB_sm100f",
+      "bmm_Bfloat16_E2m1E2m1_Fp32_Ab16_Bb16tokFp32_t128x256x256_s5x5x5x5x1x1_et128x64_m256x256x64_c2x1x1_rM_TN_transOut_schPdx3_biasFp32M_fCp_tmOv_bN_rgTma_clmp_dynB_sm100f",
+      "moe::dev::finalize::finalizeKernelVecLoad"
+    ]
+  ]
+}

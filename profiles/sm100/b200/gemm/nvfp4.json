@@ -1,10 +1,17 @@
 {
   "bindings": {
     "hbm": "linear.hbm",
-    "l2_bw": "linear.l2_bw"
+    "l2_bw": "linear.l2_bw",
+    "projection.hbm_one": "projection.hbm_one",
+    "projection.l2_one": "projection.l2_one",
+    "projection.nvfp4": "projection.nvfp4",
+    "projection.nvfp4_fill": "projection.nvfp4_fill",
+    "projection.nvfp4_step": "projection.nvfp4_step"
   },
+  "miss_ns": 415.2267450556025,
   "precision": "nvfp4",
-  "profile_id": "a31dc5763bd969a0255e200249feb27cd1bd7f90607fe13768eeb1cd5a434911",
+  "profile_id": "d8dfe5b3adba50e1b7b0ddb0044a5156757f99190489a6d9197dc4b5f2c30601",
+  "projection": {},
   "protocol": "six_weight_graph",
   "rates": {
     "b200": 9000000000000000.0,
@@ -17,14 +24,6 @@
     "copy": [
       2.928881352432678,
       1.2549683337344406
-    ],
-    "core": [
-      2.5190476190476185,
-      0.477225,
-      0.17341700000000002,
-      0.05158843174026863,
-      0.06971602310496562,
-      0.13124223272212335
     ],
     "pad": [
       3.9655391158832347,
@@ -39,7 +38,7 @@
   },
   "sms": 148,
   "sources": {
-    "bandwidth": "73d1705cc73d567754aadf439e41e4afe3595dc0f11160a3cbc16d36121bff3b",
+    "bandwidth": "5f90444634bcad1277d3b17cccfe29df57bc4976c7713ede7104723623858f8a",
     "probes": {
       "nvfp4.jsonl": "24b29ef5815ab806b747265c4d67f6e0eb182fa411de250629ff811135b092f9"
     },

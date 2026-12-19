@@ -18,7 +18,7 @@ def activation(profile, g, supply, used):
     def emit(role, blocks, threads, traffic, base, extra):
         bounds = {
             "issue": (base + extra) / c,
-            "l2": traffic / (profile["l2_bw"] * (sm / profile["sms"]) * c),
+            "l2": traffic / (profile["l2_bw"] * supply["l2_rate"]),
             "hbm": traffic / (supply["aux_hbm"] * supply["hbm"])
             if 3 * elements + 4 * groups > supply["l2"]
             else 0.0,

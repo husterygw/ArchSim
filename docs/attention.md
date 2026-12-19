@@ -9,11 +9,60 @@
 | forward_mha | 对应 worker 的 MHA 前向子路径 |
 | module | 对应模块配方定义的投影、准备、注意力、输出和状态更新 |
 
-仅比较相同边界。投影融合、重叠和缓存状态会影响总时间。MLA 使用压缩历史或者展开后的临时数据，分别计算读取、重排、投影、核心和归并。投影几何由 [GEMM 投影配方](../arch_sim/operators/gemm/recipes/sm100/projection.py)提供。Dense 与 MLA worker 使用 `attention/production.json`。BF16 DSA 稀疏核心通过 `common/production.json` 读取实际索引和页布局。
+仅比较相同边界。投影融合、重叠和缓存状态会影响总时间。MLA 使用压缩历史或者展开后的临时数据，分别计算读取、重排、投影、核心和归并。投影几何由 [GEMM 投影配方](../arch_sim/operators/gemm/recipes/sm100/projection.py)提供。Dense、MLA、DSA 与 MSA 的 vLLM Worker 使用 `attention/production.json`。显式指定 selected_ids 和页表的 BF16 DSA 预备核心通过 `common/production.json` 读取实际索引和页布局。
 
 DeepSeek V4、V4.1、GDN 与 KDA 使用 `attention/layer.json`，它通过摘要绑定同目录的 `families.json`。V4 模块按图批量计算辅助投影、窗口更新和反向 RoPE，CSA 还计算主分支、索引分支、压缩发布和资源等待的关键路径。V4.1 使用自身的执行配方。Delta 路径单独处理状态读写、chunk 和推测长度。对推测结果的提交由 `commit_speculative` 处理。
 
 [实测报告](../reports/accuracy.md)中 worker 的原始模块集和分支验证集分别统计。[低精度 MLA 整层报告](../reports/mla_prefill.md)另外核对 1965 MHz 复测、新形状和分阶段偏差。
+
+## 从形状到耗时
+
+先把输入换成单个 rank 的本地头数。给定一条请求的历史长度 P 和本次查询长度 Q，第 j 个新 token（从 1 开始）最多能看到 P+j 个位置。先按请求计算可见对数和页数，再把同长度请求作为一组计算。窗口、索引和尾块分别限制有效工作量。启动网格仍需覆盖取整后的 tile，因而有效 token 数相同的批次可能有不同耗时。
+
+默认按实际 Worker 的执行条件分派。Dense 和 MLA 在已有捕获范围内复用验证过的调度，范围外按头维、页大小、精度、批量和阶段选择可用实现。通用路径的诊断结果会标记外推。下表给出主要区别。
+
+| 系列 | 影响耗时的执行过程 |
+|---|---|
+| MHA、GQA、MQA | Q 头数决定计算量，共享 KV 的头数决定数据复用。按 head_dim、窗口和分页布局选择 FlashInfer 或 FlashAttention，拆分 KV 时另计归并。 |
+| MLA | Decode 可在压缩空间计算，Prefill 可展开 KV。投影、重排、分块读写和输出归并由实际路径决定。 |
+| DSA | 按 token 做稀疏选择，分开计算打分、Top-K、索引转换和 FlashMLA 或 FlashInfer 的稀疏核心。满足密集回退条件时跳过稀疏打分。 |
+| MiniMax M3 MSA | 按 128 个 token 一块选择历史，默认保留最多 16 块，包含当前块。单独计算索引缓存、块选择和稀疏 GQA。 |
+| V4、V4.1 | 分开处理原始窗口、压缩记录、选择、投影及发布依赖。V4 的压缩比 0、4、128 分别对应 SWA、CSA、HCA。 |
+| GDN、KDA | 从本地头数、阶段和推测长度推导 chunk 或递推工作量，并对状态读取、写回和提交分别计费。 |
+
+### MiniMax M3
+
+输入投影同时产生主路径与索引路径的数据。融合准备后写入 KV 和索引缓存，计算索引得分，再执行块 Top-K。Decode 打分沿历史切为 256 份，按可用 SM 计算波次数。稀疏核心用 Triton split-K 和归并。Prefill 则构造从 KV 块到查询的反向 CSR 索引，调用 SM100 稀疏核心和归并。最后进行输出投影。两种缓存随执行完成一起发布。只算核心时，不能再把索引器或投影算进去。
+
+显式传入 `indices` 时，MSA 的每个元素是逻辑块号，DSA 则是 token 位置。每行必须满足因果关系、数量和去重约束。省略时按可见长度、Top-K 上限和连续页复用估算，离散访问和末块利用率可能有偏差。整层输入示例见 [msa_module.json](../configs/workloads/msa_module.json)。
+
+### 校准与迁移
+
+投影复用 GEMM 服务。其余阶段从读写字节数、运算量、分块和分波推导资源需求，按阶段依赖叠加启动、流水线与归并。B200 固化配置新增 8 个独立微基准值，覆盖宽头首块、分割归并、MSA 反向索引、稀疏首块、归并和打分波次。它们按执行路径使用。目标设备按计算、缓存、带宽、时钟与 SM 数重新计算供给，容量不足会拒绝预测。没有使用验证集的端到端耗时生成这些值。
+
+[本地分系列验收](../reports/attention_series.md)区分独立确认、未捕获步骤和历史回放。[跨设备归档回放](../reports/attention_shapes.md)记录真实输入的覆盖缺口和归档误差。V4 未验证的 HCA 缓存发布、V4 上下文整层、V4.1 在 DV 上的未验证路径仍受限。GDN、KDA 的独立卷积没有并入状态算子。
+
+### 复现
+
+在仓库根目录运行下面的命令即可从已保留的证据重建报告。校准校验与这两份报告彼此独立。
+
+```bash
+python -m harness.calibrate
+python -m harness.validate.attention_series
+python -m harness.validate.attention_inventory
+```
+
+重新采集时需本地 B200 和 vLLM 0.32.0。以下示例使用空闲的 GPU 2，时钟监视器只记录频率。每条形状包含批量和提示长度，Worker 各执行一次 Prefill 与 Decode，预热后采集三轮。
+
+```bash
+D=$(mktemp -d)
+echo '[[2,4096],[4,1024]]' > "$D/shapes.json"
+python -m microbench.common.clocks 2 "$D/m3.clock" -- python -m microbench.recipes.attention.series_worker msa bf16 64 4 128 "$D/m3.jsonl" --proj fp8_block --shapes "$D/shapes.json"
+python -m microbench.recipes.attention.series_evidence "$D/check.json.gz" "$D/m3.jsonl" --heldout
+python -m microbench.common.clocks 2 "$D/tile.clock" -- python -m microbench.recipes.attention.first_tile "$D/tile.json"
+```
+
+仅在更新校准源时运行 `python -m microbench.recipes.attention.first_tile "$D/tile.json" "$D/tile.clock"`，它会覆盖 `data/raw/b200/attention/first_tile.json.gz`。再用 `python -m harness.calibrate --out "$D/profile"` 重建。验证文件位于 `data/raw/b200/validation/attention_*.json.gz`。只有重新导入归档时才需要相邻的 ops_simu、aiconfigurator 数据和 DuckDB，入口为 `python -m microbench.recipes.attention.inventory`。
 
 ## 低精度 MLA prefill
 

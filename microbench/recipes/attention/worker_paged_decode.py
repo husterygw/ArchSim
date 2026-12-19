@@ -335,8 +335,9 @@ def dense(case, cache_state, *, launch_details=False):
     g, k, page = case["kv_heads"], p + q, 16
     pages = (k + page - 1) // page
     dtype = torch.float8_e4m3fn if case["cache"] == "fp8" else torch.bfloat16
-    query = torch.randn((b * q, 32, 128), dtype=torch.bfloat16, device="cuda").to(dtype)
-    kv = torch.full((b * pages, 2, g, page, 128), 0.125, dtype=dtype, device="cuda")
+    h, dim = case.get("heads", 32), case.get("dim", 128)
+    query = torch.randn((b * q, h, dim), dtype=torch.bfloat16, device="cuda").to(dtype)
+    kv = torch.full((b * pages, 2, g, page, dim), 0.125, dtype=dtype, device="cuda")
     table = torch.randperm(b * pages, dtype=torch.int32, device="cuda").view(b, pages)
     lengths = torch.full((b,), k, dtype=torch.int32, device="cuda")
     workspace = torch.zeros(128 << 20, dtype=torch.uint8, device="cuda")
@@ -347,7 +348,7 @@ def dense(case, cache_state, *, launch_details=False):
         "workspace_buffer": workspace,
         "block_tables": table,
         "seq_lens": lengths,
-        "bmm1_scale": 128**-0.5,
+        "bmm1_scale": dim**-0.5,
         "bmm2_scale": 1.0,
         "out": out,
     }
@@ -390,7 +391,7 @@ def dense(case, cache_state, *, launch_details=False):
             slots = (
                 table[torch.arange(b, device="cuda"), positions // page].long() * page + positions % page
             )
-            keys = torch.full((b, g, 128), 0.125, dtype=torch.bfloat16, device="cuda")
+            keys = torch.full((b, g, dim), 0.125, dtype=torch.bfloat16, device="cuda")
             values = torch.full_like(keys, 0.25)
             scales = torch.ones((), device="cuda")
             key_cache, value_cache = (x.transpose(1, 2) for x in arguments["kv_cache"])

@@ -2,9 +2,8 @@
 
 from dataclasses import asdict
 from math import isclose, isfinite, prod
-from pathlib import Path
 
-from arch_sim.core.codec import digest, load
+from arch_sim.core.codec import digest
 from arch_sim.core.errors import MissingEvidence
 from arch_sim.core.plan import (
     ComputePrecision,
@@ -17,18 +16,26 @@ from arch_sim.core.plan import (
 )
 from arch_sim.core.validate import name, validate
 from arch_sim.hardware import load_device
-from arch_sim.hardware.calibration import auxiliary_bandwidth
 from arch_sim.hardware.profile import MOE_LOW, inspect
 from arch_sim.hardware.registry import resource_model, source_spec, verify_source
 from arch_sim.isolated import fast, reference
 from arch_sim.operators.common import Unsupported
 from arch_sim.operators.moe.auxiliary import demand
 
+from .dispatch import OPTIONS, inventory, worker_tactics
+from .panels import masks
 from .precision import BOUNDARY, DTYPES, MXFP4, geometry, normalize
-from .signature import LOCAL_EXPERT_BOUNDARY
+from .signature import LOCAL_EXPERT_BOUNDARY, ROUTED_BOUNDARY
+from .templates import bank
 from .waves import events, schedule, supply
 
 REQUIRES = ("tma", "tmem", "tcgen05")
+
+
+def preload_dispatch():
+    bank()
+    inventory()
+    worker_tactics()
 
 
 def allocations(c, rows):
@@ -50,7 +57,11 @@ def allocations(c, rows):
         add("router_weights", (t, k), "fp32")
     else:
         add("x", (t, h), "bf16")
-        add("logits", (t, c["global_num_experts"]), "fp32")
+        if c["implementation"] == "modular":
+            add("indices", (t, k), "int32")
+            add("router_weights", (t, k), "fp32")
+        else:
+            add("logits", (t, c["global_num_experts"]), "fp32")
     for key, n, inner in [("w13", 2 * i, h), ("w2", h, i)]:
         if dt == "fp8":
             refs = (add(key + "_scale", (e,), "fp32"),)
@@ -85,21 +96,13 @@ def allocations(c, rows):
     return tuple(tensors), ComputePrecision("tcgen05.grouped." + dt, a, b, scale_contract=contract[dt])
 
 
-def production_boundary(dtype):
+def production_boundary(dtype, implementation=None):
+    if dtype != MXFP4 and implementation == "modular":
+        return ROUTED_BOUNDARY
     return LOCAL_EXPERT_BOUNDARY if dtype == MXFP4 else BOUNDARY
 
 
-def routes(path, profile):
-    catalog_path = Path(path).with_name(profile["precision"] + "_routes.json")
-    if not catalog_path.is_file():
-        raise MissingEvidence("automatic dispatch requires " + catalog_path.name)
-    dispatch = load(catalog_path)
-    if digest(dispatch) != profile["dispatch_hash"]:
-        raise ValueError("MoE dispatch hash mismatch")
-    return dispatch
-
-
-def build(q, hw, path, p, recipe=None, mode="native"):
+def build(q, hw, p, recipe=None, mode="native", *, device=None):
     verify_source(hw, REQUIRES)
     rid = "moe.sm100.trtllm." + q.precision
     if (
@@ -113,17 +116,16 @@ def build(q, hw, path, p, recipe=None, mode="native"):
         raise MissingEvidence("matching MoE profile required")
     if not isinstance(q.workload, dict):
         raise TypeError("workload must be an object")
-    dispatch = None
-    if "kernel_names" not in q.workload:
-        dispatch = routes(path, p)
-    inputs = normalize(q, p, dispatch)
+    target = device or source_spec()
+    inputs = normalize(q, p, sms=target["num_sms"])
     c, hists, signatures, selection, assumed = inputs
-    ts, precision = allocations(c, max(map(sum, hists)))
+    ts, precision = allocations(c, max(1, max(map(sum, hists))))
     storage = {v.ref.tensor_id: v.storage_bytes for v in ts}
     if sum(storage.values()) > source_spec()["memory_capacity_bytes"]:
         raise Unsupported("source allocation exceeds B200 memory")
     projections = [
-        [geometry(c, h, n) for n in seq if n.tile] for h, seq in zip(hists, signatures, strict=True)
+        [geometry(c, h, n, p["catalog"], holes=holes if n.kind == "w13" else None) for n in seq if n.tile]
+        for h, seq, holes in zip(hists, signatures, masks(c, hists, signatures), strict=True)
     ]
 
     def total(key):
@@ -157,6 +159,11 @@ def build(q, hw, path, p, recipe=None, mode="native"):
         "signatures": [[node.symbol for node in seq] for seq in signatures],
         "projections": projections,
     }
+    evidence = [p["profile_id"], *hw.evidence]
+    if c["autotune"]:
+        evidence.append(digest(worker_tactics()))
+    elif selection != "observed":
+        evidence.append(bank()["digest"])
     plan = ExecutionPlan(
         rid,
         q.boundary,
@@ -167,7 +174,7 @@ def build(q, hw, path, p, recipe=None, mode="native"):
         provider=TaskProviderSpec("native.moe.low", args),
         required_capabilities=REQUIRES,
         primitive_requirements=(rid + ".waves",),
-        evidence=(p["profile_id"], p["dispatch_hash"], *hw.evidence),
+        evidence=tuple(evidence),
     )
     return validate(plan), inputs
 
@@ -180,22 +187,22 @@ def _check_tile(hw, stage):
         raise Unsupported("infeasible cluster or accumulator")
 
 
-def latency_us(q, profile, rates, dispatch, hw, capacity):
-    inputs = normalize(q, profile, dispatch)
-    ts, _ = allocations(inputs[0], max(map(sum, inputs[1])))
+def latency_us(q, profile, rates, hw, capacity):
+    sms = source_spec()["num_sms"] if q.workload.get("strategy") == "source_fixed" else rates["sm"]
+    inputs = normalize(q, profile, sms=sms)
+    ts, _ = allocations(inputs[0], max(1, max(map(sum, inputs[1]))))
     if sum(t.storage_bytes for t in ts) > capacity:
         raise Unsupported("expert allocation exceeds capacity")
     outcome = schedule(inputs, profile, rates, detail=False)
-    times = []
+    # schedule() already solved the bounded ring. The detailed entry point
+    # independently expands the same critical path and checks its makespan.
     for route in outcome["routes"]:
         for stage in route["stages"]:
             if "tile" in stage:
                 _check_tile(hw, stage)
-        nodes = events(route["stages"], compact=True)
-        if any(not isfinite(ns) or ns < 0 for _, ns, _ in nodes):
-            raise ValueError("invalid service")
-        times.append(max(fast(nodes)[1]) / 1000)
-    return sum(times) / len(times)
+    if not isfinite(outcome["us"]) or outcome["us"] <= 0:
+        raise ValueError("invalid expert service")
+    return outcome["us"]
 
 
 def estimate(plan, inputs, p, device, solver, trace, sensitivity, call="call"):
@@ -242,12 +249,28 @@ def estimate(plan, inputs, p, device, solver, trace, sensitivity, call="call"):
             raise ValueError("inconsistent wave or handoff schedule")
     us = sum(times) / len(times)
     cf = {}
+    limiting = []
     if sensitivity:
-        for resource in ("tensor", "hbm", "l2", "ready", "gather", "drain", "routing", "auxiliary"):
+        for resource in (
+            "tensor",
+            "hbm",
+            "l2",
+            "copy",
+            "sfu",
+            "ready",
+            "gather",
+            "drain",
+            "routing",
+            "auxiliary",
+        ):
             time = schedule(inputs, p, supply(p, device, resource))["us"]
             cf[resource] = {"latency_us": time, "speedup": us / time}
+        fastest = min(x["latency_us"] for x in cf.values())
+        if fastest < us and not isclose(fastest, us, rel_tol=1e-10):
+            limiting = [k for k, v in cf.items() if isclose(v["latency_us"], fastest, rel_tol=1e-10)]
     return {
         "status": "estimated",
+        "largest_gain_at_20pct": limiting if sensitivity else None,
         "model_kind": "native_partial",
         "release": "diagnostic",
         "device_id": hw.device_id,
@@ -257,6 +280,9 @@ def estimate(plan, inputs, p, device, solver, trace, sensitivity, call="call"):
         "run_hash": digest([plan.plan_hash, device, solver, trace, sensitivity, call]),
         "boundary": plan.boundary,
         "selection": inputs[3],
+        "signatures": plan.provider.parameters["signatures"],
+        "route_replay": inputs[0]["route_replay"],
+        "execution": {k: inputs[0][k] for k in OPTIONS.split()},
         "balanced_assumption": inputs[4],
         "latency_us": us,
         "makespan_us": us,
@@ -269,15 +295,31 @@ def estimate(plan, inputs, p, device, solver, trace, sensitivity, call="call"):
         "service_us": {k: v / len(times) for k, v in services.items()},
         "routes": outcome["routes"],
         "resources": rates,
+        "resource_basis": {
+            k: "explicit"
+            if k in device.get("service_ratios", {})
+            else "scalar_proxy"
+            if device["device_id"] != "b200"
+            else "source"
+            for k in ("copy", "sfu", "l2")
+        },
+        "dispatch_basis": {
+            "inferred": "FlashInfer SM100 default tile and legal projection pair",
+            "observed": "captured kernels",
+            "worker_bucket": "B200 GPUModelRunner autotune bucket, fixed on transfer",
+            "recorded": "recorded catalogue",
+        }[inputs[3]],
         "state_delta": {"visible": [], "pending": [], "decisions": []},
         "counterfactuals": cf or None,
         "parameters": outcome["parameters"],
         "parameter_count": len(outcome["parameters"]),
         "evidence": list(plan.evidence),
         "assumptions": [
-            "TP1, local experts only, CUDA Graph",
-            "aggregate sector pressure; fixed adjacent handoff",
+            "rank-local projections, no communication, CUDA Graph",
+            "aggregate sector pressure; adjacent overlap is a template assumption",
+            "single-SM K-major issue floor only for calibrated instruction shapes",
             "uniform full waves; cluster and accumulator checks only",
+            "activation dependency follows scalar, launch protocol retained",
         ],
         "opaque": ["gather plus L2 issue", "routing and quantization kernels"],
         "miss_fraction": outcome["miss_fraction"],
@@ -294,13 +336,13 @@ def run(calls, device, path, p, deps, trace, sensitivity, solver):
     if c.arrival_ns or c.plan.provider.policy != "native.moe.low":
         raise Unsupported("unscheduled MoE only")
     q = ProblemSpec(**c.plan.provider.parameters["problem"])
-    plan, inputs = build(q, device, path, p)
+    plan, inputs = build(q, device, p)
     if plan.plan_hash != c.plan.plan_hash:
         raise ValueError("modified MoE plan")
     return estimate(
         plan,
         inputs,
-        dict(p, aux_hbm=auxiliary_bandwidth(path)),
+        p,
         source_spec(),
         solver,
         trace,
@@ -311,16 +353,25 @@ def run(calls, device, path, p, deps, trace, sensitivity, solver):
 
 def transfer(q, path, device, notes, solver, sensitivity):
 
-    p = dict(inspect(path), aux_hbm=auxiliary_bandwidth(path))
-    plan, inputs = build(q, load_device(), path, p)
+    p = inspect(path)
+    plan, inputs = build(q, load_device(), p)
+    source_plan, source_inputs = plan, inputs
+    if (
+        inputs[0]["strategy"] != "source_fixed"
+        and inputs[3] == "inferred"
+        and device["num_sms"] != source_spec()["num_sms"]
+    ):
+        plan, inputs = build(q, load_device(), p, device=device)
     result = estimate(plan, inputs, p, device, solver, "summary", sensitivity)
+    result["source_plan_hash"] = source_plan.plan_hash
+    result["target_route"] = "reselected" if inputs[2] != source_inputs[2] else "retained"
     target = device["device_id"] != "b200"
     us = result["latency_us"]
-    base = schedule(inputs, p, supply(p, source_spec()))["us"] if target else us
+    base = schedule(source_inputs, p, supply(p, source_spec()))["us"] if target else us
     scenarios = {"center": us}
     if target:
         result["assumptions"] += [
-            "fixed B200 expert histograms and low precision kernel templates",
+            "fixed expert histograms and source template catalogue, target tuning cache unknown",
             *notes[1:],
         ]
         scenarios.update(

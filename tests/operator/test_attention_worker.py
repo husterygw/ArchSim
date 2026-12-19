@@ -105,18 +105,18 @@ def test_worker_guards(tmp_path):
     save(bad, load(LIVE) | {"module": {}})
     assert predict(q, profile=bad)["status"] == "invalid"
     for field, val in [
-        ("tp", 2),
+        ("tp", 129),
         ("phase", "prefill"),
-        ("q_heads", 32),
+        ("q_heads", 512),
         ("prefill_compute_dtype", "fp8"),
         ("projection_dtype", "fp8"),
         ("page_size", 64),
     ]:
         other = q | {"workload": q["workload"] | {field: val}}
         assert predict(other, profile=LIVE)["status"] == "unsupported"
+    q["workload"].update(tp=4, q_heads=32)
     q["workload"]["requests"][0]["past_tokens"] -= 1
-    assert predict(q, profile=LIVE)["status"] == "unsupported"
+    assert predict(q, profile=LIVE)["status"] == "estimated"
     assert (
-        predict(sample("chunk_fp8_core") | {"boundary": "kv_update"}, profile=LIVE)["status"]
-        == "unsupported"
+        predict(sample("chunk_fp8_core") | {"boundary": "kv_update"}, profile=LIVE)["status"] == "estimated"
     )

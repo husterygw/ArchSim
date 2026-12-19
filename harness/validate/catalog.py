@@ -26,11 +26,31 @@ def leaves(obj, parts=()):
 def category(model, name):
     tokens = name.split(".")
     t = tokens[0]
+    if name == "miss_ns":
+        return "primitive"
+    if t == "linear_services" or (t == "projection" and model.startswith("gemm/")):
+        return (
+            "rate"
+            if tokens[-1]
+            in (
+                "tc1",
+                "tc2",
+                "packet",
+                "l2",
+                "hbm_one",
+                "hbm",
+                "reduce_rate",
+                "l2_one",
+                "fp8_block",
+                "nvfp4",
+            )
+            else "primitive"
+        )
     if model.startswith("common/primitives/"):
         if "primitives/" in model and ".points." in name:
             return "table" if name.endswith(".1") else "axis"
         return "hardware" if model == "common/primitives/device" else "metadata"
-    if model.endswith("_routes") or model == "common/routes":
+    if model == "common/routes":
         return "dispatch"
     if t in ("device", "sms", "peaks", "peak", "peak_bf16_flops_ns_per_sm") or name.startswith(
         ("hardware.inventory.", "projection.sm", "projection.l2_bytes")
@@ -84,7 +104,7 @@ def category(model, name):
             return "rate"
         if t == "mask_span_k":
             return "geometry"
-        if name in ("aux.overlap", "aux.stream_factor"):
+        if name in ("aux.overlap", "l2_exposure"):
             return "empirical"
         return "primitive"
     if t in ("params", "tile_rates"):
@@ -138,6 +158,8 @@ def category(model, name):
 
 
 def canonical(model, name):
+    if model.startswith("gemm/") and name.startswith("projection."):
+        return "projection:" + name
     # Scope-specific duplicate allowlist, with value equality checked after grouping.
     if model.startswith("moe/") and name.startswith(("aux.", "bandwidth.", "ready.")):
         return "moe:" + name
@@ -160,6 +182,10 @@ def canonical(model, name):
 
 
 def grade(model, name, kind):
+    if name.startswith("linear_services.") or (
+        model.startswith("gemm/") and name.startswith("projection.")
+    ):
+        return "C" if kind == "rate" else "D"
     if kind == "hardware":
         return "A"
     if kind in ("dispatch", "geometry", "axis"):
@@ -184,7 +210,7 @@ def grade(model, name, kind):
         return "C"
     if model.startswith("gemm/") and name in ("hbm", "l2_bw"):
         return "C"
-    if model.startswith("moe/") and name.startswith("bandwidth."):
+    if model.startswith("moe/") and name.startswith(("bandwidth.", "ready.", "mma_ns.")):
         return "C"
     if model == FAMILY:
         if name.startswith(
@@ -217,6 +243,18 @@ def grade(model, name, kind):
 def units(model, name):
     """Units of stored values. Feature coefficients are not hardware throughputs."""
     field = name.split(".")[-1]
+    if name.startswith("linear_services.") or (
+        model.startswith("gemm/") and name.startswith("projection.")
+    ):
+        if field in ("tc1", "tc2", "fp8_block", "nvfp4"):
+            return "FLOP/us"
+        if field == "overlap":
+            return "fraction"
+        if field in ("hbm_one", "l2_one", "packet", "hbm", "l2", "reduce_rate"):
+            return "B/us"
+        return "us/K" if field.endswith("_step") else "us"
+    if name == "miss_ns":
+        return "ns"
     if name.startswith("module.packed_rates."):
         return "element/us/SM"
     if model in (FIXED, PROD) or name.startswith("tile_rates."):
@@ -242,11 +280,13 @@ def units(model, name):
             return "B/us"
         return "us" if ".us." in name else "us/recipe feature"
     if model.startswith("moe/"):
+        if name.startswith("mma_ns."):
+            return "ns"
         if name.startswith("bandwidth."):
             return "B/us"
         if name.startswith("aux.rates_per_sm."):
             return "op/us/SM"
-        if name in ("aux.overlap", "aux.stream_factor"):
+        if name in ("aux.overlap", "l2_exposure"):
             return "ratio"
         return "us/B" if name == "drain" else "us"
     if name.startswith(("memory.", "hardware.memory.")) or field in (

@@ -38,6 +38,10 @@ def parse(spec):
     requests = fields.pop("requests", None)
     worker = execution == "vllm_worker"
     cache = fields.pop("cache", "worker" if worker else "hot")
+    if f == "kda" and not worker and boundary == "core":
+        h = integer(fields.get("heads", h), "heads")
+        if h not in recurrent.RECIPES[f].heads:
+            raise ValueError("unsupported KDA head count")
     for k, v in {
         "phase": "speculative",
         "dtype": "bf16",
@@ -54,8 +58,8 @@ def parse(spec):
         raise ValueError("module requires vllm_worker")
     if cache not in (("worker",) if worker else ("hot", "cold", "rotating")):
         raise ValueError("cache mode incompatible with execution")
-    if not isinstance(requests, (list, tuple)) or not 1 <= len(requests) <= 64:
-        raise ValueError("expected 1..64 requests")
+    if not isinstance(requests, (list, tuple)) or not 1 <= len(requests) <= (64 if worker else 1024):
+        raise ValueError("batch exceeds checkpoint envelope")
     rows = {}
     for req in requests:
         if not isinstance(req, dict) or set(req) - {
@@ -119,7 +123,7 @@ def predict(spec, hw, *, trace=False):
         return first + (q - 1) * step
 
     hbm = stream_rate(hw, "hbm", 16384, src["sm"]) / memory
-    l2 = stream_rate(hw, "l2", 16384, src["sm"]) * dst["scalar_flops_s"] / src["scalar_flops_s"]
+    l2 = stream_rate(hw, "l2", 16384, src["sm"]) * dst["l2_ratio"]
     streams = b * h
     state = streams * recurrent.STATE
     capacity = state * q
@@ -148,7 +152,7 @@ def predict(spec, hw, *, trace=False):
     if kda:
         # Both warp variants process 128 V rows per head. Amortize the
         # minimum launch across the SM count and charge extra head streams.
-        issue = first_work + max(0, streams - h * sm / src["sm"]) * tile / sm
+        issue = first_work + max(0, streams - 96 * sm / src["sm"]) * tile / sm
         grid = [gb * h * (8 if wide else 16), 1, 1]
     else:
         # 256 threads, 71 registers/thread rounded to 72, 45120 B shared.
@@ -251,7 +255,7 @@ def predict(spec, hw, *, trace=False):
             assumptions=[
                 "same SM100 kernels and FULL graph policy",
                 "inherited launch and indirect latency",
-                "per-SM scalar throughput and DRAM scaling, scalar proxy for L2",
+                "per-SM scalar throughput and DRAM scaling, independent L2 supply",
             ],
         )
     if trace:

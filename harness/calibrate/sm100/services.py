@@ -7,10 +7,11 @@ def build(production, linear, experts, worker, families):
     services = load("configs/recipes/services.json")
     services["attention_tile"].update(values=worker["tile_rates"], source=worker["sources"]["tile_rates"])
     sources = experts["fp8_block"]["sources"]
-    services["expert_hbm"].update(
-        values={"pair": experts["fp8_block"]["bandwidth"]["hbm"]},
-        source=[sources["resource_bf16"], sources["flow"]],
+    services["expert_memory"].update(
+        values={k: experts["fp8"][k] for k in ("bandwidth", "ready")},
+        source=sources["resource_bf16"],
     )
+    services["expert_mma"].update(values=experts["fp8"]["mma_ns"], source=sources["mma"])
     services["auxiliary"].update(values=experts["fp8"]["aux"], source=sources["auxiliary"])
     services["linear"].update(
         values={k: linear["fp8"][k] for k in ("hbm", "l2_bw")}, source=production["profile_id"]

@@ -33,7 +33,7 @@ class FastEligibility:
             return cls(ExactWindows, "C++ extension unavailable")
         if getattr(_native, "architecture", None) != resource_model(engine.hw).name:
             return cls(ExactWindows, "C++ architecture mismatch")
-        if _native.contract != 1:
+        if _native.contract != 2:
             return cls(ExactWindows, "C++ contract mismatch")
         return cls(Compiled)
 

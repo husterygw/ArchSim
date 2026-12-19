@@ -35,7 +35,7 @@ def coefficients(kernel, s):
     if kernel.template in ("gate", "down"):
         for name in ("ready_ns", "miss_ns", "tensor_flops_ns"):
             s[name]
-        return {}
+        return {"height": v.height, "depth": v.depth}
     s["write_bytes_ns"]
     if kernel.template in ("decode", "prefill"):
         a = v.a

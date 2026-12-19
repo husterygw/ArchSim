@@ -121,8 +121,21 @@ def resident_components(profile, family, source, device):
 def dispatch(w, b, hw, other, *, trace=True):
     f = w["family"]
     s = dict(w, boundary=b)
-    if "target_spec" in w or "boundary" in w or w.get("tp", 1) != 1:
-        raise Unsupported("requires TP1 and explicit outer boundary")
+    tp = w.get("tp", 1)
+    local = (
+        f in ("gdn", "kda")
+        and b == "core"
+        and "heads" in w
+        and w.get("execution", "prepared") == "prepared"
+    )
+    if (
+        type(tp) is not int
+        or not 1 <= tp <= 128
+        or "target_spec" in w
+        or "boundary" in w
+        or (tp != 1 and not local)
+    ):
+        raise Unsupported("TP sharding requires a prepared local Delta core with explicit heads")
     s.pop("tp", None)
     if f == "deepseek_v4":
         if b == "module":

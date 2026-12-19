@@ -32,7 +32,7 @@ def matches(q):
 
 
 def inputs(q):
-    return {k: v for k, v in q.workload.items() if k != "state_versions"}
+    return {k: v for k, v in q.workload.items() if k not in ("state_versions", "strategy", "kernel")}
 
 
 def prepare(q, p, d, *, source=None, prepared=None):
@@ -46,10 +46,19 @@ def prepare(q, p, d, *, source=None, prepared=None):
         raise Unsupported("unverified MXFP8 and NVFP4 cache support")
     if not isinstance(w.get("requests"), list) or any(not isinstance(r, dict) for r in w["requests"]):
         raise ValueError("expected requests")
+    strategy = q.workload.get("strategy", "auto")
+    if strategy not in ("auto", "explicit", "strict") or ("kernel" in q.workload) != (
+        strategy == "explicit"
+    ):
+        raise Unsupported("expected auto, strict or explicit with matching kernel")
+    if strategy == "explicit":
+        prepared = None
     try:
         r, raw = compile_work(w, b, p, source or source_spec(), d, prepared=prepared)
     except (IndexError, AttributeError, StopIteration) as e:
         raise ValueError("invalid request geometry") from e
+    if strategy == "explicit" and q.workload["kernel"] != r["recipe_selection"]["target_recipe"]:
+        raise Unsupported("kernel does not match family recipe")
     tensors, initial, nodes, ops, epochs, storage = bind(w, b, r, raw, compact=prepared is not None)
     if "state_versions" in q.workload:
         snapshots = q.workload["state_versions"]
@@ -289,7 +298,7 @@ def estimate(q, p, plan, compiled, d, solver, trace, sensitivity, call="call"):
         counterfactuals=cf or None,
         evidence=list(plan.evidence),
         assumptions=[
-            "TP1 isolated graph",
+            "single-rank graph with local heads, no collectives",
             "read-only snapshots per invocation",
             "explicit checkpoint acceptance",
             "auxiliary stages may overlap",

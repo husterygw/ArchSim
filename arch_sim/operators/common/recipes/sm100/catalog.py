@@ -3,6 +3,7 @@
 from arch_sim.operators.attention.recipes.sm100 import family_runtime as families
 from arch_sim.operators.attention.recipes.sm100 import fixed as dense
 from arch_sim.operators.attention.recipes.sm100 import runtime as attention
+from arch_sim.operators.gemm.recipes.sm100 import bf16
 from arch_sim.operators.gemm.recipes.sm100 import fixed as matrix
 from arch_sim.operators.gemm.recipes.sm100 import runtime as linear
 from arch_sim.operators.gemm.recipes.sm100.dispatch import inventory, select
@@ -29,6 +30,7 @@ RUNNERS = {
 __all__ = [
     "FIXED",
     "RUNNERS",
+    "bf16",
     "coefficients",
     "inventory",
     "production",

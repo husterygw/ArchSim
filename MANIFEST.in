@@ -1,3 +1,6 @@
 recursive-include arch_sim/fast/native *.hpp *.cpp
 recursive-include configs/devices *.json
 recursive-include profiles *.json
+include configs/recipes/moe_tactics.json
+include configs/recipes/moe_dispatch.json
+include configs/recipes/moe_sm100.json

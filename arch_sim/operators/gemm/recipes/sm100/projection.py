@@ -5,7 +5,7 @@ from math import ceil, gcd
 from arch_sim.core.physical import bandwidth, tensor_time
 from arch_sim.core.quantization import quantization
 
-from .tiling import deep_layout, fp4_layout, projection_work
+from .tiling import packed_layout, projection_work
 
 
 def packed_projection(plan, role, m, n, k, dtype, g, quantize):
@@ -14,16 +14,7 @@ def packed_projection(plan, role, m, n, k, dtype, g, quantize):
     sm = plan.sm
     ratios = plan.ratio
     fp8 = dtype == "fp8_block"
-    if fp8:
-        tm, tn, cluster, swap = deep_layout(m, n, sm)
-        # DeepGEMM describes one CTA tile. Its paired CTA multicasts one operand.
-        if swap:
-            tn *= cluster
-        else:
-            tm *= cluster
-    else:
-        # FlashInfer's MMA tile already covers both CTAs of a cooperative pair.
-        tm, tn, cluster, swap = fp4_layout(m, n, k, sm)
+    tm, tn, cluster, swap = packed_layout(dtype, m, n, k, sm)
     rows, cols = ceil(m / tm), ceil(n / tn)
     tiles = rows * cols
     workers = sm // cluster
@@ -112,11 +103,11 @@ def packed_projection(plan, role, m, n, k, dtype, g, quantize):
     plan.add(role + "_drain", 0, {"l2": drain / rate("l2", tail * cluster)}, drain_bytes=drain)
 
 
-def projection(plan, role, m, n, k, dtype="bf16", groups=1, quantize=True):
+def projection(plan, role, m, n, k, dtype="bf16", groups=1, quantize=True, *, packed=False):
     r = plan.p["projection"]
     sm = plan.sm
     g = projection_work(m, n, k, dtype, groups, sm)
-    if plan.phase == "prefill" and groups == 1 and dtype in ("fp8_block", "nvfp4"):
+    if (plan.phase == "prefill" or packed) and groups == 1 and dtype in ("fp8_block", "nvfp4"):
         return packed_projection(plan, role, m, n, k, dtype, g, quantize)
     tiles, issued = g.tiles, g.issued
     active = min(tiles, sm)

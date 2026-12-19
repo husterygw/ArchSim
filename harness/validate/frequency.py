@@ -3,7 +3,6 @@
 import argparse
 import csv
 from collections import Counter
-from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 from statistics import median
@@ -13,7 +12,7 @@ from arch_sim.hardware.profile import inspect
 from arch_sim.hardware.registry import source_spec
 from arch_sim.operators.attention.recipes.sm100.worker import lower
 
-from .accuracy import inputs, local, low, read, stats
+from .accuracy import local, read, stats
 from .attention_resources import gdn, mla, mla_query
 from .frequency_sources import NORMAL, RAW, SOURCE, SUSPECT, UNKNOWN, clocks, lineage
 from .routes import path
@@ -27,7 +26,7 @@ def evidence():
     data = read(EVIDENCE)
     for name, expected in data["hashes"].items():
         # The suite and ledger evolve with the model. Pin the original measured
-        # panel here and the 52 compared values in audit(), independent of new slots.
+        # panel here and the compared values in audit(), independent of new slots.
         if name in ("data/suites/single.json", "reports/parameters.csv"):
             continue
         if sha256(Path(name).read_bytes()).hexdigest() != expected:
@@ -61,8 +60,14 @@ def check_device(row, clock):
 def comparison(data):
     # Compare each NVFP4 fit with the historical fit on exactly the same shapes.
     rows = {key: (None, median(r["values"]), r["probe"]) for key, r in data["trials"].items()}
+    # The old "exp2" counter measured the effective gated dependency,
+    # now stored as time per element. It cannot validate raw SFU throughput.
+    _, rate, probe = rows.pop("shared:auxiliary.rates_per_sm.exp2")
+    rows["shared:auxiliary.per_sm_us.swiglu_quant"] = (None, 1 / rate, probe)
     nv = data["nv"]["trials"]
     for group, values in nv["old"].items():
+        if group == "core":
+            continue  # replaced by shared projection services
         for i, (old, new) in enumerate(zip(values, nv["new"][group], strict=True)):
             rows[f"gemm/nvfp4:services.{group}.{i}"] = (old, new, "nvfp4_subset")
     return rows
@@ -86,7 +91,7 @@ def audit(data):
     if not trials.keys() <= slots.keys():
         raise ValueError("Unknown probe")
     published = {key: float(slots[key]["value"]) for key in trials}
-    if digest(published) != "27b6cf1eb1e71cb23815775ac21704997670a4d3f6bf12a823f61f9dd87466df":
+    if digest(published) != "2ffcf9af8f75396aacbda8a3430c7932254b442898d41309dc32e1f688dec159":
         raise ValueError("Frequency comparison services changed")
     for slot, entry in sorted(slots.items()):
         method, files = lineage(slot)
@@ -220,26 +225,6 @@ def branches(data):
         raise ValueError("Unmatched validation rows")
 
 
-def nv_sensitivity(data):
-    """Isolate the only near-ratio coefficient on unseen shapes. Never mutate the service bank."""
-    p, rates, _ = inputs("gemm/nvfp4")
-    trials = data["nv"]["trials"]
-    changed = deepcopy(trials["old"])
-    changed["core"][3] = trials["new"]["core"][3]
-    pairs = []
-    for label, _, q, _ in read(VALIDATION / "workers.json.gz"):
-        if label != "linear.nvfp4":
-            continue
-        shape = tuple(q["workload"][k] for k in ("m", "n", "k"))
-        pairs.append(
-            [
-                low.elapsed(low.schedule({**p, "services": s}, shape, rates[0])[1])
-                for s in (changed, trials["old"])
-            ]
-        )
-    return len(pairs), stats(pairs)
-
-
 def table(groups):
     lines = ["| 分支 | 数量 | 原 P50 / P90 | 复测 P50 / P90 | 复测达标 |", "|---|---:|---:|---:|---|"]
     for name, before, after in groups:
@@ -267,8 +252,6 @@ def main():
     for r in rows:
         if r["review"]:
             print(r["slot"], r["change_pct"], "%", "接近 1.31" if r["near_1500"] else "")
-    count, (p50, p90) = nv_sensitivity(data)
-    print(f"NVFP4 单系数干预 {count} 项预测绝对变化 P50 {p50:.2f}% / P90 {p90:.2f}%")
     print(table(paired(data)))
     print(table(branches(data)))
 

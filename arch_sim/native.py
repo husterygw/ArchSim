@@ -1,6 +1,7 @@
 """Materialize validated native providers and run resource interventions on fresh state."""
 
 from dataclasses import asdict, replace
+from pathlib import Path
 
 from arch_sim.core.codec import digest
 from arch_sim.core.errors import Unsupported
@@ -59,20 +60,23 @@ def bind(plan, p, hw, profile):
         elif p.workload.get("cache_state") is not None:
             raise Unsupported("cache control requires physical sparse model")
         elif p.kind == "gemm" and "ring" in doc.get("protocols", ()):
-            plan = replace(
-                plan,
-                provider=replace(
-                    plan.provider,
-                    parameters={
-                        **plan.provider.parameters,
-                        "selection": catalog.select(
-                            p.workload, doc, profile, index=profile.routes if resident else None
-                        ),
-                    },
-                ),
+            bank = (
+                profile.routes
+                if resident
+                else catalog.inventory(Path(profile).with_name("routes.json"), doc["catalog"])
             )
+            selection = catalog.select(p.workload, doc, profile, index=bank)
+            if selection == "library":
+                plan = catalog.bf16.bind(plan, p.workload, doc, bank)
+            else:
+                plan = replace(
+                    plan,
+                    provider=replace(
+                        plan.provider, parameters=dict(plan.provider.parameters, selection=selection)
+                    ),
+                )
         else:
-            catalog.workers.verify(p, doc)
+            catalog.workers.verify(p, doc, plan.provider.parameters)
     check = validate_fields if resident else validate
     return check(
         replace(
@@ -139,6 +143,9 @@ def run(
             p, provider=replace(p.provider, parameters=dict(p.provider.parameters, problem=expanded))
         )
         full_call = replace(x, plan=p)
+    catalog = recipes(device)
+    if p.recipe_id == catalog.bf16.RECIPE:
+        return catalog.bf16.estimate(p, doc, path, solver, trace, sensitivity, x.id)
     providers = {x.id: recipes(device).program(p, device.sm_count, physical_rows)}
 
     partial = p.provider.policy.startswith("native.production.")

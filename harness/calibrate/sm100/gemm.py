@@ -13,12 +13,10 @@ from arch_sim.core.codec import digest, load
 from arch_sim.operators.gemm.recipes.sm100.low import (
     KINDS,
     SCHEMA,
+    TILES,
     axes,
-    block_features,
-    dynamic_features,
     family,
     geometry,
-    nv_features,
     quant_features,
 )
 from arch_sim.transfer.mapping import inventory
@@ -32,6 +30,37 @@ GRIDS = load(CONFIG / "grids.json")
 SOURCE = inventory()["b200"]
 L2 = SOURCE["l2_capacity_bytes"]
 SMS = SOURCE["num_sms"]
+
+
+def dynamic_features(g, sm, miss):
+    """One initial K path, additional waves and the exposed fraction of refill."""
+    m, n, k = g["m"], g["pn"], g["pk"]
+    tm, tn, bk, ctas = TILES[g["family"]]
+    blocks = ceil(m / tm) * ceil(n / tn) * ctas
+    steps = ceil(k / bk)
+    extra = max(0, blocks / sm - 1)
+    inputs = (m + n) * k / 1e6
+    return [1, steps, extra, extra * steps, inputs, miss * inputs, 2 * m * n / 1e6]
+
+
+def block_features(m, n, k, f, sm):
+    if f == "deep":
+        tm, tn = min(128, max(16, 1 << (m - 1).bit_length())), 128
+    elif f == "cutlass":
+        tn = 128
+        tm = next((t for t in (64, 128) if m <= 64 or ceil(n / tn) * ceil(m / t) <= sm), 256)
+    else:
+        tm, tn = 32, 64
+    waves = max(1, ceil(m / tm) * ceil(n / tn) / sm)
+    steps = ceil(k / 128)
+    return [1, steps, waves, waves * steps, m * k / 1e6, n * k / 1e6, 2 * m * n / 1e6, 2 * m * n * k / 1e9]
+
+
+def nv_features(g, l2, weights):
+    a, w = g["activation"] + g["activation_scale"], g["weight"] + g["weight_scale"]
+    out = g["output"]
+    miss = min(1, max(0, (weights * w + a + out) / l2 - 0.5))
+    return [1, g["pk"] / 1024, out * g["pk"] / 1e9, (a + w + out) / 1e6, miss * w / 1e6, out / 1e6]
 
 
 def nonnegative_fit(x, y):
@@ -110,7 +139,7 @@ def dynamic():
             ratio = (weights * (n * k + 4) + 3 * m * k + 4 * m + 2 * m * n) / L2
             miss = sum(cache["fractions"][i] * w for i, w in axes(ratio, cache["ratios"], True))
             data[g["family"]].append((dynamic_features(g, SMS, miss), median(r[str(weights)])))
-    core = {f: nonnegative_fit(*zip(*rows)) for f, rows in data.items()}
+    core = {f: nonnegative_fit(*zip(*rows))[:2] for f, rows in data.items()}
     return {
         "core": core,
         "copy": {
@@ -148,12 +177,10 @@ def block():
         rows = [r for i, r in enumerate(group) if i % 10 != 4]
         features = [block_features(r["m"], r["n"], r["k"], f, SMS) for r in rows]
         coefficients = nonnegative_fit(features, [median(r["hot"]) for r in rows])
-        delta = []
-        for r in rows:
-            size = (r["m"] + r["n"]) * r["k"]
-            if 2e6 <= size <= L2 / 2:
-                delta.append(max(0, median(r["cold_event"]) - median(r["warm_event"])) / size)
-        core[f] = {"coefficients": coefficients, "cold": median(delta) if delta else 0}
+        # Retain only the launch and wave issue terms of the isolated hot probe.
+        core[f] = [coefficients[0]]
+        if f == "cutlass":
+            core[f].extend(coefficients[2:4])
     return {"input": inputs, "core": core}
 
 
@@ -167,23 +194,16 @@ def held(shape):
 
 
 def nv():
-    samples = {key: [] for key in ["core", "quant", "pad", "copy"]}
+    samples = {key: [] for key in ["quant", "pad", "copy"]}
     for shape, r in nv_rows():
         if held(shape):
             continue
         m, n, k = shape
-        g = geometry("nvfp4", *shape)
-        for w, key in [(1, "core_hot"), (6, "core6")]:
-            samples["core"].append((nv_features(g, L2, w), r[key]))
         samples["quant"].append((quant_features(m, k, L2), r["quant"]))
         for key, dim in [("pad", k), ("copy", n)]:
             if key in r:
                 samples[key].append(([1, m * dim / 1e6], r[key]))
-    return {
-        "services": {
-            k: (fit_core if k == "core" else nonnegative_fit)(*zip(*rows)) for k, rows in samples.items()
-        }
-    }
+    return {"services": {k: nonnegative_fit(*zip(*rows)) for k, rows in samples.items()}}
 
 
 def topology(branch, m, k):

@@ -11,7 +11,7 @@ from arch_sim.hardware.profile import inspect
 from arch_sim.transfer.mapping import map_profile, source_profile
 from arch_sim.transfer.solve import bind, duration, simulate, templates
 
-from . import isolated
+from . import isolated, reads
 from .routes import ATT, AXES, FAM, FIXED, PROD, device, impact, path, target_checks
 
 
@@ -85,12 +85,33 @@ def window_runner(profile, request):
     return source, run
 
 
+def bf16_runner(profile, request):
+    from arch_sim.operators.gemm.recipes.sm100 import bf16
+    from arch_sim.operators.gemm.recipes.sm100.dispatch import inventory
+
+    file = path(profile)
+    p = inspect(file)
+    bank = inventory(file.with_name("routes.json"), p["catalog"])
+    w = request["workload"]
+    # Keep the chosen launch fixed when perturbing services.
+    pick, _ = bf16.Context(bank, p, device("")[0]).resolve(w)
+
+    def run(values, axis=""):
+        d, _ = device(axis)
+        if axis == "l2":
+            d["service_ratios"] = {"l2": 1.2}
+        stages, _ = bf16.Context(bank, values, d).cost(w, pick)
+        return graph_snapshot("gemm/bf16", [isolated.barrier(stages)])
+
+    return p, run
+
+
 def graph_runner(profile, request):
     p = inspect(path(profile))
     invoke = isolated.runner(profile, request, p)
 
     def run(values, axis=""):
-        return graph_snapshot(profile, invoke(values, axis, graph=True))
+        return graph_snapshot(profile, invoke(values, axis))
 
     return p, run
 
@@ -212,13 +233,26 @@ def audit(row):
     if public["status"] != "estimated" or reference["status"] != "estimated":
         raise ValueError((name, public.get("reason"), reference.get("reason")))
     windows = profile in (FIXED, PROD)
-    if windows:
+    if plan.recipe_id == "gemm.sm100.library.bf16":
+        windows = False
+        p, run = bf16_runner(profile, spec)
+        params = [("linear_services." + k, p["linear_services"], k) for k in p["linear_services"]]
+    elif windows:
         p, run = window_runner(profile, spec)
         params = [("params." + k, p["params"], k) for k in public["parameters"] if k in p["params"]]
     else:
         p, run = graph_runner(profile, spec)
         params = list(isolated.params(profile, p))
     out = audit_values(p, run, params)
+    if windows:
+        used = {"params." + k for k in reference["parameters"] if k in p["params"]}
+    else:
+        time, used = reads.observed(p, params, run)
+        if not isclose(time, out["time_us"], rel_tol=1e-10):
+            raise ValueError((name, "profile observation changed latency"))
+    if missing := set(out["stage_active"]) - used:
+        raise ValueError((name, "unobserved stage inputs", missing))
+    out["reads"] = sorted(used)
     for tag, work in stage_work(profile, public):
         if "us" in work:
             out["stages"][tag]["scheduled_us"] = work.pop("us")
@@ -239,7 +273,7 @@ def audit(row):
         plan_hash=plan.plan_hash,
         selection=public.get("selection"),
         solver=public.get("solver_info", {}).get("backend"),
-        work=asdict(plan.accounting),
+        work=public.get("work", asdict(plan.accounting)),
         traffic=public.get("traffic"),
         opaque=public.get("opaque", []),
         accounting="executed_windows" if windows else "isolated_dag",

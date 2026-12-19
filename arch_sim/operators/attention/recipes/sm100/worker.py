@@ -12,7 +12,7 @@ from arch_sim.operators.attention.selection import retained, stage_selection
 from arch_sim.operators.common import Unsupported, check_fields
 from arch_sim.operators.gemm.recipes.sm100.projection import projection
 
-from . import dispatch
+from . import dispatch, general
 from . import worker_geometry as geo
 from .pipeline import DecodePipeline, Tile, pipeline_rates, supplies
 
@@ -148,13 +148,17 @@ class Program:
         for i, s in enumerate(self.stages):
             prefix = f"s{i}.{s['kind']}"
             root = len(nodes)
-            nodes.append((prefix, s["setup"] * 1000, deps))
+            writer = s["kind"] == "kv_update" and s["lanes"]
+            nodes.append((prefix + ".start" if writer else prefix, s["setup"] * 1000, deps))
             if self.decode_pipeline and s["kind"] in ("attention", "core"):
                 deps = self.decode_pipeline.emit(nodes, prefix, root, s["lanes"])
                 continue
             for key, t in s["lanes"].items():
                 nodes.append((prefix + "." + key, t * 1000, (root,)))
             deps = tuple(range(root + 1, len(nodes))) or (root,)
+            if writer:
+                nodes.append((prefix, 0.0, deps))
+                deps = (len(nodes) - 1,)
         return nodes
 
     @property
@@ -316,8 +320,24 @@ def lower(q, p, d, boost="", factor=1.0, *, compact=False, rates=None, uniform=N
         raise Unsupported("expected single worker BF16 input")
     check_fields(
         w,
-        "family execution phase requests q_heads kv_heads head_dim kv_dtype page_size cache layout kv_layout projection_dtype prefill_compute_dtype workspace_tokens capture_max_length tp",
+        "family execution phase requests q_heads kv_heads head_dim kv_dtype page_size cache layout kv_layout projection_dtype prefill_compute_dtype workspace_tokens capture_max_length tp window_size topk indices strategy kernel",
     )
+    strategy = w.get("strategy", "auto")
+    if strategy not in ("auto", "strict", "explicit") or ("kernel" in w) != (strategy == "explicit"):
+        raise Unsupported("use auto, strict, or explicit with a matching kernel")
+    if not general.captured(w, q.boundary, uniform, p):
+        if strategy == "strict":
+            raise MissingEvidence("no captured worker for this geometry")
+        g = general.lower(Program(p, d, w["phase"], boost, factor, rates), q, uniform)
+    else:
+        g = captured_worker(q, p, d, boost, factor, compact, rates, uniform)
+    if strategy == "explicit" and w["kernel"] != g.info["backend"]:
+        raise Unsupported("kernel does not match worker dispatch")
+    return g
+
+
+def captured_worker(q, p, d, boost, factor, compact, rates, uniform):
+    w = q.workload
     if uniform is not None:
         # ArchSim.attention has already validated the three integer fields.
         b, t, past = uniform
@@ -352,7 +372,7 @@ def lower(q, p, d, boost="", factor=1.0, *, compact=False, rates=None, uniform=N
         or w.get("phase", phase) != phase
         or integer(w.get("page_size", page)) != page
         or integer(w.get("capture_max_length", cap)) != cap
-        or integer(w.get("tp", 1)) != 1
+        or integer(w.get("tp", 1)) > 128
         or w.get("layout", "paged") != "paged"
     ):
         raise Unsupported("unverified worker geometry")
@@ -383,7 +403,7 @@ def lower(q, p, d, boost="", factor=1.0, *, compact=False, rates=None, uniform=N
     count = ceil((past + t) / page)
     pages = []
     explicit = any("pages" in row for row in rows)
-    if compact and not explicit:
+    if (compact or uniform is not None) and not explicit:
         # Implicit pages are consecutive and disjoint. Only the count affects service.
         unique = b * count
     else:

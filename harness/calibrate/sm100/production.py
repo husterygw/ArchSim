@@ -120,5 +120,8 @@ def build(base, catalog):
     hw = load(g / "compute.json")
     doc["peak_bf16_flops_ns_per_sm"] = hw["dense_flops_per_s"]["bf16"] / 1e9 / hw["sm_count"]
     doc["sources"]["spec"] = digest(hw)
-    doc.update(catalog=digest(catalog), infer=True, protocols=["burst", "ring", "physical"])
+    from .dispatch import linear_services
+
+    doc["linear_services"] = linear_services(base)
+    doc.update(catalog=digest(catalog), protocols=["burst", "ring", "physical"])
     return dict(doc, profile_id=digest(doc))

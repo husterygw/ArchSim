@@ -55,8 +55,8 @@ inline Steps Stage::production(Tile x, double t) {
     bool linear = name == "nvjet", gate = name == "gate";
     Service::Request req(rt, t);
     if (label == "w2") {
-        for (int i = 0; i < k / 128; ++i)
-            req.add({"fused", "x", x.e, x.r, i}, x.m * 256);
+        for (int i = 0; i < k / (128 * width); ++i)
+            req.add({"fused", "x", x.e, x.r, i}, x.m * 256 * width);
     } else
         req.add({label, "a", x.e, x.r, 0, activation}, x.m * 2 * k);
     req.add({label, "b", x.e, x.c, 0, weight}, x.n * 2 * k * (gate ? 2 : 1));
@@ -101,9 +101,10 @@ inline Steps Stage::production(Tile x, double t) {
         end = done;
     } else {
         double start = phase("copy", t, delay);
-        ready = max(ready, t + ((count + 5) / 6) * (start - t));
+        int depth = static_cast<int>(q("depth"));
+        ready = max(ready, t + ((count + depth - 1) / depth) * (start - t));
         end = max(ready, phase("tensor", start,
-                               2. * 8 * 128 * (gate ? 2 : 1) * count * 128 / p("tensor_flops_ns")));
+                               2. * q("height") * 128 * (gate ? 2 : 1) * count * 128 / p("tensor_flops_ns")));
     }
     co_yield end;
     Bytes size = 2 * x.m * x.n;

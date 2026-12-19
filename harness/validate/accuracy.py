@@ -11,7 +11,6 @@ from pathlib import Path
 import numpy as np
 
 from arch_sim import predict, predict_target
-from arch_sim.core.codec import load
 from arch_sim.hardware.profile import inspect
 from arch_sim.operators.attention.recipes.sm100.worker import lower
 from arch_sim.operators.gemm.recipes.sm100 import low
@@ -71,7 +70,7 @@ def measure(workers):
                 groups["moe.all." + k.split(".")[-1]].append((x, y))
     activation = defaultdict(list)
     for dt, branch, shape, actual, quant in read(root / "activation.json.gz"):
-        p, rates, _ = inputs("gemm/" + dt)
+        p, rates = inputs("gemm/" + dt)
         _, stages = low.schedule(p, shape, rates[0])
         for label in [branch, "confirmation"] if branch != "aligned" else [branch]:
             activation[label + " 整次"].append((low.elapsed(stages), actual))
@@ -82,7 +81,7 @@ def measure(workers):
 
 表中 P50、P90 为 |预测耗时 / 实测耗时 − 1| 的百分位数。目标为 P50 < 15%、P90 < 30%，分组独立判定。固定模板、生产库、核心计算、KV 写入、整层和 rank 内执行的计时边界不同。MoE 的 auto 和 observed 共享实测，分别用自动分派和实测 kernel 序列。all 行是对应子组汇总。
 
-输入来自本地 B200 留存的实测记录。worker.mla.module 为 360 个 worker 输入，mla.module.all 为另行采集的 240 个分支验证输入。Linear 三组各含 128 个独立验证输入。各组样本使用采集时的统计量，含重复采样中位数和 CUDA Graph 计时。主表通过公开预测入口重放，激活量化附表通过同一底层调度器分解阶段。CPU 结构用例不参与误差统计。
+输入来自本地 B200 留存的实测记录。worker.mla.module 为 360 个 worker 输入，mla.module.all 为另行采集的 240 个分支验证输入。Linear 三组各含 128 个独立验证输入。另见[四精度全量及留出验证](gemm.md)。各组样本使用采集时的统计量，含重复采样中位数和 CUDA Graph 计时。主表通过公开预测入口重放，激活量化附表通过同一底层调度器分解阶段。CPU 结构用例不参与误差统计。
 
 """
     text += (
@@ -97,10 +96,10 @@ def inputs(profile):
     p = inspect(path(profile))
     devices = [resolve(k, True)[0] for k in ("b200", "b300_148", "b300_160")]
     if profile.startswith("gemm/"):
-        return p, [low.supply(p, d) for d in devices], None
+        return p, [low.supply(p, d) for d in devices]
     if profile.startswith("moe/"):
-        return p, [waves.supply(p, d) for d in devices], load(path(profile + "_routes"))
-    return p, devices, None
+        return p, [waves.supply(p, d) for d in devices]
+    return p, devices
 
 
 def archive(file):
@@ -120,16 +119,16 @@ def archive(file):
                 x.append(result["latency_us"])
         elif kind == "workers":
             k, profile, q, a, b = row
-            p, rates, dispatch = inputs(profile)
-            if dispatch is None:
+            p, rates = inputs(profile)
+            if not profile.startswith("moe/"):
                 x = [lower(problem(q), p, d).us for d in rates]
             else:
-                inp = precision.normalize(problem(q), p, dispatch)
-                x = [waves.schedule(inp, p, d)["us"] for d in rates]
+                spec = problem(q)
+                x = [waves.schedule(precision.normalize(spec, p, sms=d["sm"]), p, d)["us"] for d in rates]
         else:
             k = "linear." + kind
             *shape, a, b = row
-            p, rates, _ = inputs("gemm/" + kind)
+            p, rates = inputs("gemm/" + kind)
             x = [low.elapsed(low.schedule(p, shape, d)[1]) for d in rates]
         groups[k + " B200"].append((x[0], a))
         for name, t in zip(("B300 148 SM", "B300 160 SM"), x[1:]):
@@ -152,7 +151,7 @@ def transfer(workers):
 
 使用 ops_simu 与 AIConfigurator 的 B200、B300 配对归档重算。BF16 配对缺少相同 kernel、图和重放协议的证据，仅用于诊断。归档协议与本地验证有差异，特别是 vLLM 栈、量化和缓存状态。两种 SM 数均为情景假设。耗时比为 B300 / B200，偏差可能相消。表中为绝对百分比误差，DV100P、DV105 暂无实测。
 
-本表保留原始配对。MLA 的 B200 和 B300 采集协议有差异。另见[同期归档对照和其他算子核验](protocols.md)。
+本表保留原始配对。BF16 GEMM 另有[全量 35,742 对结果](gemm.md#bf16-跨芯片诊断)。MLA 的 B200 和 B300 采集协议有差异。另见[同期归档对照和其他算子核验](protocols.md)。
 
 """
     report()

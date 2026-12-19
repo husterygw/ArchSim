@@ -8,6 +8,7 @@ from .core.plan import ProblemSpec
 from .core.validate import integer
 from .fast.resident import Resident
 from .hardware.registry import DEFAULT_DEVICE
+from .operators.moe.partition import LocalMoEWorkload
 from .registry import problem
 
 CacheInfo = namedtuple("CacheInfo", "hits misses maxsize currsize")
@@ -23,7 +24,7 @@ def _key(value):
     if kind is int or kind is str or value is None:
         return value
     if kind is dict:
-        if len(value) > 128 or "selected_ids" in value or "page_table" in value:
+        if len(value) > 128 or "indices" in value or "selected_ids" in value or "page_table" in value:
             raise _Uncached
         keys = tuple(sorted(value))
         return dict, keys, tuple(_key(value[k]) for k in keys)
@@ -60,20 +61,27 @@ class ArchSim:
         self._cache.clear()
         self._hits = self._misses = 0
 
-    def _predict(self, q, uniform=None):
-        key = None
-        if self._limit:
+    def _lookup(self, key):
+        hit = self._cache.get(key)
+        if hit is not None:
+            self._hits += 1
+            self._cache.move_to_end(key)
+        return hit
+
+    def _predict(self, q, uniform=None, *, scalar_key=None):
+        key = scalar_key
+        if self._limit and key is None:
             try:
                 key = (q.kind, q.precision, q.boundary, q.device_scope, uniform, _key(q.workload))
             except _Uncached:
                 pass
-            hit = self._cache.get(key)
-            if hit is not None:
-                self._hits += 1
-                self._cache.move_to_end(key)
+            if (hit := self._lookup(key)) is not None:
                 return hit
         self._misses += 1
-        if uniform is not None and q.workload["family"] not in ("dense", "mla"):
+        if uniform is not None and not (
+            q.workload.get("execution") == "vllm_worker"
+            and q.workload["family"] in ("dense", "mla", "msa", "dsa")
+        ):
             batch, query, past = uniform
             q.workload["requests"] = [
                 {"id": str(i), "query_tokens": query, "past_tokens": past} for i in range(batch)
@@ -155,13 +163,50 @@ class ArchSim:
     ):
         """Use either a uniform shape or explicit requests with query_tokens and past_tokens."""
         w = dict(family=family, phase=phase, **options)
-        if family in ("dense", "mla") or boundary in ("module", "swa_replay"):
+        if family == "deepseek_v4" and "compress_ratio" in w:
+            ratio = integer(w.pop("compress_ratio"), 0)
+            variant = {0: "swa", 4: "csa", 128: "hca"}.get(ratio)
+            if variant is None or w.setdefault("variant", variant) != variant:
+                raise Unsupported("invalid V4 compression variant")
+        if family == "deepseek_v41" and boundary == "module":
+            w.setdefault("mode", "full" if w.get("compress_ratio") else "swa")
+        if family in ("gdn", "kda") and phase == "speculative" and q_len is not None:
+            w.setdefault("draft_tokens", integer(q_len) - 1)
+        if family in ("dense", "mla", "msa") or boundary in ("module", "swa_replay"):
             w.setdefault("execution", "vllm_worker")
+        if family == "dsa":
+            # Preserve the compiled BF16 core where a prepared page table
+            # or captured uniform first-prompt geometry is available.
+            prepared = (
+                phase == "prefill"
+                and boundary == "core"
+                and not any(key in options for key in ("topk", "indices", "kv_dtype", "strategy", "tp"))
+                and options.get("q_heads", 128) == 128
+            )
+            if prepared:
+                if requests is None:
+                    batch, tokens = integer(batch_size), integer(q_len)
+                else:
+                    if (
+                        not isinstance(requests, list)
+                        or not requests
+                        or not all(isinstance(r, dict) for r in requests)
+                    ):
+                        raise ValueError("nonempty request list required")
+                    batch, tokens = len(requests), integer(requests[0].get("query_tokens"))
+                    prepared = all(r.get("query_tokens") == tokens and "pages" not in r for r in requests)
+                prepared = (
+                    prepared
+                    and batch <= 128
+                    and batch * tokens <= 8192
+                    and not 1024 < tokens <= 2048
+                    and tokens != 4096
+                )
+            if not prepared:
+                w.setdefault("execution", "vllm_worker")
         uniform = None
         if requests is None:
             uniform = integer(batch_size), integer(q_len), integer(past_len, 0)
-            if family in ("dense", "mla") and batch_size > 32:
-                raise ValueError("expected 1..32 requests")
         else:
             if any(x is not None for x in (batch_size, q_len, past_len)):
                 raise ValueError("provide either requests or a uniform shape")
@@ -178,40 +223,116 @@ class ArchSim:
         topk,
         dtype,
         ep=1,
+        tp=1,
         rank=0,
         histogram=None,
         distribution=None,
         **options,
     ):
-        """Predict rank-local work. A supplied histogram covers the local experts only."""
-        if integer(global_num_experts) % integer(ep) or integer(rank, 0) >= ep:
-            raise ValueError("invalid expert partition or rank")
-        if "expert_offset" in options or "histograms" in options:
-            raise ValueError("use rank and a single local histogram, or pass a complete spec to latency()")
+        """Return seconds for one rank. ArchSim selects kernels from the shape.
+
+        Supply local expert counts or distribution="balanced". Explicit
+        execution options are for reproducing a measured protocol.
+        """
+        key = None
+        if (
+            self._limit
+            and not options
+            and histogram is None
+            and distribution == "balanced"
+            and type(dtype) is str
+        ):
+            # Check exact types before lookup so True / 1.0 cannot reuse an integer hit.
+            dims = (num_tokens, hidden_size, intermediate_size, global_num_experts, topk, ep, tp, rank)
+            if all(type(x) is int for x in dims):
+                key = ("moe.balanced", dtype, *dims)
+                if (hit := self._lookup(key)) is not None:
+                    return hit
+        local = LocalMoEWorkload.shard(
+            global_num_experts, hidden_size, intermediate_size, dtype, tp, ep, rank
+        )
+        return self._moe(local, num_tokens, topk, histogram, distribution, options, key)
+
+    def moe_local(
+        self,
+        *,
+        num_tokens,
+        hidden_size,
+        intermediate_size,
+        global_num_experts,
+        local_num_experts,
+        topk,
+        dtype,
+        expert_offset=0,
+        histogram=None,
+        distribution=None,
+        expert_ids=None,
+        **options,
+    ):
+        """Predict seconds from an already partitioned, contiguous expert range.
+
+        Local dimensions are logical (before backend alignment). No TP division.
+        """
+        if expert_ids is not None:
+            ids = tuple(integer(x, 0) for x in expert_ids)
+            if (
+                len(ids) != integer(local_num_experts)
+                or len(set(ids)) != len(ids)
+                or max(ids) >= integer(global_num_experts)
+            ):
+                raise ValueError("invalid expert mapping")
+            if ids != tuple(range(ids[0], ids[0] + len(ids))):
+                raise Unsupported("TRTLLM requires contiguous expert IDs, remap before dispatch")
+            if expert_offset not in (0, ids[0]):
+                raise ValueError("conflicting expert_offset")
+            expert_offset = ids[0]
+        local = LocalMoEWorkload(
+            global_num_experts, local_num_experts, expert_offset, hidden_size, intermediate_size, dtype
+        )
+        return self._moe(local, num_tokens, topk, histogram, distribution, options)
+
+    def _moe(self, local, t, k, histogram, distribution, options, key=None):
+        if {"signature", "kernel_names"} & options.keys():
+            raise ValueError("use latency(spec) or predict() for explicit MoE kernel selection")
+        if {
+            "expert_offset",
+            "histograms",
+            "ep",
+            "tp",
+            "rank",
+            "num_experts",
+            "inter_size",
+        } & options.keys():
+            raise ValueError("ambiguous local workload")
         if histogram is not None and distribution is not None:
             raise ValueError("histogram and distribution are mutually exclusive")
         if histogram is None and distribution != "balanced":
             raise MissingEvidence("provide a local histogram or explicitly request balanced routing")
-        local = global_num_experts // ep
+        if integer(k) > local.global_experts:
+            raise ValueError("topk exceeds global experts")
+        h, i = local.physical()
+        dt = local.dtype
         w = dict(
-            num_tokens=num_tokens,
-            hidden_size=hidden_size,
-            inter_size=intermediate_size,
-            num_experts=local,
-            topk=topk,
-            ep=ep,
+            num_tokens=t,
+            hidden_size=h,
+            inter_size=i,
+            num_experts=local.local_experts,
+            global_num_experts=local.global_experts,
+            expert_offset=local.offset,
+            topk=k,
             **options,
         )
         if histogram is not None:
             w["histogram"] = list(histogram)
+        else:
+            w["distribution"] = distribution
         catalog = self._runtime.catalog
         boundary = catalog.production.BOUNDARY
-        if dtype == "bf16":
-            if distribution is not None:
-                raise Unsupported("BF16 production requires an observed histogram and signature")
-        else:
-            w.update(global_num_experts=global_num_experts, expert_offset=rank * local)
-            if distribution is not None:
-                w["distribution"] = distribution
-            boundary = catalog.experts.production_boundary(dtype)
-        return self._predict(ProblemSpec("moe", w, boundary, precision=dtype))
+        if dt != "bf16":
+            if dt not in catalog.experts.DTYPES:
+                raise Unsupported("unknown MoE precision")
+            implementation = options.get("implementation")
+            if dt == "nvfp4" and local.local_experts < local.global_experts and implementation is None:
+                implementation = "modular"
+            boundary = catalog.experts.production_boundary(dt, implementation)
+        return self._predict(ProblemSpec("moe", w, boundary, precision=dt), scalar_key=key)

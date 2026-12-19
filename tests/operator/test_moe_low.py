@@ -6,7 +6,7 @@ from conftest import compare
 
 from arch_sim import Session, execute, lower, predict, predict_target
 from arch_sim.cli import main
-from arch_sim.core.codec import load, save
+from arch_sim.core.codec import load
 from arch_sim.operators.moe.recipes.sm100.precision import DTYPES
 from arch_sim.operators.moe.recipes.sm100.precision import MXFP4 as MX
 from harness.validate.routes import TARGETS
@@ -78,9 +78,9 @@ def test_moe_capture(dt, tmp_path):
     path.write_bytes((DEST / (dt + ".json")).read_bytes())
     auto = replace(q, workload={k: v for k, v in q.workload.items() if k != "kernel_names"})
     assert predict(q, profile=path)["selection"] == "observed"
-    assert predict(auto, profile=path)["status"] == "missing_evidence"
-    save(tmp_path / (dt + "_routes.json"), {})
-    assert predict(auto, profile=path)["status"] == "invalid"
+    # The hardware profile is self-contained. Automatic dispatch uses the
+    # bundled SM100 software inventory, even for an external profile.
+    assert predict(auto, profile=path)["selection"] == "inferred"
     q.workload["kernel_names"][0].pop()
     assert predict(q, profile=path)["status"] == "unsupported"
 

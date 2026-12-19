@@ -2,13 +2,13 @@
 
 > **Resource-Demand-Driven, State- and Precision-Aware Attention Microarchitecture Simulator**
 
-<div class="meta-strip"><span>详细讲解版 · 2026-12-17</span><span>arch-sim 0.1.0</span><span>单 GPU / 单 rank</span></div>
+<div class="meta-strip"><span>单算子建模与验证</span><span>arch-sim 0.1.0</span><span>单 GPU / 单 rank</span></div>
 
-**文档定位。** 本文取代上传的 `Attention_Sim_V3_Resource_Architecture_Upgrade(2).md` 作为当前实现说明；源码以此次 `ArchSim.rar` 解包后的 `ArchSim/` 为唯一事实基线，所有文件路径均相对该根目录；算子部分为便于阅读，`operators/`、`core/`、`engine/` 等短路径省略前缀 `arch_sim/`。归档 SHA-256：`937671fbf43a5a796ea39203e26cf1605bcf4188ba778768db32120a7d3f8467`。旧独立工程的设计、公式及数据仅用于解释历史演进，不当作当前接口或实测。文中“归档实测”指仓库 `data/raw` 和 `reports` 留存的结果；本次未重新采集 GPU 数据。标为研究方向的内容不是实现承诺。
+**执行入口。** `ArchSim.attention` 接收阶段、单 rank 本地头数、精度和请求长度。Worker 先核对已捕获的执行条件，超出目录时对合法布局按几何外推。默认自动选核，显式内核用于复核。固定模板和已准备索引的 BF16 DSA 仍可用完整诊断入口。详见[模型与边界](attention.md)及[分系列验收](../reports/attention_series.md)。
 
-**源码快照既有核对与验证（2026-12-17）。** 对解包源码进行 CPU 回归，`python -m harness.release` 校验通过（560 个文件）。在 Python 3.13.5 / NumPy 2.3.5 下执行 `ARCHSIM_DISABLE_NATIVE=1 python -m pytest -q`，214 passed、1 failed。失败项 `tests/release/test_release.py::test_offline_rebuild`：离线重建 31 个 profile/config 文件成功，但 `gemm/fp8.json` 和 `gemm/fp8_block.json` 的 core 拟合系数及相应 profile_id 与发布版存在微小数值差异；最大绝对系数差分别约为 1.01×10⁻¹⁵、7.82×10⁻¹⁴。尚未确认数值差异根因，不视为严格逐值重建通过，也未篡改原发布文件。此前源码对齐工作中的 CLI 与轻量 API 进行了 CPU 冒烟验证。本完整版另外从同一源码快照运行了 固定 Dense、DSA、worker、V4/V4.1、GDN/KDA 等 30 个仓库/单 tile Reference 调用（含不同边界）；正文中的新数值明确标为 CPU 模型结果。未构建或独立复验 C++ native backend，也未重新采集 GPU 参数或完整刷新归档误差报告。
+**稀疏执行。** DSA 在 token 级做打分、Top-K 与索引转换，符合密集回退条件时跳过打分。MiniMax M3 MSA 每块含 128 个 token，默认最多选择 16 块并保留当前块。输入投影和融合准备更新 KV 与索引缓存，块选择后才运行稀疏 GQA。Decode 按 256 份打分工作重算波次，以 Triton split-K 执行核心并归并。Prefill 先构造反向 CSR 索引，再执行 SM100 稀疏核心和归并。整层含输出投影，独立核心不重复计入选择和投影。
 
-**当前结论。** Attention 已集成 `arch_sim/operators/attention/`，不再有独立 `attention_sim` 的 V3 backend。固定 dense 与指定 DSA 走共享 native windows，页式 Dense/MLA worker 与 V4/V4.1/GDN/KDA 使用经校准的专用阶段图。家族状态、物理布局、projection 复用和 trace 已落实；所有 family 迁移到完全共享的 TC/SFU/Copy/L2/HBM 动态资源引擎并未完成。本文从可见集合、真实执行配方、物理访问、pipeline 到 state publication 逐一解释当前路径，不把旧设计中的新类型、方法和候选接口当成源码。
+**可验证范围。** 1,920 条图内确认样本的 P50 / P90 为 6.72% / 17.51%，30 组中 29 组通过。未捕获的 Prefill 单列。V4 的 HCA 缓存发布和部分上下文整层尚缺证据。V4.1 在 DV 上仍有限制。参阅[跨设备形状回放](../reports/attention_shapes.md)。
 
 **阅读导引。** 本文采用统一的五章体系：第 1 章研究与技术定位；第 2 章总体架构、语义、物理几何、资源与执行契约；第 3 章完整模型推导；第 4 章源码、Microbenchmark、参数辨识与验证；第 5 章跨芯片映射、复现与研究方向。第 3 章先从 fixed Dense、DSA 的 tile/worker 事件开始，再逐条推导 paged Dense、MLA、V4、V4.1、GDN/KDA 的生产/状态模型。 每个核心子模型优先回答为什么建模、输入是什么、参数怎样得到、公式如何推导、执行依赖怎样求解，以及假设在哪些条件下成立。数值例明确区分人工教学值、冻结 profile CPU 模型输出与归档 GPU 实测；三者不可混用。
 
@@ -86,7 +86,8 @@
 |---|---|---|
 | Fixed dense BF16 | `fixed.py::geometry`、`online.py::Dense` / `common/fixed.json` | contiguous causal，uniform batch，prefill/decode tile windows |
 | Production DSA | `common/recipes/sm100/production.py::sparse`、`sparse.py::PhysicalSparse` / `common/production.json` | prepared first prompt，physical sparse row cluster，native windows |
-| Dense paged worker | `worker.py::decode` / `attention/production.json` | BF16/FP8 KV，decode core/kv_update，校准 fork/join |
+| Dense paged worker | `worker.py::decode` / `attention/production.json` | BF16/FP8 KV，支持 prefill、chunk、decode 的 core 或 kv_update |
+| DSA / MiniMax M3 MSA Worker | indexed.py + general.py | token 或块选择、稀疏核心、归并与整层投影 |
 | MLA paged/expanded worker | `worker.py::{decode,expanded}` | absorbed BF16 decode core/kv_update；expanded prefill/chunk，core/forward_mha/kv_update 支持域不同 |
 | MLA module | `worker.py::module` + GEMM projection | BF16、FP8 block、NVFP4 projection；实际模块边界与图协议 |
 | V4 | `families/v4/` / `attention/layer.json` + `families.json` | SWA、CSA、HCA；core/indexer/compressor/module stage DAG |

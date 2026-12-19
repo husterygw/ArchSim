@@ -74,3 +74,15 @@ def fp4_layout(m, n, k, sm):
                     best = score
                     layout = (width, height, cluster, True) if swap else (height, width, cluster, False)
     return layout
+
+
+def packed_layout(dtype, m, n, k, sm):
+    """Map the vendor layout to the complete MMA cluster output tile."""
+    if dtype == "nvfp4":
+        return fp4_layout(m, n, k, sm)
+    tm, tn, cluster, swap = deep_layout(m, n, sm)
+    if swap:
+        tn *= cluster
+    else:
+        tm *= cluster
+    return tm, tn, cluster, swap

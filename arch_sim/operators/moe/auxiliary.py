@@ -26,9 +26,12 @@ def demand(c, hist, kind, symbol):
     ops = {}
     detail = {}
     if kind == "routing":
-        local = p == MXFP4
-        if local:
-            # Top-k has already been computed outside the local MX boundary.
+        local = p == MXFP4 or c.get("implementation") == "modular"
+        if symbol.endswith("routingInitExpertCounts"):
+            family = "init_counts"
+            load, store = 0, 4 * total
+        elif local:
+            # Top-k has already been computed outside the expert boundary.
             family = "index"
             load, store = 8 * t * k, 8 * a + 4 * total
             ops["atomic"] = a
@@ -65,7 +68,7 @@ def demand(c, hist, kind, symbol):
     else:
         raise UnsupportedKernel("no service for " + kind)
 
-    items = {"scores": t, "group_quant": t * h, "swiglu_quant": a * i}.get(family, 0)
+    items = {"scores": t, "group_quant": t * h, "swiglu_quant": t * k * i}.get(family, 0)
     return {
         **detail,
         "items": items,
@@ -86,17 +89,14 @@ def service(c, h, stage, s, p, used):
         return 256 * ceil(x / (256 * s["sm"]))
 
     lanes = {"memory": (work["read_bytes"] + work["write_bytes"]) / s["memory"]}
-    if family in ("pack", "vector_sum"):
-        lanes["memory"] *= p["stream_factor"]
-        used.add("aux.stream_factor")
+    used.add("hbm.peak")
     for kind, v in work["operations"].items():
-        lanes[kind] = units(v) / p["rates_per_sm"][kind] / s["scalar"]
+        rate = s["sfu"] if kind == "exp2" else s["scalar"]
+        lanes[kind] = units(v) / p["rates_per_sm"][kind] / rate
         used.add("aux.rate." + kind)
     if family in p["per_sm_us"]:
         n = work["items"]
-        lanes["dependency"] = (
-            (ceil(n / s["sm"]) if family == "scores" else units(n)) * p["per_sm_us"][family] / s["scalar"]
-        )
+        lanes["dependency"] = units(n) * p["per_sm_us"][family] / s["scalar"]
         used.add("aux.dependency." + family)
     start = p["setup_us"][setup] / s["aux"]
     return dict(work, stage=stage.kind, lanes=lanes, setup=start, us=start + max(lanes.values()))

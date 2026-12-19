@@ -1,14 +1,15 @@
 # ArchSim GEMM — 微架构性能建模原理、仿真实现与跨芯片预测
 
+
 > **Microbenchmark-Driven, Precision-Aware, Tile-Level GEMM Microarchitecture Modeling**
 
-<div class="meta-strip"><span>详细讲解版 · 2026-12-17</span><span>arch-sim 0.1.0</span><span>单 GPU / 单 rank</span></div>
+<div class="meta-strip"><span>单算子建模与验证</span><span>arch-sim 0.1.0</span><span>单 GPU / 单 rank</span></div>
 
-**文档定位。** 本文取代上传的 `GEMM_Sim_Modeling_V5(1).md` 作为当前实现说明；源码以此次 `ArchSim.rar` 解包后的 `ArchSim/` 为唯一事实基线，所有文件路径均相对该根目录；算子部分为便于阅读，`operators/`、`core/`、`engine/` 等短路径省略前缀 `arch_sim/`。归档 SHA-256：`937671fbf43a5a796ea39203e26cf1605bcf4188ba778768db32120a7d3f8467`。旧独立工程的设计、公式及数据仅用于解释历史演进，不当作当前接口或实测。文中“归档实测”指仓库 `data/raw` 和 `reports` 留存的结果；本次未重新采集 GPU 数据。标为研究方向的内容不是实现承诺。
+**执行入口。** `ArchSim.gemm` 接收本地 M、N、K 和精度。默认按六权重 CUDA Graph 预测单次 TN Linear。BF16 优先使用无耗时的分派观测。未记录形状从相近分桶选取合法候选，按资源成本排序，严格模式会拒绝缺少调度记录的形状。NVJet 双 CTA 详细路径采用执行窗口，其余库模板按波次估算。固定模板单独用于验证分块和流水线干预。
 
-**源码快照既有核对与验证（2026-12-17）。** 对解包源码进行 CPU 回归，`python -m harness.release` 校验通过（560 个文件）。在 Python 3.13.5 / NumPy 2.3.5 下执行 `ARCHSIM_DISABLE_NATIVE=1 python -m pytest -q`，214 passed、1 failed。失败项 `tests/release/test_release.py::test_offline_rebuild`：离线重建 31 个 profile/config 文件成功，但 `gemm/fp8.json` 和 `gemm/fp8_block.json` 的 core 拟合系数及相应 profile_id 与发布版存在微小数值差异；最大绝对系数差分别约为 1.01×10⁻¹⁵、7.82×10⁻¹⁴。尚未确认数值差异根因，不视为严格逐值重建通过，也未篡改原发布文件。此前源码对齐工作中的 CLI 与轻量 API 进行了 CPU 冒烟验证。本完整版另外从同一源码快照运行了 五条主预测路径及单 tile 全 trace，并补充四个小矩阵对齐/路由用例，共 10 个 Reference 调用；正文中的新数值明确标为 CPU 模型结果。未构建或独立复验 C++ native backend，也未重新采集 GPU 参数或完整刷新归档误差报告。
+**精度与边界。** FP8、Block FP8 和 NVFP4 计入本次激活的量化、所需重排、计算与输出处理。权重已准备好。投影服务由多个算子复用。按目标设备重算资源速率、容量和候选成本，固定源模板和目标重选分别报告。参阅[分派与公式](gemm.md)和[四精度验收](../reports/gemm.md)。
 
-**当前结论。** GEMM 不再是独立 `gemm_sim` package；在 ArchSim 中，固定 BF16 采用共享 `MatmulTileProgram` 与 resident window，生产 BF16 改为已知 NVJet 2-CTA kernel 的物理 replay；低精度采用统一 stage graph，Attention 中的投影服务直接复用 GEMM 配方。原 V5 的 dual-clock $\rho$ ring、预计算多容量 LRU、BF16 全 catalog 最小候选搜索均**不是当前在线实现**。保留原 V5 的数学讲解风格，重新从实际几何、访存、资源与求解链推导公式。
+**可验证范围。** 四种精度各回放 35,742 个形状。另有每种精度 256 个留出形状，采集窗口为 1965 MHz。未知 BF16 形状中只有 47/221 的符号、CTA 总数和归约匹配，因此耗时通过不能保证精确重建库调度。
 
 **阅读导引。** 本文采用统一的五章体系：第 1 章研究与技术定位；第 2 章总体架构、语义、物理几何、资源与执行契约；第 3 章完整模型推导；第 4 章源码、Microbenchmark、参数辨识与验证；第 5 章跨芯片映射、复现与研究方向。第 3 章由 fixed BF16 的 panel、FIFO、K-step ring 与生产 NVJet 2-CTA 逐步推进，接着推导 FP8、Block FP8、NVFP4 的独立阶段、服务参数及完整复算。 每个核心子模型优先回答为什么建模、输入是什么、参数怎样得到、公式如何推导、执行依赖怎样求解，以及假设在哪些条件下成立。数值例明确区分人工教学值、冻结 profile CPU 模型输出与归档 GPU 实测；三者不可混用。
 
@@ -525,7 +526,7 @@ $Q=1$，$S=4$，logical=issued=4,194,304 FLOPs，16 个 K=16 MMA 原子。每步
 
 ### 3.3 NVJet BF16：指定真实 leaf、合作 CTA 与路由
 
-`common/recipes/sm100/production.py::linear` 只接受 `nvjet_sm100_tst_128x256_64x6_2x1_2cta_v_bz_TNT`（或无 leaf 并通过证据路由），BF16、TN、no bias、`six_weight_graph`、N/K%8=0。每个 cluster 2 CTA，宏 tile 256×256×64、每 CTA 几何记录 `[256,128,64]`、6 stages。$Q=\lceil M/256\rceil\lceil N/256\rceil$，$S=\lceil K/64\rceil$，$F_{issued}=2Q\cdot256^2\cdot S\cdot64$，CTA=2Q，waves=ceil(Q/floor(SM/2))。无需再把 cooperative MMA FLOPs 乘 2。`workers.production` 按 M tile 每 8 个一组、再 N tile、组内 M raster 构造任务；Graph 6 weights、6 repeats、1 warmup cycle、reuse_activation=True。`gemm/dispatch.py::select`：显式 observed leaf 优先；路由表匹配 shape 后仅认可记录为该 leaf 的项；表内其他 kernel 直接 missing evidence；若 `infer` 开启，`confident` 要求 M/N 为 256 倍数、M∈[256,32768]、N∈[256,65536]、K∈[256,10240]，且两 CTA cluster waves occupancy≥94%。推断不是搜索全候选，某些 inferred 仅支持源设备。
+`common/recipes/sm100/production.py::linear` 在以下双 CTA 详细调度示例中使用 `nvjet_sm100_tst_128x256_64x6_2x1_2cta_v_bz_TNT`（或无 leaf 并通过证据路由），BF16、TN、no bias、`six_weight_graph`、N/K%8=0。每个 cluster 2 CTA，宏 tile 256×256×64、每 CTA 几何记录 `[256,128,64]`、6 stages。$Q=\lceil M/256\rceil\lceil N/256\rceil$，$S=\lceil K/64\rceil$，$F_{issued}=2Q\cdot256^2\cdot S\cdot64$，CTA=2Q，waves=ceil(Q/floor(SM/2))。无需再把 cooperative MMA FLOPs 乘 2。`workers.production` 按 M tile 每 8 个一组、再 N tile、组内 M raster 构造任务；Graph 6 weights、6 repeats、1 warmup cycle、reuse_activation=True。该推导仅适用于此模板。BF16 的一般选核由 dispatch 和 search 使用观测库与设备约束完成，分块及归约随实际模板改变。
 
 `production_gemm.json` 的 M=1792,N=2560,K=5120：$Q=7×10=70$ clusters、140 CTA、80 K-step；B200 的 74 pair 可放一波，完整 six-weight graph 平均预测约 32.84 µs（仓库 README 例，非新 GPU 实测）。NVJet footprint 256 threads/255 regs 每线程，RF 65536 每 CTA，资源 checks 来自 `hardware/arch/sm100/allocation.py`。
 
@@ -985,7 +986,7 @@ latency_s = s.gemm(m=128,n=4096,k=7168,dtype='fp8')
 | 口径 | 需要什么 | 当前 ArchSim 能做到什么 |
 |---|---|---|
 | Ported | 同一数值/合法模板、目标资源参数 | 已有同机制情景下重新求解；须保留 profile/target 假设 |
-| Retuned | 目标合法 tile、stage、编译/dispatch 证据、候选集合 | 当前不提供所有 GEMM kernel 的自动选核；需新增受证据约束的候选体系 |
+| Retuned | 目标合法 tile、stage、编译/dispatch 证据、候选集合 | 在观测的合法模板集合内重选，仍需验证目标库实际分派 |
 | Actual implementation | 自研编译器生成真实执行几何与 footprint、原语服务/时序 | 可通过明确 recipe/target profile 接入，未知 TMA/TMEM/指令语义不能伪造 |
 
 执行顺序：从源 B200 profile 冻结 recipe 和 raw evidence；对目标硬件用真实设计数据设置 SM、精度峰值、L2/HBM、RF/SMEM/TMEM、合法指令及服务通路；目标无真机时以设计证据或时序 CModel/RTL 约束未知参数。功能性 CModel host wall-clock 不是芯片执行时延。运行 `predict-target --scenario` 得到条件估计；真机到来先独立盲验，再 few-shot 补测，分别报告。对改动资源 $x$ 的局部敏感度可用

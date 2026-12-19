@@ -51,6 +51,8 @@ def test_recorded_and_rejected():
     del p["workload"]["leaf"]
     assert run(p)["source_selection"] == "recorded"
     p["workload"]["m"] = 2741
+    assert run(p)["source_selection"] == "inferred"
+    p["workload"]["strategy"] = "strict"
     assert (
         predict_target(p, target="dv100p", source_profile=PROFILE, scenario=True)["status"]
         == "missing_evidence"

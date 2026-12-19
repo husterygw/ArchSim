@@ -24,11 +24,11 @@ def candidate(m, n, k):
     )
 
 
-def verify(p, doc):
+def verify(p, doc, geometry):
     q = p.workload
     if p.kind == "gemm" and not q.get("leaf") and not candidate(q["m"], q["n"], q["k"]):
         raise MissingEvidence("no supported inferred library leaf")
-    if p.kind == "moe":
+    if p.kind == "moe" and "execution" not in geometry:
         if q.get("signature") not in doc["signatures"]:
             raise Unsupported("requires observed BF16 graph signature")
         if [q["num_experts"], q["num_tokens"]] not in doc["signatures"][q["signature"]]:
@@ -50,7 +50,11 @@ class Graph(Sequence):
         s = port.s
         if port.kernel.template == "gate":
             channels = self.tokens * self.experts
-            return port.phase("routing", t, s["routing_setup"] + channels * s["alu_ns"])
+            ready = port.phase(
+                "routing", t, s["routing_setup"] + channels * s["alu_ns"] + self.extra_routes * s["launch"]
+            )
+            self.gate_start = ready
+            return ready
         if port.kernel.template == "dsa":
             floor = s["map_setup"] + (len(port.kernel.tasks) - 1) * s["map_step"]
             if isinstance(port.kernel.visitor, PhysicalSparse):
@@ -59,9 +63,32 @@ class Graph(Sequence):
         return t
 
     def after(self, port, index, t):
+        if port.kernel.template in ("gate", "down") and not port.kernel.tasks:
+            # The generic grid skips empty stages. A captured MoE graph
+            # still launches routing, both empty kernels and the combine.
+            t = self.before(port, index, t)
+            t = port.phase("launch", t, port.s["launch"])
+            port.call.stages[-1]["end_ns"] = t
+        if port.kernel.template == "gate" and self.cache == "cold" and port.kernel.tasks:
+            # With a cold W13, even a single tile must deliver both gate and up
+            # panels. Check the per-SM packet stream against the shared bus
+            # completion. Each cooperative ring refill joins the two producers.
+            s = port.s
+            visitor = port.kernel.visitor
+            packets = 4 * 128 * visitor.k / (s["packet_bytes_ns"] * s.speed.get("copy", 1))
+            refills = ceil(visitor.k / (128 * visitor.depth))
+            ready = s["ready_ns"] + s["miss_ns"]
+            stream = packets + ready * refills if port.kernel.width > 1 else max(packets, ready * refills)
+            deadline = self.gate_start + s["launch"] + stream
+            if deadline > t:
+                end = port.span("packet_wait", t, deadline)
+                port.call.stages[-1]["end_ns"] = end
+                return end
         if index == 1:
             return port.phase(
-                "combine", t, port.s["combine_setup"] + self.tokens * 8 * self.h * 2 / port.rt.rate["l2"]
+                "combine",
+                t,
+                port.s["combine_setup"] + self.tokens * self.topk * self.h * 2 / port.rt.rate["l2"],
             )
         return t
 
@@ -95,21 +122,34 @@ def production(plan, a, sm_count, physical_rows=None):
             cfg,
         )
     kernels = []
+    height = a["tile"][0]
     for label, spec in a["stages"].items():
         gate = label == "w13"
-        cols = spec["n"] // (256 if gate else 128)
+        width = spec.get("cluster", (1, 1, 1))[1]
+        cols = ceil(spec["n"] / ((256 if gate else 128) * width))
         tasks = [
-            (e, r, c, min(8, count - 8 * r), 128)
+            (e, r, c, min(height, count - height * r), 128 * width)
             for e, count in enumerate(a["histogram"])
-            for r in range(ceil(count / 8))
+            for r in range(ceil(count / height))
             for c in range(cols)
         ]
         kernels.append(
-            Kernel(label, "gate" if gate else "down", ProductionMatrix(label, spec["k"]), tasks, sm_count)
+            Kernel(
+                label,
+                "gate" if gate else "down",
+                ProductionMatrix(label, spec["k"], height, spec.get("depth", a["depth"])),
+                tasks,
+                None if spec.get("scheduling") == "static" else sm_count // width,
+                width=width,
+            )
         )
-    seq = Graph(kernels, "warm", cfg)
+    # The small block router does not guarantee that W13 weights survive
+    # across graph calls. Charge their first touch, retaining intra-call reuse.
+    seq = Graph(kernels, "cold" if a.get("cold_entry") else "warm", cfg)
+    seq.topk = a.get("topk", 8)
+    seq.extra_routes = max(0, len(a.get("signatures", [[]])[0]) - 4) if seq.cache == "cold" else 0
     seq.tokens = a["tokens"]
-    seq.experts = len(a["histogram"])
+    seq.experts = a.get("global_num_experts", len(a["histogram"]))
     seq.h = a["hidden"]
     return seq
 
@@ -147,6 +187,16 @@ def describe(result, plan):
         mapping = rec["phases_ns"]["attention"]["mapping"] / 1000
         result["service_us"] = {"mapping": mapping, "attention": result["latency_us"] - mapping}
     elif kind == "moe":
+        result["signature"] = g["signature"]
+        if "execution" in g:
+            result.update(
+                execution=g["execution"],
+                signatures=g["signatures"],
+                balanced_assumption=g["balanced_assumption"],
+                dispatch_basis="vLLM BF16 routing, K unroll and tile rules"
+                if g["selection"] == "inferred"
+                else "explicit signature",
+            )
         services = {
             "routing": rec["phases_ns"]["w13"]["routing"] / 1000,
             "combine": rec["phases_ns"]["w2"]["combine"] / 1000,

@@ -11,7 +11,7 @@ from arch_sim.registry import problem
 from arch_sim.transfer.mapping import inventory
 
 from .catalog import CAL, FAMILY, category, leaves
-from .routes import ATT, FAM, device, path
+from .routes import ATT, FAM, device
 
 SRC = inventory()["b200"]
 
@@ -52,15 +52,15 @@ def runner(k, s, p):
     q = problem(s)
     mode = split(k)
     if mode == "moe":
-        _, inputs = native_moe.build(q, load_device(), path(k), p)
+        _, inputs = native_moe.build(q, load_device(), p)
     elif mode == "gemm":
         shape = tuple(q.workload[x] for x in "mnk")
 
-    def run(pr, change="", graph=False):
+    def run(pr, change=""):
         d, factor = device(change)
         if factor != 1:
             pr = deepcopy(pr)
-            if mode == "moe":
+            if mode == "moe" and change == "sm_per_sm":
                 pr["peak"]["b200"] *= factor
             elif mode == FAM:
                 d["tensor_factor"] = factor
@@ -77,31 +77,15 @@ def runner(k, s, p):
             rates["tensor"] *= factor
             rates["peak"] *= factor
             # Only the explicit L2 floor changes. Other fitted service terms stay fixed.
-            g, stages = low.schedule(pr, shape, rates)
-            if graph:
-                return [barrier(stages)]
-            return low.elapsed(stages), tuple(v for a in stages.values() for v in a.values())
+            _, stages = low.schedule(pr, shape, rates)
+            return [barrier(stages)]
         if mode == "moe":
-            rates = native_moe.supply(pr, d, "l2" if change == "l2" else "")
+            rates = native_moe.supply(pr, d, change if change in ("l2", "tensor") else "")
             out = native_moe.schedule(inputs, pr, rates)
-            if graph:
-                return [native_moe.events(r["stages"]) for r in out["routes"]]
-            return out["us"], tuple(
-                v
-                for r in out["routes"]
-                for a in r["stages"]
-                for v in (
-                    a["us"],
-                    a["overlap"],
-                    *a.get("lanes", {}).values(),
-                    *(z[t] for z in a.get("waves", []) for t in ("mma", "copy", "ready")),
-                )
-            )
+            return [native_moe.events(r["stages"]) for r in out["routes"]]
         if mode == ATT:
             g = worker.lower(q, pr, d, boost="l2" if change == "l2" else "")
-            if graph:
-                return [g.nodes()]
-            return g.us, tuple(t for _, t, _ in g.nodes())
+            return [g.nodes()]
         if change == "l2":
             pr = deepcopy(pr)
             for z in pr["hardware"]["memory"]["l2"].values():
@@ -110,8 +94,8 @@ def runner(k, s, p):
             for z in (pr["projection"]["parameters"], pr["v41"]["v41_resources"]["parameters"]["rates"]):
                 for j in ("l2_peak", "l2_one"):
                     z[j] *= 1.2
-        r, raw = compile_work(q.workload, q.boundary, pr, SRC, d)
-        return [raw] if graph else (r["latency_us"], tuple(ns for _, ns, _ in raw))
+        _, raw = compile_work(q.workload, q.boundary, pr, SRC, d)
+        return [raw]
 
     return run
 

@@ -24,59 +24,62 @@ def window_rules(model):
 
 def mechanism(model, name, kind):
     """Scaling of the service term; never promote a fitted slope to a peak."""
+    if name == "miss_ns":
+        return "per_sm_copy"
+    if name.startswith("linear_services."):
+        field = name.split(".")[-1]
+        if field in ("tc1", "tc2"):
+            return "device_tensor"
+        if field in ("launch", "reduce_launch", "overlap"):
+            return "same_protocol"
+        return {
+            "l2": "device_l2",
+            "hbm": "hbm_ratio",
+            "tmem": "per_sm_scalar",
+            "reduce_rate": "min_l2_copy",
+        }.get(field, "per_sm_copy")
     if model in (FIXED, PROD):
         return window_rules(model)[name.split(".")[-1]]["rule"]
     if model.startswith("gemm/"):
-        if name.startswith("activation."):
+        if name.startswith("projection."):
+            field = name.split(".")[-1]
+            if field.endswith("_step"):
+                return "per_sm_scalar"
+            if field.endswith("_fill"):
+                return "same_protocol"
+            return "per_sm_copy" if field.endswith("_one") else "device_tensor"
+        if name.startswith("activation.") or ".multigroup." in name:
             return (
-                "per_sm_issue_with_clock" if name.endswith(("wave_us", "tile_us")) else "launch_over_clock"
+                "per_sm_issue_with_clock"
+                if name.endswith(("wave_us", "tile_us", "elements_per_sm_us"))
+                else "launch_over_clock"
             )
-        if ".multigroup." in name:
-            return "per_sm_issue_with_clock" if name.endswith("elements_per_sm_us") else "launch_over_clock"
         if name == "hbm":
             return "hbm_ratio"
         if name == "l2_bw":
-            return "sm_count_proxy"
-        if name.startswith(("input.", "quant.", "copy.")):
-            return "shape_table_or_fit_over_sm_count"
-        if name.endswith(".cold"):
-            return "excess_miss_bytes_over_hbm_ratio"
-        pos = int(name.split(".")[-1])
-        if model == "gemm/fp8":
-            return (
-                "constant",
-                "per_sm_tensor",
-                "constant",
-                "per_sm_tensor",
-                "sm_count",
-                "hbm",
-                "sm_count",
-            )[pos]
-        if model == "gemm/fp8_block":
-            return (
-                "constant",
-                "per_sm_tensor",
-                "constant",
-                "per_sm_tensor",
-                "sm_count",
-                "sm_count",
-                "sm_count",
-                "tensor",
-            )[pos]
-        stage = name.split(".")[1]
-        return {
-            "quant": ("constant", "sm_count", "sm_count", "hbm"),
-            "core": ("constant", "per_sm_tensor", "tensor", "sm_count", "hbm", "hbm"),
-            "copy": ("constant", "sm_count"),
-            "pad": ("constant", "sm_count"),
-        }[stage][pos]
+            return "device_l2"
+        if name.startswith("core."):
+            return "same_protocol" if name.endswith(".0") else "per_sm_scalar"
+        if name.startswith("services.quant."):
+            return ("same_protocol", "device_scalar", "device_scalar", "hbm_ratio")[
+                int(name.split(".")[-1])
+            ]
+        if name.startswith("services.") and name.endswith(".0"):
+            return "same_protocol"
+        return "device_copy"
     if model.startswith("moe/"):
         if name.startswith("bandwidth."):
-            return "hbm_injection_curve" if ".hbm." in name else "load_interpolation_x_sm_count"
+            return "hbm_injection_curve" if ".hbm." in name else "copy_injection_over_device_l2"
+        if name == "aux.rates_per_sm.exp2":
+            return "per_sm_sfu"
+        if name in ("drain", "mma_ns.scale_pair"):
+            return "per_sm_copy"
+        if name.startswith("mma_ns."):
+            return "per_sm_issue_floor"
         if name.startswith(("aux.rates_per_sm.", "aux.per_sm_us.")):
             return "rounded_work_per_sm_scalar_proxy"
         if name.startswith("ready."):
-            return "fixed_endpoints_recompute_pressure"
+            return "local_copy_plus_miss_delay"
         return "same_recipe_recompute_work"
     if name.startswith("tile_rates.") or name.endswith(
         (
@@ -135,6 +138,12 @@ def mechanism(model, name, kind):
     ):
         return "inverse_scalar_clock"
     if model == ATT:
+        if name.startswith("tile_setup."):
+            if name.endswith("combine_step_us"):
+                return "per_sm_scalar"
+            if name.endswith(("combine_base_us", "m3_merge_us", "m3_prefill_us")):
+                return "same_protocol"
+            return "inverse_scalar_clock"
         if name.startswith(("ready.", "paged.")):
             return "source_table_or_protocol"
         if name.startswith("tail."):
@@ -161,10 +170,14 @@ def mechanism(model, name, kind):
 
 
 def origin(model, name, kind):
+    if name == "miss_ns":
+        return "production_tma_delta"
     if model.startswith("gemm/"):
         return "probe_median" if kind == "table" or name.endswith(".cold") else "probe_fit"
     if model.startswith("moe/"):
-        return "bandwidth_with_flow_exposure" if name.startswith("bandwidth.") else "frozen_flow"
+        return "detached_template_exposure"
+    if model == ATT and name.startswith("tile_setup."):
+        return "isolated_cuda_graph_probe"
     if model == ATT and name.startswith("module.packed_rates."):
         return "isolated_packed_quantization"
     if model == ATT and (name.startswith(("module.", "expanded."))):
@@ -197,7 +210,8 @@ def ledger(catalog, cases):
             shared = ref != "local"
             slot = "shared:" + ref if shared else address
             entry = entries.setdefault(
-                slot, {"value": field["value"], "bindings": {}, "stage_hits": 0, "end_hits": 0}
+                slot,
+                {"value": field["value"], "bindings": {}, "read_hits": 0, "stage_hits": 0, "end_hits": 0},
             )
             if entry["value"] != field["value"] or address in entry["bindings"]:
                 raise ValueError("ambiguous calibration " + address)
@@ -217,6 +231,9 @@ def ledger(catalog, cases):
         def slots(keys, model=model):
             return {index[location(model, k)] for k in keys}
 
+        reads = slots(case["reads"])
+        for key in reads:
+            entries[key]["read_hits"] += 1
         active = slots(case["delta_us"])
         stages = slots(case["stage_active"])
         for key in active:
@@ -231,6 +248,7 @@ def ledger(catalog, cases):
             kinds[field["kind"]] += 1
             grades[field["grade"]] += 1
         case["counts"] = {
+            "read_slots": len(reads),
             "stage_slots": len(stages),
             "end_slots": len(active),
             "field_grades": dict(grades),
@@ -252,7 +270,11 @@ def group(case):
         return "family/" + case["request"]["workload"]["family"]
     if model == ATT:
         w = case["request"]["workload"]
-        return "worker/" + ("module" if case["boundary"] == "module" else w["family"] + "/" + w["phase"])
+        family = w["family"]
+        if family == "dense":
+            q, kv = w.get("q_heads", 32), w.get("kv_heads", 8)
+            family = "mha" if q == kv else "mqa" if kv == 1 else "gqa"
+        return "/".join(("worker", family, case["boundary"], w["phase"]))
     return model
 
 
@@ -290,6 +312,7 @@ def summary(cases, book):
         "groups": {k: stats(v) for k, v in rows.items()},
         "fields": sum(len(slot["bindings"]) for slot in book["slots"].values()),
         "slots": len(book["slots"]),
+        "read": sum(bool(slot["read_hits"]) for slot in book["slots"].values()),
         "stage_sensitive": sum(bool(slot["stage_hits"]) for slot in book["slots"].values()),
         "end_sensitive": sum(bool(slot["end_hits"]) for slot in book["slots"].values()),
         "targets": {

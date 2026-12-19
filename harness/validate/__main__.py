@@ -12,7 +12,7 @@ from arch_sim.core.codec import load, save
 from .catalog import catalog
 from .ledger import group, ledger, summary
 from .report import parameters
-from .routes import AXES, TARGETS, workloads
+from .routes import AXES, TARGETS
 from .trace import audit
 
 SUITE = Path("data/suites/single.json")
@@ -55,6 +55,7 @@ def write_tables(out, doc):
                 "accounting",
                 "B200_us",
                 "api_count",
+                "read_slots",
                 "stage_slots",
                 "end_slots",
                 "shared_end",
@@ -77,6 +78,7 @@ def write_tables(out, doc):
                     r["accounting"],
                     round(r["time_us"], 6),
                     r["api_count"],
+                    c["read_slots"],
                     c["stage_slots"],
                     c["end_slots"],
                     c["shared_end"],
@@ -99,6 +101,7 @@ def write_tables(out, doc):
                 "origin",
                 "transfer_grade",
                 "rule",
+                "slot_read_cases",
                 "slot_stage_cases",
                 "slot_end_cases",
             ]
@@ -115,6 +118,7 @@ def write_tables(out, doc):
                         meta["origin"],
                         meta["grade"],
                         meta["rule"],
+                        row["read_hits"],
                         row["stage_hits"],
                         row["end_hits"],
                     ]
@@ -127,7 +131,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/audit"))
     args = parser.parse_args()
     base = load(SUITE)
-    rows = [(k, p, q, ["single"]) for k, p, q in workloads()]
+    rows = [(k, row["profile"], row["problem"], ["single"]) for k, row in base.items()]
     with ProcessPoolExecutor(args.workers) as pool:
         cases = dict(pool.map(audit, rows))
     book = ledger(catalog(), cases)

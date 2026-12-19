@@ -24,7 +24,7 @@ flowchart TD
 
 1. `arch_sim/registry.py` 根据类型、精度、执行边界和硬件能力选择配方。显式路由优先。证据不足的组合返回状态和原因。
 2. `core` 记录逻辑工作量、实际发射量、张量布局及事件依赖。填充和对齐会增加实际字节与指令。调度前验证资源、依赖和状态版本。
-3. 固定模板和生产 BF16 通过 `engine/windows.py` 展开流水。显式事件由 `engine/reference.py` 推进，`resources` 负责放置和服务，`memory` 维护区域缓存、填充和写回。一个工作组只有取得所需资源后才能启动。
+3. 固定模板和生产 BF16 的详细执行路径通过 `engine/windows.py` 展开流水。BF16 通用库模板和低精度 Linear 将波次成本分解为阶段和资源并行事件。显式事件由 `engine/reference.py` 推进，`resources` 负责放置和服务，`memory` 维护区域缓存、填充和写回。一个工作组只有取得所需资源后才能启动。
 4. 已知 kernel 序列的专用配方计算阶段需求，用 `isolated.py` 执行依赖图。阶段开始时间受最晚前驱限制。共享同一时间段的资源需求通常取最大值，串行阶段相加。有实测重叠依据时按配方显式处理。每种路径的建模粒度有差别，阶段图无法提供逐指令或逐地址的精确轨迹。
 5. `predict` 负责生成计划并执行。需要检查单个事件时可用 `lower`、`execute` 和 `trace="full"`。使用 `Session` 可在单次调用之间保留支持的显式缓存与状态，每次只接受一个独立调用。worker 的 KV 发布、回滚及推测解码应服从各自状态契约。
 
@@ -65,6 +65,14 @@ B200 采用本地测得的 126.5 MiB L2 容量，设备文件中的 `inventory_l
 以 H200 为例，先在 `arch_sim/hardware/arch/sm90/` 定义硬件能力与约束，在 `configs/devices/h200/` 提供实测设备清单，再注册实际可用的算子配方。专用探针归入 `microbench/primitives/sm90/`，测量存入 `data/raw/h200/`，校准结果和设备验证报告分别存入 `profiles/sm90/h200/` 和 `reports/h200/`。公共探针和算子采集入口继续使用 `microbench/common/` 和 `microbench/recipes/`。
 
 [硬件注册入口](../arch_sim/hardware/registry.py)、[配方注册入口](../arch_sim/operators/recipes.py)和[校准入口](../harness/calibrate/__main__.py)分别管理硬件、执行模板和测量协议。仅预留目录不会启用预测。当前支持范围见[架构与设备支持表](../arch_sim/hardware/arch/README.md)。
+
+## 同一入口的三个单算子
+
+调用者按实际计时边界提供输入，自动分派在算子内部完成。GEMM 的 M、N、K 和 Attention 头数均为本地值。MoE 可以由全局参数推导本地分片，也可以直接接受本地输入。三个入口均返回秒，完整诊断中的 `latency_us` 以微秒计。给定同一设备、输入和边界，两种接口应给出相同耗时。
+
+输入 → 分片与约束检查 → 自动分派 → 资源需求与阶段依赖 → 设备供给和容量检查 → 执行窗口或阶段图求解 → 单次耗时
+
+[参数审计](../reports/parameters.md)区分配置读取、阶段服务响应和总耗时响应。重叠的阶段可以同时发生变化而不改变关键路径。迁移时需要重算分波、资源供给与容量，不能只乘一个峰值算力比。
 
 ## 如何解释瓶颈
 

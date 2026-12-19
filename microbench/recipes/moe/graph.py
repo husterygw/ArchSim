@@ -88,7 +88,11 @@ def trace_graph(function, shape, seed_count):
 def pdl_control(call, shape, precision, samples):
     from flashinfer import fused_moe
 
+    if precision == "mxfp4_mxfp8":
+        import flashinfer as fused_moe
+
     name = {
+        "mxfp4_mxfp8": "trtllm_fp4_block_scale_routed_moe",
         "bf16": "trtllm_bf16_moe",
         "fp8": "trtllm_fp8_per_tensor_scale_moe",
         "fp8_block": "trtllm_fp8_block_scale_moe",

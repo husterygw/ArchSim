@@ -4,11 +4,11 @@ from math import ceil, log2, prod
 
 from arch_sim.core.physical import streaming_miss
 from arch_sim.core.scaling import DeviceScaling, equivalent_load
-from arch_sim.hardware.calibration import auxiliary_bandwidth
 from arch_sim.hardware.registry import source_spec
 from arch_sim.operators.common import Unsupported
 from arch_sim.operators.moe.auxiliary import service
 
+from .panels import masks, shared_time, weight_traffic
 from .precision import MXFP4, activation_bytes, geometry, weights
 
 
@@ -20,7 +20,10 @@ def supply(p, device, boost="", factor=1.0):
     sm = device["num_sms"]
     local = device_scale.sms
     scalar = device_scale.clock
-    hbm = device_scale.hbm
+    resources = device_scale.resources(device)
+    hbm = resources["hbm"]
+    copy = resources["copy"] / local
+    sfu = resources["sfu"] / local
 
     def scale(k):
         return factor * (1.2 if k == boost else 1)
@@ -28,18 +31,22 @@ def supply(p, device, boost="", factor=1.0):
     return {
         "sm": sm,
         "capacity": device["l2_capacity_bytes"],
+        "issue": scalar * scale("tensor"),
         "tensor": device_scale.peak(p["peak"]) / 1e6 / sm * scale("tensor"),
-        "l2": local * scale("l2"),
+        "l2": resources["l2"] * scale("l2"),
+        "l2_load": equivalent_load(local, copy, resources["l2"]),
+        "sfu": sfu * scale("sfu"),
+        "copy": copy * scale("copy"),
         "hbm": hbm * scale("hbm"),
-        "hbm_load": equivalent_load(local, scalar, hbm),
-        "memory": (p.get("aux_hbm") or auxiliary_bandwidth()) * hbm * scale("hbm"),
-        "ready": scale("ready"),
-        "drain": scale("drain"),
+        "hbm_load": equivalent_load(local, copy, hbm),
+        "memory": p["bandwidth"]["hbm"][1] * hbm * scale("hbm"),
+        "ready": scale("ready") / factor,
+        "drain": scale("drain") / factor,
         "scalar": scalar * scale("auxiliary"),
         "aux": scale("auxiliary"),
         "routing": scale("routing") / factor,
         "clock": factor,
-        "gather": scale("gather"),
+        "gather": min(scalar, copy) * scale("gather"),
     }
 
 
@@ -60,69 +67,120 @@ def pipeline(steps, depth, copy, ready, mma):
     return first + cycles * max(interval * depth, first) + left * interval
 
 
+def tensor_step(work, dt, p, s, used):
+    """One K step in us. Throughput and issue floors constrain the same work."""
+    flops = 2 * prod(work["tile"])
+    peak = flops / s["tensor"]
+    m, n, k = work["instruction"]
+    # Only the probed 1-SM K-major layouts have an independent issue bound.
+    # Cluster K partners issue independently. Never divide per-SM work twice.
+    if m != 128 or n not in (8, 16, 32, 64):
+        return peak, 0.0, 0.0
+    key = "wide" if n == 64 else "narrow"
+    used.add("mma_ns." + key)
+    instructions = flops / (2 * m * n * k)
+    issue = instructions * p["mma_ns"][key] / (1000 * s["issue"])
+    scale = 0.0
+    if dt in (MXFP4, "nvfp4"):
+        # Each paired TMEM copy delivers up to 4 scale bytes per row of
+        # both operands. Global/L2 scale traffic is already in sector_read.
+        group = 16 if dt == "nvfp4" else 32
+        pairs = ceil(work["tile"][2] / (4 * group))
+        used.add("mma_ns.scale_pair")
+        scale = pairs * p["mma_ns"]["scale_pair"] / (1000 * s["copy"])
+    return max(issue, peak), scale, issue
+
+
+def bandwidth(p, s, tier, load, used=None):
+    low, high = p["bandwidth"][tier]
+    if used is not None:
+        used.add(tier + ".sm")
+        if load > 1:
+            used.add(tier + ".peak")
+    if load <= 1:
+        return load * low * s[tier]
+    return (low + min(1, (load - 1) / 2) * (high - low)) * s[tier]
+
+
 def projection(work, dt, p, s, pressure, used):
     slots = s["sm"] // prod(work["cluster"])
     if not slots:
         raise Unsupported("cluster cannot be placed")
     blocks, clusters = work["blocks"], work["cluster_count"]
+    if not clusters:
+        used.add("startup")
+        setup = p["startup"] / s["clock"]
+        return dict(
+            work,
+            setup=setup,
+            us=setup,
+            drain=0.0,
+            waves=[],
+            hbm_bytes=0,
+            first_touch_bytes=0,
+            refetch_bytes=0,
+            slots=slots,
+        )
     steps, depth = work["steps"], work["depth"]
-    cm, _cn, ck = work["cluster"]
-    active = len(blocks)
-    hbm = work["weight"] * (
-        active * pressure
-        + (sum(blocks) * cm - active)
-        * (1 - active / sum(blocks))
-        * streaming_miss(work["weight"], s["capacity"])
-    )
-    mode = "static_ready" if work["scheduling"] == "static" and "static_ready" in p["ready"] else "ready"
-    l, r = p["ready"][mode]
-    used.update(["startup", "drain", mode + ".l2", mode + ".hbm"])
-    latency = (l + (r - l) * pressure + log2(ck) * l / ceil(steps / depth)) / s["ready"]
-    turn = 4 * prod(work["tile"][:2]) * p["drain"] / s["drain"]
-    mma = 2 * prod(work["tile"]) / s["tensor"]
+    ck = work["cluster"][2]
+    first, repeat = weight_traffic(work, s["capacity"], pressure)
+    hbm = first + repeat
+    l, r = p["ready"]
+    used.update(["startup", "drain", "ready.l2"])
+    if pressure:
+        used.add("ready.hbm")
+    # Static FP8 W2 consumes the freshly materialized intermediate. For
+    # an expert with repeated M tiles, only cold weight panels carry HBM
+    # ready latency. W13 also depends on indirect activation reads.
+    if dt == "fp8" and work["stage"] == "w2":
+        pressure = hbm / (work["weight"] * sum(blocks) * work["cluster"][0])
+    # The excess miss latency is not a bandwidth term.
+    latency = (l / s["copy"] + ((r - l) * pressure + log2(ck) * l / ceil(steps / depth)) / s["clock"]) / s[
+        "ready"
+    ]
+    turn = 4 * prod(work["tile"][:2]) * p["drain"] / (s["drain"] * s["copy"])
+    mma, scale_time, issue = tensor_step(work, dt, p, s, used)
+    latency = max(latency, scale_time)
     setup = p["startup"] / s["clock"]
     total = setup + turn
     waves = []
     full, tail = divmod(clusters, slots)
 
-    def bandwidth(tier, load):
-        low, high = p["bandwidth"][tier]
-        used.add(tier + ".sm")
-        if load <= 1:
-            return load * low * s[tier]
-        used.add(tier + ".peak")
-        return (low + min(1, (load - 1) / 2) * (high - low)) * s[tier]
-
     for count, width in ((full, slots), (1, tail)):
         if not count or not width:
             continue
         share = width / clusters
-        load = width * prod(work["cluster"]) * max(1, min(steps, depth) / 2) / s["sm"]
-        l2 = (work["sector_read"] + work["output"]) * share / bandwidth("l2", load)
-        cold = hbm * share / bandwidth("hbm", load * s["hbm_load"])
+        occupancy = width * prod(work["cluster"]) / s["sm"]
+        load = occupancy * max(1, min(steps, depth) / 2)
+        l2_load = occupancy * max(1, min(steps, depth) / work["copy_streams"])
+        l2 = (
+            (work["sector_read"] + work["output"])
+            * share
+            / bandwidth(p, s, "l2", l2_load * s["l2_load"], used)
+        )
+        if work["template_residual"] and "l2_exposure" in p:
+            l2 *= p["l2_exposure"]
+            used.add("l2_exposure")
+        cold = hbm * share / bandwidth(p, s, "hbm", load * s["hbm_load"], used) if hbm else 0.0
         gather = 0.0
-        if work["masked"] and work["padding"]:
+        if work["masked"] and work["gather_slots"]:
             used.add("mask_us")
             span = steps
             if dt == "nvfp4":
                 used.add("mask_span_k")
                 span = min(steps, p["mask_span_k"] / work["tile"][2])
-            gather = (
-                work["padding"]
-                * work["nt"]
-                * span
-                * share
-                / min(clusters, slots)
-                * p["mask_us"]
-                / s["gather"]
-            )
+            # Each active cluster pays the mean shared stall once, including
+            # a partial final wave. Unoccupied slots cannot hide that stall.
+            gather = work["gather_slots"] / sum(blocks) * span * p["mask_us"] / s["gather"]
             if dt == "nvfp4":
-                gather = max(0, gather - l2 * sum(x > 0 for x in work["empty_by_expert"]) / sum(blocks))
+                # In the prepared-index path the exposed reads contend across active SMs.
+                # The fused router uses the original shared workspace stall.
+                if work["prepared_indices"]:
+                    gather *= occupancy
+                gather = max(0, gather - l2 * sum(x > 0 for x in work["exposed_by_expert"]) / sum(blocks))
         # First-touch weights per expert and repeated L2 reads per M block.
         hot = l2 + gather
-        link = max(hot, cold)
-        if dt in ("fp8", "nvfp4") and cold and max(blocks) > min(blocks):
-            link = sum(max(hot * b / sum(blocks), cold / active) for b in blocks)
+        link = shared_time(work, hot, cold, slots)
         span = pipeline(steps, depth, link / steps, latency, mma)
         period = max(turn, span) if dt in ("fp8", "nvfp4") and work["fused"] else span
         last = width == tail or not tail
@@ -134,6 +192,8 @@ def projection(work, dt, p, s, pressure, used):
                 "copy": link / steps,
                 "ready": latency,
                 "mma": mma,
+                "issue_floor": issue,
+                "scale_delivery": scale_time,
                 "l2": l2,
                 "hbm": cold,
                 "gather": gather,
@@ -144,7 +204,17 @@ def projection(work, dt, p, s, pressure, used):
             }
         )
         total += duration
-    return dict(work, setup=setup, drain=turn, waves=waves, us=total, hbm_bytes=hbm, slots=slots)
+    return dict(
+        work,
+        setup=setup,
+        drain=turn,
+        waves=waves,
+        us=total,
+        hbm_bytes=hbm,
+        first_touch_bytes=first,
+        refetch_bytes=repeat,
+        slots=slots,
+    )
 
 
 def schedule(inputs, p, s, *, detail=True):
@@ -154,12 +224,19 @@ def schedule(inputs, p, s, *, detail=True):
     pressure = streaming_miss(size, s["capacity"])
     routes = []
     used = {"aux.overlap"}
-    for hist, seq in zip(histograms, stages, strict=True):
+    for hist, seq, holes in zip(histograms, stages, masks(c, histograms, stages), strict=True):
         rows = []
         end = 0.0
         for node in seq:
             if node.tile:
-                stage = projection(geometry(c, hist, node), dt, p, s, pressure, used)
+                stage = projection(
+                    geometry(c, hist, node, p["catalog"], holes=holes if node.kind == "w13" else None),
+                    dt,
+                    p,
+                    s,
+                    pressure,
+                    used,
+                )
             else:
                 stage = service(c, hist, node, s, p["aux"], used)
                 if node.kind in ("routing", "routing_workspace"):
@@ -184,7 +261,7 @@ def schedule(inputs, p, s, *, detail=True):
     }
 
 
-def events(stages, *, compact=False):
+def events(stages):
     """Topological service DAG. Repeated full waves reuse the first wave's exact period."""
     nodes = []
 
@@ -203,11 +280,6 @@ def events(stages, *, compact=False):
                 emit(name, t, cursor)
             continue
         for j, w in enumerate(row["waves"]):
-            if compact:
-                # pipeline() already solved the uniform K-step ring exactly. Keep
-                # the same dependency on the previous wave and the final drain.
-                cursor = emit(f"w{j}.pipeline", w["duration"], cursor)
-                continue
             producer = consumer = cursor
             ring = [cursor] * row["depth"]
             for k in range(row["steps"]):
